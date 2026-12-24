@@ -6,19 +6,31 @@ namespace Tasks.Api.Auth;
 public static class HttpProjectId
 {
     /// <summary>
-    /// Gets <c>projectId</c> from route values, then from the query string, when present.
+    /// Gets <c>projectId</c> from route values, then project-route <c>id</c>, then the query string.
     /// </summary>
     /// <param name="httpContext">Current HTTP context.</param>
     /// <returns>Project identifier string, or <see langword="null"/>.</returns>
     public static string? From(HttpContext httpContext)
     {
         ArgumentNullException.ThrowIfNull(httpContext);
-        return ReadRouteValue(httpContext) ?? ReadQueryValue(httpContext);
+        return ReadRouteValue(httpContext, "projectId")
+            ?? ReadProjectRouteId(httpContext)
+            ?? ReadQueryValue(httpContext);
     }
 
-    private static string? ReadRouteValue(HttpContext httpContext)
+    private static string? ReadProjectRouteId(HttpContext httpContext)
     {
-        if (!httpContext.Request.RouteValues.TryGetValue("projectId", out var raw) || raw is null)
+        if (!httpContext.Request.Path.StartsWithSegments("/api/v1/projects"))
+        {
+            return null;
+        }
+
+        return ReadRouteValue(httpContext, "id");
+    }
+
+    private static string? ReadRouteValue(HttpContext httpContext, string key)
+    {
+        if (!httpContext.Request.RouteValues.TryGetValue(key, out var raw) || raw is null)
         {
             return null;
         }

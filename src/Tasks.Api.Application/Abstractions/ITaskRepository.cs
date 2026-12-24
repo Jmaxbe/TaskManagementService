@@ -64,8 +64,10 @@ public interface ITaskRepository
     /// </summary>
     /// <param name="key">Project and user identifiers.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>A task that completes when the assignments are cleared in the current unit of work.</returns>
-    Task ClearMemberAssignmentsAsync(ProjectMemberKey key, CancellationToken cancellationToken);
+    /// <returns>Tasks that were changed, including the previous assignee.</returns>
+    Task<IReadOnlyList<ClearedMemberTask>> ClearMemberAssignmentsAsync(
+        ProjectMemberKey key,
+        CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -75,6 +77,13 @@ public interface ITaskRepository
 /// <param name="UserIds">Replacement user identifiers.</param>
 /// <param name="Now">UTC timestamp.</param>
 public sealed record TaskPeopleReplace(TaskItem Task, IReadOnlyList<Guid> UserIds, DateTimeOffset Now);
+
+/// <summary>
+/// Task whose people were cleared because a project member was removed.
+/// </summary>
+/// <param name="Task">Tracked task after the member was removed from people.</param>
+/// <param name="PreviousAssigneeId">Assignee before the member was cleared, if any.</param>
+public sealed record ClearedMemberTask(TaskItem Task, Guid? PreviousAssigneeId);
 
 /// <summary>
 /// Permission-aware task list query.

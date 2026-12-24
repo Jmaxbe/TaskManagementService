@@ -36,7 +36,7 @@ public sealed class ProjectsWorkflowIntegrationTests
         using var adminClient = _factory.CreateClient();
         using var userClient = _factory.CreateClient();
         await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, userClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, userClient, "Changed12"));
 
         using var response = await userClient.PostAsJsonAsync("/api/v1/projects", new { name = "Forbidden" });
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -52,9 +52,9 @@ public sealed class ProjectsWorkflowIntegrationTests
         using var ownerClient = _factory.CreateClient();
         using var memberClient = _factory.CreateClient();
         var owner = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
         var member = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, memberClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, memberClient, "Changed12"));
 
         var projectName = $"Project-{Guid.NewGuid():N}";
         using var createResponse = await ownerClient.PostAsJsonAsync("/api/v1/projects", new { name = projectName });
@@ -171,7 +171,7 @@ public sealed class ProjectsWorkflowIntegrationTests
         using var adminClient = _factory.CreateClient();
         using var ownerClient = _factory.CreateClient();
         await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
 
         var name = $"Race-{Guid.NewGuid():N}";
         var first = ownerClient.PostAsJsonAsync("/api/v1/projects", new { name });
@@ -207,13 +207,13 @@ public sealed class ProjectsWorkflowIntegrationTests
         using var memberClient = _factory.CreateClient();
         using var viewerClient = _factory.CreateClient();
         var owner = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
         var projectAdmin = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, adminMemberClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, adminMemberClient, "Changed12"));
         var member = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, memberClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, memberClient, "Changed12"));
         var viewer = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, viewerClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, viewerClient, "Changed12"));
 
         var projectName = $"Perm-{Guid.NewGuid():N}";
         using var createResponse = await ownerClient.PostAsJsonAsync("/api/v1/projects", new { name = projectName });

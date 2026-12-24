@@ -164,6 +164,12 @@ public sealed class TasksCommentsIntegrationTests
         var comment = await commentResponse.Content.ReadFromJsonAsync<CommentDto>(JsonOptions);
         Assert.NotNull(comment);
 
+        using var commentsList = await env.ViewerClient.GetAsync($"/api/v1/tasks/{created.Id}/comments");
+        Assert.Equal(HttpStatusCode.OK, commentsList.StatusCode);
+        var comments = await commentsList.Content.ReadFromJsonAsync<CommentListDto>(JsonOptions);
+        Assert.NotNull(comments);
+        Assert.Contains(comments.Items, item => item.Id == comment.Id && item.Body == "Watching this");
+
         using var editComment = await env.ViewerClient.PatchAsJsonAsync(
             $"/api/v1/tasks/{created.Id}/comments/{comment.Id}",
             new { body = "Still watching" });
@@ -300,6 +306,48 @@ public sealed class TasksCommentsIntegrationTests
             $"/api/v1/tasks/{created.Id}",
             new { title = "Hacked" });
         Assert.Equal(HttpStatusCode.Forbidden, watcherPatch.StatusCode);
+    }
+
+    /// <summary>
+    /// A Viewer watcher cannot take an unassigned task. A Member can still take it.
+    /// </summary>
+    [Fact]
+    public async Task AssignMe_ViewerWatcher_ReturnsForbidden_MemberCanTake()
+    {
+        var env = await CreateProjectEnvironmentAsync();
+        using var createdResponse = await PostTaskAsync(
+            env.OwnerClient,
+            new
+            {
+                projectId = env.ProjectId,
+                typeId = env.TypeId,
+                title = "Unassigned watched",
+                watcherIds = new[] { env.Viewer.Id },
+            },
+            "viewer-take");
+        Assert.Equal(HttpStatusCode.Created, createdResponse.StatusCode);
+        var created = await createdResponse.Content.ReadFromJsonAsync<TaskDetailDto>(JsonOptions);
+        Assert.NotNull(created);
+        Assert.Null(created.Assignee);
+
+        using var viewerTake = await env.ViewerClient.PostAsync($"/api/v1/tasks/{created.Id}/assignee/me", content: null);
+        Assert.Equal(HttpStatusCode.Forbidden, viewerTake.StatusCode);
+
+        using var stillUnassigned = await env.OwnerClient.GetAsync($"/api/v1/tasks/{created.Id}");
+        var card = await stillUnassigned.Content.ReadFromJsonAsync<TaskDetailDto>(JsonOptions);
+        Assert.NotNull(card);
+        Assert.Null(card.Assignee);
+
+        using var viewerEdit = await env.ViewerClient.PatchAsJsonAsync(
+            $"/api/v1/tasks/{created.Id}",
+            new { title = "Viewer still read-only" });
+        Assert.Equal(HttpStatusCode.Forbidden, viewerEdit.StatusCode);
+
+        using var memberTake = await env.MemberClient.PostAsync($"/api/v1/tasks/{created.Id}/assignee/me", content: null);
+        Assert.Equal(HttpStatusCode.OK, memberTake.StatusCode);
+        var assigned = await memberTake.Content.ReadFromJsonAsync<TaskDetailDto>(JsonOptions);
+        Assert.NotNull(assigned);
+        Assert.Equal(env.Member.Id, assigned.Assignee!.Id);
     }
 
     /// <summary>
@@ -540,13 +588,13 @@ public sealed class TasksCommentsIntegrationTests
         var viewerClient = _factory.CreateClient();
         var outsiderClient = _factory.CreateClient();
         var owner = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
         var member = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, memberClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, memberClient, "Changed12"));
         var viewer = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, viewerClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, viewerClient, "Changed12"));
         var outsider = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, outsiderClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, outsiderClient, "Changed12"));
 
         using var projectResponse = await ownerClient.PostAsJsonAsync(
             "/api/v1/projects",

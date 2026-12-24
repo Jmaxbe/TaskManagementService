@@ -67,6 +67,12 @@ public sealed class AuthUsersIntegrationTests
         using var getCreated = await client.GetAsync($"/api/v1/admin/users/{created.Id}");
         Assert.Equal(HttpStatusCode.OK, getCreated.StatusCode);
 
+        var invite = _factory.Emails.GetLast(email);
+        Assert.Equal("Your Task Management Service account", invite.Subject);
+        Assert.Contains("Login URL:", invite.Body, StringComparison.Ordinal);
+        Assert.Contains($"Email: {email}", invite.Body, StringComparison.Ordinal);
+        Assert.Contains("Temporary password:", invite.Body, StringComparison.Ordinal);
+        Assert.Contains("You must change this password on first login.", invite.Body, StringComparison.Ordinal);
         var temporaryPassword = _factory.Emails.GetTemporaryPassword(email);
         using var userClient = _factory.CreateClient();
         var firstLogin = await LoginAsync(userClient, email, temporaryPassword);
@@ -165,6 +171,36 @@ public sealed class AuthUsersIntegrationTests
     }
 
     /// <summary>
+    /// PATCH canCreateProjects lets a user create a project after the flag is enabled.
+    /// </summary>
+    [Fact]
+    public async Task PatchCanCreateProjects_AllowsProjectCreation()
+    {
+        using var adminClient = _factory.CreateClient();
+        using var userClient = _factory.CreateClient();
+        var user = await CreateReadyUserWithoutProjectFlagAsync(adminClient, userClient);
+
+        using var denied = await userClient.PostAsJsonAsync("/api/v1/projects", new { name = $"Denied-{Guid.NewGuid():N}" });
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
+
+        using var patch = await adminClient.PatchAsJsonAsync(
+            $"/api/v1/admin/users/{user.Id}",
+            new { canCreateProjects = true });
+        Assert.Equal(HttpStatusCode.OK, patch.StatusCode);
+        var patched = await patch.Content.ReadFromJsonAsync<AdminUserFlagDto>(JsonOptions);
+        Assert.NotNull(patched);
+        Assert.True(patched.CanCreateProjects);
+
+        using var meResponse = await userClient.GetAsync("/api/v1/auth/me");
+        var me = await meResponse.Content.ReadFromJsonAsync<MeFlagDto>(JsonOptions);
+        Assert.NotNull(me);
+        Assert.True(me.CanCreateProjects);
+
+        using var created = await userClient.PostAsJsonAsync("/api/v1/projects", new { name = $"Allowed-{Guid.NewGuid():N}" });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+    }
+
+    /// <summary>
     /// SMTP failure prevents user creation and returns 503.
     /// </summary>
     [Fact]
@@ -192,6 +228,29 @@ public sealed class AuthUsersIntegrationTests
         }
     }
 
+    private async Task<AdminUserDto> CreateReadyUserWithoutProjectFlagAsync(HttpClient adminClient, HttpClient userClient)
+    {
+        var adminTokens = await LoginAsync(adminClient, TasksApiWebApplicationFactory.AdminEmail, TasksApiWebApplicationFactory.AdminPassword);
+        adminClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", adminTokens.AccessToken);
+        var email = $"flag-{Guid.NewGuid():N}@example.com";
+        using var createResponse = await adminClient.PostAsJsonAsync(
+            "/api/v1/admin/users",
+            new { email, lastName = "Flagov", firstName = "Flag", canCreateProjects = false });
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+        var created = JsonSerializer.Deserialize<AdminUserDto>(await createResponse.Content.ReadAsStringAsync(), JsonOptions);
+        Assert.NotNull(created);
+        var temporaryPassword = _factory.Emails.GetTemporaryPassword(email);
+        var firstLogin = await LoginAsync(userClient, email, temporaryPassword);
+        userClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", firstLogin.AccessToken);
+        using var change = await userClient.PostAsJsonAsync(
+            "/api/v1/auth/change-password",
+            new { currentPassword = temporaryPassword, newPassword = "Changed12" });
+        Assert.Equal(HttpStatusCode.NoContent, change.StatusCode);
+        var ready = await LoginAsync(userClient, email, "Changed12");
+        userClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", ready.AccessToken);
+        return created;
+    }
+
     private static async Task<TokenDto> LoginAsync(HttpClient client, string email, string password)
     {
         using var response = await client.PostAsJsonAsync("/api/v1/auth/login", new { email, password });
@@ -216,7 +275,11 @@ public sealed class AuthUsersIntegrationTests
 
     private sealed record MeDto(Guid Id, string Email, bool MustChangePassword, bool IsSystemAdmin);
 
+    private sealed record MeFlagDto(Guid Id, bool CanCreateProjects);
+
     private sealed record AdminUserDto(Guid Id, string Email, bool MustChangePassword);
+
+    private sealed record AdminUserFlagDto(Guid Id, bool CanCreateProjects);
 
     private sealed record SuggestDto(Guid Id, string Email, string DisplayName, string AvatarUrl);
 }

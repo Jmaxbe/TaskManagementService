@@ -131,14 +131,15 @@ public static class TaskPermissions
 
     /// <summary>
     /// Determines whether the actor may take an unassigned task.
+    /// Watchers stay read-only. A project Viewer cannot take a task.
     /// </summary>
     /// <param name="request">Actor, membership, and task people.</param>
-    /// <returns><see langword="true"/> for a project member who can see the unassigned task.</returns>
+    /// <returns><see langword="true"/> for Owner, Admin, or Member who can see the unassigned task.</returns>
     public static bool CanTake(TaskAccessCheck request)
     {
         ArgumentNullException.ThrowIfNull(request);
         return CanView(request)
-            && request.Membership is not null
+            && request.Membership?.Role is ProjectRole.Owner or ProjectRole.Admin or ProjectRole.Member
             && request.Task.AssigneeId is null;
     }
 

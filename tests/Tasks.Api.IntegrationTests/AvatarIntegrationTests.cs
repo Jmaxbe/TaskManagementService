@@ -32,7 +32,7 @@ public sealed class AvatarIntegrationTests
         using var adminClient = _factory.CreateClient();
         using var userClient = _factory.CreateClient();
         var user = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, userClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, userClient, "Changed12"));
 
         using var identiconResponse = await userClient.GetAsync($"/api/v1/users/{user.Id}/avatar");
         Assert.Equal(HttpStatusCode.OK, identiconResponse.StatusCode);
@@ -67,7 +67,7 @@ public sealed class AvatarIntegrationTests
         using var adminClient = _factory.CreateClient();
         using var userClient = _factory.CreateClient();
         await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, userClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, userClient, "Changed12"));
 
         using var invalidContent = ApiTestHelpers.CreateAvatarContent("hello"u8.ToArray(), "text/plain", "note.txt");
         using var invalidResponse = await userClient.PutAsync("/api/v1/auth/me/avatar", invalidContent);
@@ -92,9 +92,9 @@ public sealed class AvatarIntegrationTests
         using var ownerClient = _factory.CreateClient();
         using var otherClient = _factory.CreateClient();
         var owner = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, ownerClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, ownerClient, "Changed12"));
         await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, otherClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, otherClient, "Changed12"));
 
         using var adminUpload = ApiTestHelpers.CreateAvatarContent(PngBytes, "image/png", "admin.png");
         using var adminUploadResponse = await adminClient.PutAsync($"/api/v1/users/{owner.Id}/avatar", adminUpload);

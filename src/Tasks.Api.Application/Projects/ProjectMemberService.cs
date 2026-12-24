@@ -14,6 +14,7 @@ public sealed class ProjectMemberService
     private readonly IUserRepository _users;
     private readonly ITaskRepository _tasks;
     private readonly IAvatarUrlBuilder _avatarUrls;
+    private readonly ITaskDomainEventSink _events;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IClock _clock;
     private readonly ProjectAccessService _access;
@@ -21,11 +22,20 @@ public sealed class ProjectMemberService
     /// <summary>
     /// Initializes a new instance of the <see cref="ProjectMemberService"/> class.
     /// </summary>
+    /// <param name="projects">Project repository.</param>
+    /// <param name="users">User repository.</param>
+    /// <param name="tasks">Task repository.</param>
+    /// <param name="avatarUrls">Avatar URL builder.</param>
+    /// <param name="events">Domain event sink.</param>
+    /// <param name="unitOfWork">Unit of work.</param>
+    /// <param name="clock">Clock.</param>
+    /// <param name="access">Project access service.</param>
     public ProjectMemberService(
         IProjectRepository projects,
         IUserRepository users,
         ITaskRepository tasks,
         IAvatarUrlBuilder avatarUrls,
+        ITaskDomainEventSink events,
         IUnitOfWork unitOfWork,
         IClock clock,
         ProjectAccessService access)
@@ -34,6 +44,7 @@ public sealed class ProjectMemberService
         _users = users;
         _tasks = tasks;
         _avatarUrls = avatarUrls;
+        _events = events;
         _unitOfWork = unitOfWork;
         _clock = clock;
         _access = access;
@@ -151,9 +162,16 @@ public sealed class ProjectMemberService
             throw new ConflictAppException("The project owner cannot be removed.");
         }
 
-        await _tasks.ClearMemberAssignmentsAsync(
+        var cleared = await _tasks.ClearMemberAssignmentsAsync(
             new ProjectMemberKey(context.Project.Id, member.UserId),
             cancellationToken).ConfigureAwait(false);
+        foreach (var item in cleared)
+        {
+            await RecordMemberRemovalEventsAsync(
+                new MemberRemovalEventNotice(context, item),
+                cancellationToken).ConfigureAwait(false);
+        }
+
         _projects.RemoveMember(member);
         context.Project.UpdatedAt = _clock.UtcNow;
         await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -210,4 +228,53 @@ public sealed class ProjectMemberService
         return await _projects.GetMemberAsync(key, cancellationToken).ConfigureAwait(false)
             ?? throw new NotFoundAppException("Project member was not found.");
     }
+
+    private async Task RecordMemberRemovalEventsAsync(
+        MemberRemovalEventNotice notice,
+        CancellationToken cancellationToken)
+    {
+        var task = notice.Cleared.Task;
+        var occurredAt = _clock.UtcNow;
+        await _events.RecordAsync(
+            new TaskDomainEvent(
+                Guid.NewGuid(),
+                occurredAt,
+                notice.Context.Actor.Id,
+                notice.Context.Project.Id,
+                task.Id,
+                "TaskUpdated",
+                new
+                {
+                    title = task.Title,
+                    description = task.Description,
+                    typeId = task.TypeId,
+                    previousAssigneeId = notice.Cleared.PreviousAssigneeId,
+                    assigneeId = task.AssigneeId,
+                    coAuthorIds = task.CoAuthors.Select(item => item.UserId).ToList(),
+                    watcherIds = task.Watchers.Select(item => item.UserId).ToList(),
+                }),
+            cancellationToken).ConfigureAwait(false);
+
+        if (notice.Cleared.PreviousAssigneeId == task.AssigneeId)
+        {
+            return;
+        }
+
+        await _events.RecordAsync(
+            new TaskDomainEvent(
+                Guid.NewGuid(),
+                occurredAt,
+                notice.Context.Actor.Id,
+                notice.Context.Project.Id,
+                task.Id,
+                "TaskAssigned",
+                new
+                {
+                    previousAssigneeId = notice.Cleared.PreviousAssigneeId,
+                    assigneeId = task.AssigneeId,
+                }),
+            cancellationToken).ConfigureAwait(false);
+    }
 }
+
+internal sealed record MemberRemovalEventNotice(ProjectAccessContext Context, ClearedMemberTask Cleared);
