@@ -35,7 +35,7 @@ public sealed class AdminUsersController : ControllerBase
         [FromBody] CreateUserRequest request,
         CancellationToken cancellationToken)
     {
-        var created = await _users.CreateAsync(request, cancellationToken).ConfigureAwait(false);
+        var created = await _users.CreateAsync(request, cancellationToken);
         return Created($"/api/v1/admin/users/{created.Id}", created);
     }
 
@@ -48,7 +48,7 @@ public sealed class AdminUsersController : ControllerBase
     [ProducesResponseType(typeof(IEnumerable<AdminUserResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<AdminUserResponse>>> List(CancellationToken cancellationToken)
     {
-        var users = await _users.ListAsync(cancellationToken).ConfigureAwait(false);
+        var users = await _users.ListAsync(cancellationToken);
         return Ok(users);
     }
 
@@ -62,7 +62,7 @@ public sealed class AdminUsersController : ControllerBase
     [ProducesResponseType(typeof(AdminUserResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<AdminUserResponse>> Get(Guid id, CancellationToken cancellationToken)
     {
-        var user = await _users.GetAsync(id, cancellationToken).ConfigureAwait(false);
+        var user = await _users.GetAsync(id, cancellationToken);
         return Ok(user);
     }
 
@@ -80,8 +80,7 @@ public sealed class AdminUsersController : ControllerBase
         [FromBody] UpdateUserRequest request,
         CancellationToken cancellationToken)
     {
-        var updated = await _users.UpdateAsync(new UpdateUserCommand(id, request), cancellationToken)
-            .ConfigureAwait(false);
+        var updated = await _users.UpdateAsync(new UpdateUserCommand(id, request), cancellationToken);
         return Ok(updated);
     }
 
@@ -95,7 +94,7 @@ public sealed class AdminUsersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> ResendInvite(Guid id, CancellationToken cancellationToken)
     {
-        await _users.ResendInviteAsync(id, cancellationToken).ConfigureAwait(false);
+        await _users.ResendInviteAsync(id, cancellationToken);
         return NoContent();
     }
 }

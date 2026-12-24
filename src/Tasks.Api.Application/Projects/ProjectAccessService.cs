@@ -45,8 +45,8 @@ public sealed class ProjectAccessService
         Guid projectId,
         CancellationToken cancellationToken)
     {
-        var actor = await RequireUserAsync(cancellationToken).ConfigureAwait(false);
-        var project = await _projects.GetByIdAsync(projectId, cancellationToken).ConfigureAwait(false);
+        var actor = await RequireUserAsync(cancellationToken);
+        var project = await _projects.GetByIdAsync(projectId, cancellationToken);
         if (project is null || project.IsDeleted)
         {
             throw new NotFoundAppException("Project was not found.");
@@ -54,7 +54,7 @@ public sealed class ProjectAccessService
 
         var membership = await _projects.GetMemberAsync(
             new ProjectMemberKey(project.Id, actor.Id),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (!ProjectPermissions.CanViewProject(new ProjectAccessCheck(actor, membership)))
         {
             throw new NotFoundAppException("Project was not found.");
@@ -71,7 +71,7 @@ public sealed class ProjectAccessService
     /// <returns>Caller, project, and membership.</returns>
     public async Task<ProjectAccessContext> RequireConfigureAsync(Guid projectId, CancellationToken cancellationToken)
     {
-        var context = await RequireVisibleLiveProjectAsync(projectId, cancellationToken).ConfigureAwait(false);
+        var context = await RequireVisibleLiveProjectAsync(projectId, cancellationToken);
         if (!ProjectPermissions.CanConfigureProject(context.Membership))
         {
             throw new ForbiddenAppException();
@@ -88,7 +88,7 @@ public sealed class ProjectAccessService
     /// <returns>Caller, project, and membership.</returns>
     public async Task<ProjectAccessContext> RequireUpdateAsync(Guid projectId, CancellationToken cancellationToken)
     {
-        var context = await RequireVisibleLiveProjectAsync(projectId, cancellationToken).ConfigureAwait(false);
+        var context = await RequireVisibleLiveProjectAsync(projectId, cancellationToken);
         if (!ProjectPermissions.CanUpdateProject(context.Membership))
         {
             throw new ForbiddenAppException();
@@ -105,7 +105,7 @@ public sealed class ProjectAccessService
     /// <returns>Caller, project, and membership.</returns>
     public async Task<ProjectAccessContext> RequireOwnerAsync(Guid projectId, CancellationToken cancellationToken)
     {
-        var context = await RequireVisibleLiveProjectAsync(projectId, cancellationToken).ConfigureAwait(false);
+        var context = await RequireVisibleLiveProjectAsync(projectId, cancellationToken);
         if (!ProjectPermissions.CanDeleteProject(context.Membership))
         {
             throw new ForbiddenAppException();
@@ -124,8 +124,8 @@ public sealed class ProjectAccessService
         Guid projectId,
         CancellationToken cancellationToken)
     {
-        var actor = await RequireUserAsync(cancellationToken).ConfigureAwait(false);
-        var project = await _projects.GetByIdAsync(projectId, cancellationToken).ConfigureAwait(false);
+        var actor = await RequireUserAsync(cancellationToken);
+        var project = await _projects.GetByIdAsync(projectId, cancellationToken);
         if (project is null)
         {
             throw new NotFoundAppException("Project was not found.");
@@ -133,7 +133,7 @@ public sealed class ProjectAccessService
 
         var membership = await _projects.GetMemberAsync(
             new ProjectMemberKey(project.Id, actor.Id),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (!project.IsDeleted)
         {
             if (!ProjectPermissions.CanViewProject(new ProjectAccessCheck(actor, membership)))

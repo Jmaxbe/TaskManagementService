@@ -57,17 +57,16 @@ public sealed class UserRepository : IUserRepository
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken)
+    public async Task<IEnumerable<User>> ListAsync(CancellationToken cancellationToken)
     {
         return await _dbContext.Users
             .AsNoTracking()
             .OrderBy(user => user.Email)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<User>> SuggestAsync(UserSuggestQuery query, CancellationToken cancellationToken)
+    public async Task<IEnumerable<User>> SuggestAsync(UserSuggestQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
         var term = query.Term.ToLowerInvariant();
@@ -82,32 +81,31 @@ public sealed class UserRepository : IUserRepository
             .OrderBy(user => user.LastName)
             .ThenBy(user => user.FirstName)
             .Take(query.Limit)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task AddAsync(User user, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(user);
-        await _dbContext.Users.AddAsync(user, cancellationToken).ConfigureAwait(false);
+        await _dbContext.Users.AddAsync(user, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<User>> ListByIdsAsync(
-        IReadOnlyCollection<Guid> ids,
+    public async Task<IEnumerable<User>> ListByIdsAsync(
+        IEnumerable<Guid> ids,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(ids);
-        if (ids.Count == 0)
+        var idSet = ids as ICollection<Guid> ?? ids.ToList();
+        if (idSet.Count == 0)
         {
             return [];
         }
 
         return await _dbContext.Users
             .AsNoTracking()
-            .Where(user => ids.Contains(user.Id))
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .Where(user => idSet.Contains(user.Id))
+            .ToListAsync(cancellationToken);
     }
 }

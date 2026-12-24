@@ -221,17 +221,17 @@ internal sealed class FakeUserRepository : IUserRepository
         _ = user;
     }
 
-    public Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken)
+    public Task<IEnumerable<User>> ListAsync(CancellationToken cancellationToken)
     {
         _ = cancellationToken;
-        return Task.FromResult<IReadOnlyList<User>>([_user]);
+        return Task.FromResult<IEnumerable<User>>([_user]);
     }
 
-    public Task<IReadOnlyList<User>> SuggestAsync(UserSuggestQuery query, CancellationToken cancellationToken)
+    public Task<IEnumerable<User>> SuggestAsync(UserSuggestQuery query, CancellationToken cancellationToken)
     {
         _ = query;
         _ = cancellationToken;
-        return Task.FromResult<IReadOnlyList<User>>([]);
+        return Task.FromResult<IEnumerable<User>>([]);
     }
 
     public Task AddAsync(User user, CancellationToken cancellationToken)
@@ -241,10 +241,10 @@ internal sealed class FakeUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
-    public Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken)
+    public Task<IEnumerable<User>> ListByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
         _ = cancellationToken;
-        IReadOnlyList<User> result = ids.Contains(_user.Id) ? [_user] : [];
+        IEnumerable<User> result = ids.Contains(_user.Id) ? [_user] : [];
         return Task.FromResult(result);
     }
 }
@@ -261,18 +261,18 @@ internal sealed class FakeProjectRepository : IProjectRepository
         return Task.FromResult(Items.FirstOrDefault(project => project.Id == id));
     }
 
-    public Task<IReadOnlyList<Project>> ListByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken)
+    public Task<IEnumerable<Project>> ListByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
         _ = cancellationToken;
-        return Task.FromResult<IReadOnlyList<Project>>(Items.Where(project => ids.Contains(project.Id)).ToList());
+        return Task.FromResult<IEnumerable<Project>>(Items.Where(project => ids.Contains(project.Id)).ToList());
     }
 
-    public Task<IReadOnlyList<ProjectMember>> ListMembersForUserAsync(
+    public Task<IEnumerable<ProjectMember>> ListMembersForUserAsync(
         UserProjectMembershipQuery query,
         CancellationToken cancellationToken)
     {
         _ = cancellationToken;
-        return Task.FromResult<IReadOnlyList<ProjectMember>>(
+        return Task.FromResult<IEnumerable<ProjectMember>>(
             Members.Where(member => member.UserId == query.UserId && query.ProjectIds.Contains(member.ProjectId)).ToList());
     }
 
@@ -283,7 +283,7 @@ internal sealed class FakeProjectRepository : IProjectRepository
             project => project.DeletedAt is null && project.NameNormalized == nameNormalized));
     }
 
-    public Task<IReadOnlyList<Project>> ListLiveAsync(Guid? memberUserId, CancellationToken cancellationToken)
+    public Task<IEnumerable<Project>> ListLiveAsync(Guid? memberUserId, CancellationToken cancellationToken)
     {
         _ = cancellationToken;
         IEnumerable<Project> query = Items.Where(project => project.DeletedAt is null);
@@ -292,7 +292,7 @@ internal sealed class FakeProjectRepository : IProjectRepository
             query = query.Where(project => Members.Any(member => member.ProjectId == project.Id && member.UserId == memberUserId));
         }
 
-        return Task.FromResult<IReadOnlyList<Project>>(query.ToList());
+        return Task.FromResult<IEnumerable<Project>>(query.ToList());
     }
 
     public Task AddAsync(Project project, CancellationToken cancellationToken)
@@ -309,10 +309,10 @@ internal sealed class FakeProjectRepository : IProjectRepository
             member => member.ProjectId == key.ProjectId && member.UserId == key.UserId));
     }
 
-    public Task<IReadOnlyList<ProjectMember>> ListMembersAsync(Guid projectId, CancellationToken cancellationToken)
+    public Task<IEnumerable<ProjectMember>> ListMembersAsync(Guid projectId, CancellationToken cancellationToken)
     {
         _ = cancellationToken;
-        return Task.FromResult<IReadOnlyList<ProjectMember>>(
+        return Task.FromResult<IEnumerable<ProjectMember>>(
             Members.Where(member => member.ProjectId == projectId).ToList());
     }
 
@@ -352,16 +352,16 @@ internal sealed class FakeTaskTypeRepository : ITaskTypeRepository
             type => type.ProjectId == query.ProjectId && type.NameNormalized == query.NameNormalized));
     }
 
-    public Task<IReadOnlyList<TaskType>> ListByProjectAsync(Guid projectId, CancellationToken cancellationToken)
+    public Task<IEnumerable<TaskType>> ListByProjectAsync(Guid projectId, CancellationToken cancellationToken)
     {
         _ = cancellationToken;
-        return Task.FromResult<IReadOnlyList<TaskType>>(Items.Where(type => type.ProjectId == projectId).ToList());
+        return Task.FromResult<IEnumerable<TaskType>>(Items.Where(type => type.ProjectId == projectId).ToList());
     }
 
-    public Task<IReadOnlyList<TaskType>> ListByIdsAsync(IReadOnlyCollection<Guid> typeIds, CancellationToken cancellationToken)
+    public Task<IEnumerable<TaskType>> ListByIdsAsync(IEnumerable<Guid> typeIds, CancellationToken cancellationToken)
     {
         _ = cancellationToken;
-        return Task.FromResult<IReadOnlyList<TaskType>>(Items.Where(type => typeIds.Contains(type.Id)).ToList());
+        return Task.FromResult<IEnumerable<TaskType>>(Items.Where(type => typeIds.Contains(type.Id)).ToList());
     }
 
     public Task AddAsync(TaskType taskType, CancellationToken cancellationToken)

@@ -53,7 +53,7 @@ public sealed class CorrelationIdMiddleware
         using (LogContext.PushProperty("TraceId", traceId))
         using (LogContext.PushProperty("SpanId", spanId))
         {
-            await _next(context).ConfigureAwait(false);
+            await _next(context);
         }
     }
 }

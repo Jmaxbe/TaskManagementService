@@ -59,6 +59,6 @@ public sealed class AppExceptionHandler : IExceptionHandler
                 HttpContext = httpContext,
                 ProblemDetails = problem,
                 Exception = exception,
-            }).ConfigureAwait(false);
+            });
     }
 }

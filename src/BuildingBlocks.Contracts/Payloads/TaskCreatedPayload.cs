@@ -18,5 +18,5 @@ public sealed record TaskCreatedPayload(
     Guid StatusId,
     Guid ReporterId,
     Guid? AssigneeId,
-    IReadOnlyList<Guid> CoAuthorIds,
-    IReadOnlyList<Guid> WatcherIds);
+    IEnumerable<Guid> CoAuthorIds,
+    IEnumerable<Guid> WatcherIds);

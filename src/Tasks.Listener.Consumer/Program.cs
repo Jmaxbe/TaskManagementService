@@ -124,7 +124,7 @@ try
     using (var scope = app.Services.CreateScope())
     {
         var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
-        await initializer.InitializeAsync(CancellationToken.None).ConfigureAwait(false);
+        await initializer.InitializeAsync(CancellationToken.None);
     }
 
     app.UseMiddleware<CorrelationIdMiddleware>();
@@ -147,7 +147,7 @@ try
     app.UseAuthorization();
     app.MapControllers();
     app.MapHealthChecks("/health");
-    await app.RunAsync().ConfigureAwait(false);
+    await app.RunAsync();
 }
 catch (Exception exception)
 {

@@ -41,9 +41,9 @@ public sealed class TaskTypeService
     /// <returns>Types with workflow.</returns>
     public async Task<IEnumerable<TaskTypeResponse>> ListAsync(Guid projectId, CancellationToken cancellationToken)
     {
-        await _access.RequireVisibleLiveProjectAsync(projectId, cancellationToken).ConfigureAwait(false);
-        var types = await _types.ListByProjectAsync(projectId, cancellationToken).ConfigureAwait(false);
-        return types.Select(ProjectMappings.ToTaskType).ToList();
+        await _access.RequireVisibleLiveProjectAsync(projectId, cancellationToken);
+        var types = await _types.ListByProjectAsync(projectId, cancellationToken);
+        return types.Select(ProjectMappings.ToTaskType);
     }
 
     /// <summary>
@@ -55,8 +55,8 @@ public sealed class TaskTypeService
     public async Task<TaskTypeResponse> GetAsync(TaskTypeRoute key, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(key);
-        await _access.RequireVisibleLiveProjectAsync(key.ProjectId, cancellationToken).ConfigureAwait(false);
-        var taskType = await RequireTypeAsync(key, cancellationToken).ConfigureAwait(false);
+        await _access.RequireVisibleLiveProjectAsync(key.ProjectId, cancellationToken);
+        var taskType = await RequireTypeAsync(key, cancellationToken);
         return ProjectMappings.ToTaskType(taskType);
     }
 
@@ -70,19 +70,19 @@ public sealed class TaskTypeService
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Body);
-        var context = await _access.RequireConfigureAsync(command.ProjectId, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireConfigureAsync(command.ProjectId, cancellationToken);
         var name = ProjectInputValidator.RequireTypeName(command.Body.Name);
         var description = ProjectInputValidator.OptionalTypeDescription(command.Body.Description);
         await EnsureTypeNameAvailableAsync(
             new TypeNameCheck(context.Project.Id, name, ExcludeTypeId: null),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
         var now = _clock.UtcNow;
         var taskType = ProjectService.CreateTypeWithDefaultWorkflow(
             new NewTaskTypeSpec(context.Project.Id, name, description, now));
-        await _types.AddAsync(taskType, cancellationToken).ConfigureAwait(false);
+        await _types.AddAsync(taskType, cancellationToken);
         context.Project.UpdatedAt = now;
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ProjectMappings.ToTaskType(taskType);
     }
 
@@ -97,8 +97,8 @@ public sealed class TaskTypeService
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Key);
         ArgumentNullException.ThrowIfNull(command.Body);
-        var context = await _access.RequireConfigureAsync(command.Key.ProjectId, cancellationToken).ConfigureAwait(false);
-        var taskType = await RequireTypeAsync(command.Key, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireConfigureAsync(command.Key.ProjectId, cancellationToken);
+        var taskType = await RequireTypeAsync(command.Key, cancellationToken);
 
         if (command.Body.Name is null && command.Body.Description is null && command.Body.IsActive is null)
         {
@@ -110,7 +110,7 @@ public sealed class TaskTypeService
             var name = ProjectInputValidator.RequireTypeName(command.Body.Name);
             await EnsureTypeNameAvailableAsync(
                 new TypeNameCheck(context.Project.Id, name, taskType.Id),
-                cancellationToken).ConfigureAwait(false);
+                cancellationToken);
             taskType.Name = name;
             taskType.NameNormalized = TaskTypeNameRules.Normalize(name);
         }
@@ -128,7 +128,7 @@ public sealed class TaskTypeService
         var now = _clock.UtcNow;
         taskType.UpdatedAt = now;
         context.Project.UpdatedAt = now;
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ProjectMappings.ToTaskType(taskType);
     }
 
@@ -141,9 +141,9 @@ public sealed class TaskTypeService
     public async Task DeleteAsync(TaskTypeRoute key, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(key);
-        var context = await _access.RequireConfigureAsync(key.ProjectId, cancellationToken).ConfigureAwait(false);
-        var taskType = await RequireTypeAsync(key, cancellationToken).ConfigureAwait(false);
-        if (await _tasks.HasLiveTasksForTypeAsync(taskType.Id, cancellationToken).ConfigureAwait(false))
+        var context = await _access.RequireConfigureAsync(key.ProjectId, cancellationToken);
+        var taskType = await RequireTypeAsync(key, cancellationToken);
+        if (await _tasks.HasLiveTasksForTypeAsync(taskType.Id, cancellationToken))
         {
             throw new ConflictAppException("Cannot delete a type that has tasks. Deactivate the type instead.");
         }
@@ -156,7 +156,7 @@ public sealed class TaskTypeService
 
         _types.Remove(taskType);
         context.Project.UpdatedAt = _clock.UtcNow;
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     /// <summary>
@@ -169,7 +169,7 @@ public sealed class TaskTypeService
         TaskTypeRoute key,
         CancellationToken cancellationToken)
     {
-        var taskType = await GetAsync(key, cancellationToken).ConfigureAwait(false);
+        var taskType = await GetAsync(key, cancellationToken);
         return taskType.Statuses;
     }
 
@@ -186,8 +186,8 @@ public sealed class TaskTypeService
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Key);
         ArgumentNullException.ThrowIfNull(command.Body);
-        var context = await _access.RequireConfigureAsync(command.Key.ProjectId, cancellationToken).ConfigureAwait(false);
-        var taskType = await RequireTypeAsync(command.Key, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireConfigureAsync(command.Key.ProjectId, cancellationToken);
+        var taskType = await RequireTypeAsync(command.Key, cancellationToken);
         var name = ProjectInputValidator.RequireStatusName(command.Body.Name);
         EnsureStatusNameAvailable(new StatusNameCheck(taskType, name, ExcludeStatusId: null));
 
@@ -214,15 +214,15 @@ public sealed class TaskTypeService
                 if (isInitial)
                 {
                     ClearInitialFlags(taskType);
-                    await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                    await _unitOfWork.SaveChangesAsync(ct);
                 }
 
-                await _types.AddStatusAsync(status, ct).ConfigureAwait(false);
+                await _types.AddStatusAsync(status, ct);
                 taskType.Statuses.Add(status);
                 Touch(new WorkflowTouch(taskType, context.Project));
-                await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                await _unitOfWork.SaveChangesAsync(ct);
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         return ProjectMappings.ToStatus(status);
     }
 
@@ -239,10 +239,10 @@ public sealed class TaskTypeService
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Key);
         ArgumentNullException.ThrowIfNull(command.Body);
-        var context = await _access.RequireConfigureAsync(command.Key.ProjectId, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireConfigureAsync(command.Key.ProjectId, cancellationToken);
         var taskType = await RequireTypeAsync(
             new TaskTypeRoute(command.Key.ProjectId, command.Key.TypeId),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         var status = RequireStatus(taskType, command.Key.StatusId);
 
         if (command.Body.Name is not null)
@@ -269,12 +269,12 @@ public sealed class TaskTypeService
                 async ct =>
                 {
                     ClearInitialFlags(taskType);
-                    await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                    await _unitOfWork.SaveChangesAsync(ct);
                     status.IsInitial = true;
                     Touch(new WorkflowTouch(taskType, context.Project));
-                    await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                    await _unitOfWork.SaveChangesAsync(ct);
                 },
-                cancellationToken).ConfigureAwait(false);
+                cancellationToken);
             return ProjectMappings.ToStatus(status);
         }
 
@@ -284,7 +284,7 @@ public sealed class TaskTypeService
         }
 
         Touch(new WorkflowTouch(taskType, context.Project));
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ProjectMappings.ToStatus(status);
     }
 
@@ -297,13 +297,12 @@ public sealed class TaskTypeService
     public async Task DeleteStatusAsync(TaskTypeStatusRoute key, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(key);
-        var context = await _access.RequireConfigureAsync(key.ProjectId, cancellationToken).ConfigureAwait(false);
-        var taskType = await RequireTypeAsync(new TaskTypeRoute(key.ProjectId, key.TypeId), cancellationToken)
-            .ConfigureAwait(false);
+        var context = await _access.RequireConfigureAsync(key.ProjectId, cancellationToken);
+        var taskType = await RequireTypeAsync(new TaskTypeRoute(key.ProjectId, key.TypeId), cancellationToken);
         var status = RequireStatus(taskType, key.StatusId);
         if (await _tasks.HasLiveTasksForStatusAsync(
                 new TaskStatusUsageQuery(taskType.Id, status.StatusId),
-                cancellationToken).ConfigureAwait(false))
+                cancellationToken))
         {
             throw new ConflictAppException("Cannot delete a status that has tasks.");
         }
@@ -324,7 +323,7 @@ public sealed class TaskTypeService
         _types.RemoveTransitions(related);
         _types.RemoveStatus(status);
         Touch(new WorkflowTouch(taskType, context.Project));
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     /// <summary>
@@ -337,7 +336,7 @@ public sealed class TaskTypeService
         TaskTypeRoute key,
         CancellationToken cancellationToken)
     {
-        var taskType = await GetAsync(key, cancellationToken).ConfigureAwait(false);
+        var taskType = await GetAsync(key, cancellationToken);
         return taskType.Transitions;
     }
 
@@ -354,8 +353,8 @@ public sealed class TaskTypeService
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Key);
         ArgumentNullException.ThrowIfNull(command.Body);
-        var context = await _access.RequireConfigureAsync(command.Key.ProjectId, cancellationToken).ConfigureAwait(false);
-        var taskType = await RequireTypeAsync(command.Key, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireConfigureAsync(command.Key.ProjectId, cancellationToken);
+        var taskType = await RequireTypeAsync(command.Key, cancellationToken);
         var requested = command.Body.Transitions
             ?? throw new ValidationAppException("transitions", "Transitions are required.");
 
@@ -390,20 +389,19 @@ public sealed class TaskTypeService
         _types.RemoveTransitions(taskType.Transitions.ToList());
         foreach (var transition in replacements)
         {
-            await _types.AddTransitionAsync(transition, cancellationToken).ConfigureAwait(false);
+            await _types.AddTransitionAsync(transition, cancellationToken);
         }
 
         Touch(new WorkflowTouch(taskType, context.Project));
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return replacements
-            .Select(transition => new TaskTypeTransitionResponse(transition.FromStatusId, transition.ToStatusId))
-            .ToList();
+            .Select(transition => new TaskTypeTransitionResponse(transition.FromStatusId, transition.ToStatusId));
     }
 
     private async Task<TaskType> RequireTypeAsync(TaskTypeRoute key, CancellationToken cancellationToken)
     {
         return await _types.GetByIdAsync(new TaskTypeKey(key.ProjectId, key.TypeId), cancellationToken)
-            .ConfigureAwait(false)
+
             ?? throw new NotFoundAppException("Task type was not found.");
     }
 
@@ -411,7 +409,7 @@ public sealed class TaskTypeService
     {
         var existing = await _types.GetByNormalizedNameAsync(
             new TaskTypeNameQuery(check.ProjectId, TaskTypeNameRules.Normalize(check.Name)),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (existing is not null && existing.Id != check.ExcludeTypeId)
         {
             throw new ConflictAppException("A type with this name already exists in the project.");

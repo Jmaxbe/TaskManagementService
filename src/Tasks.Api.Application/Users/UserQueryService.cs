@@ -45,9 +45,9 @@ public sealed class UserQueryService
     /// <returns>Matching user.</returns>
     public async Task<UserLookupResponse> GetByEmailAsync(string? email, CancellationToken cancellationToken)
     {
-        await EnsureAuthenticatedAsync(cancellationToken).ConfigureAwait(false);
+        await EnsureAuthenticatedAsync(cancellationToken);
         var normalized = UserInputValidator.RequireEmail(email);
-        var user = await _users.GetByEmailAsync(normalized, cancellationToken).ConfigureAwait(false);
+        var user = await _users.GetByEmailAsync(normalized, cancellationToken);
         if (user is null || !user.IsActive)
         {
             throw new NotFoundAppException("User was not found.");
@@ -64,7 +64,7 @@ public sealed class UserQueryService
     /// <returns>At most 10 matches.</returns>
     public async Task<IEnumerable<UserSuggestItemResponse>> SuggestAsync(string? query, CancellationToken cancellationToken)
     {
-        await EnsureAuthenticatedAsync(cancellationToken).ConfigureAwait(false);
+        await EnsureAuthenticatedAsync(cancellationToken);
         if (string.IsNullOrWhiteSpace(query) || query.Trim().Length < MinimumSuggestLength)
         {
             throw new ValidationAppException("q", $"Query must be at least {MinimumSuggestLength} characters.");
@@ -72,8 +72,8 @@ public sealed class UserQueryService
 
         var users = await _users.SuggestAsync(
             new UserSuggestQuery(query.Trim(), SuggestLimit),
-            cancellationToken).ConfigureAwait(false);
-        return users.Select(user => UserMappings.ToSuggestItem(user, _avatarUrls)).ToList();
+            cancellationToken);
+        return users.Select(user => UserMappings.ToSuggestItem(user, _avatarUrls));
     }
 
     private Task EnsureAuthenticatedAsync(CancellationToken cancellationToken)

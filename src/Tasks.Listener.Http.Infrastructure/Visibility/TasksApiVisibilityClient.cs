@@ -43,37 +43,36 @@ public sealed class TasksApiVisibilityClient : ITaskVisibilityClient
     {
         using var response = await SendAsync(
                 new HttpRequestMessage(HttpMethod.Get, $"/api/v1/tasks/{taskId}/visibility"),
-                cancellationToken)
-            .ConfigureAwait(false);
+                cancellationToken);
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
             return false;
         }
 
-        await EnsureUpstreamSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+        await EnsureUpstreamSuccessAsync(response, cancellationToken);
         return response.IsSuccessStatusCode;
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlySet<Guid>> FilterVisibleAsync(
-        IReadOnlyList<Guid> taskIds,
+    public async Task<IEnumerable<Guid>> FilterVisibleAsync(
+        IEnumerable<Guid> taskIds,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(taskIds);
         var visible = new HashSet<Guid>();
-        var chunks = taskIds.Count == 0
+        var ids = taskIds as ICollection<Guid> ?? taskIds.ToList();
+        var chunks = ids.Count == 0
             ? new[] { Array.Empty<Guid>() }
-            : taskIds.Distinct().Chunk(VisibilityBatchSize);
+            : ids.Distinct().Chunk(VisibilityBatchSize);
         foreach (var chunk in chunks)
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/tasks/visibility")
             {
                 Content = JsonContent.Create(new { taskIds = chunk }),
             };
-            using var response = await SendAsync(request, cancellationToken).ConfigureAwait(false);
-            await EnsureUpstreamSuccessAsync(response, cancellationToken).ConfigureAwait(false);
-            var body = await response.Content.ReadFromJsonAsync<VisibilityResponse>(cancellationToken)
-                .ConfigureAwait(false);
+            using var response = await SendAsync(request, cancellationToken);
+            await EnsureUpstreamSuccessAsync(response, cancellationToken);
+            var body = await response.Content.ReadFromJsonAsync<VisibilityResponse>(cancellationToken);
             if (body?.VisibleTaskIds is null)
             {
                 continue;
@@ -94,7 +93,7 @@ public sealed class TasksApiVisibilityClient : ITaskVisibilityClient
         var client = _httpClientFactory.CreateClient(HttpClientName);
         try
         {
-            return await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            return await client.SendAsync(request, cancellationToken);
         }
         catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -123,7 +122,7 @@ public sealed class TasksApiVisibilityClient : ITaskVisibilityClient
 
         if (response.StatusCode == HttpStatusCode.Forbidden)
         {
-            var code = await ReadErrorCodeAsync(response, cancellationToken).ConfigureAwait(false);
+            var code = await ReadErrorCodeAsync(response, cancellationToken);
             var message = string.Equals(code, "password_change_required", StringComparison.Ordinal)
                 ? "Password change is required before using this API."
                 : "You do not have permission to perform this action.";
@@ -142,9 +141,8 @@ public sealed class TasksApiVisibilityClient : ITaskVisibilityClient
     {
         try
         {
-            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken)
-                .ConfigureAwait(false);
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
             if (document.RootElement.TryGetProperty("code", out var code))
             {
                 return code.GetString();
@@ -168,5 +166,5 @@ public sealed class TasksApiVisibilityClient : ITaskVisibilityClient
         }
     }
 
-    private sealed record VisibilityResponse(IReadOnlyList<Guid> VisibleTaskIds);
+    private sealed record VisibilityResponse(IEnumerable<Guid> VisibleTaskIds);
 }

@@ -42,16 +42,16 @@ public sealed class DualChannelHttpDownWebApplicationFactory : WebApplicationFac
     /// <inheritdoc />
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync().ConfigureAwait(false);
-        await _rabbit.StartAsync().ConfigureAwait(false);
+        await _postgres.StartAsync();
+        await _rabbit.StartAsync();
     }
 
     /// <inheritdoc />
     public new async Task DisposeAsync()
     {
-        await base.DisposeAsync().ConfigureAwait(false);
-        await _rabbit.DisposeAsync().ConfigureAwait(false);
-        await _postgres.DisposeAsync().ConfigureAwait(false);
+        await base.DisposeAsync();
+        await _rabbit.DisposeAsync();
+        await _postgres.DisposeAsync();
         if (Directory.Exists(_avatarRoot))
         {
             Directory.Delete(_avatarRoot, recursive: true);

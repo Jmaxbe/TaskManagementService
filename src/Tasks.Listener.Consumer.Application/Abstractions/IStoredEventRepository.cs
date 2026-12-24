@@ -36,7 +36,7 @@ public interface IStoredEventRepository
     /// </summary>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Distinct task identifiers.</returns>
-    Task<IReadOnlyList<Guid>> ListDistinctTaskIdsAsync(CancellationToken cancellationToken);
+    Task<IEnumerable<Guid>> ListDistinctTaskIdsAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// Lists a page of events for the given task identifiers.
@@ -53,11 +53,11 @@ public interface IStoredEventRepository
 /// <param name="TaskIds">Visible task identifiers.</param>
 /// <param name="Page">1-based page.</param>
 /// <param name="PageSize">Page size.</param>
-public sealed record VisibleEventPageQuery(IReadOnlyList<Guid> TaskIds, int Page, int PageSize);
+public sealed record VisibleEventPageQuery(IEnumerable<Guid> TaskIds, int Page, int PageSize);
 
 /// <summary>
 /// Page of stored events.
 /// </summary>
 /// <param name="Items"><see cref="StoredEvent"/>.</param>
 /// <param name="TotalCount">Total matching events.</param>
-public sealed record StoredEventPage(IReadOnlyList<StoredEvent> Items, int TotalCount);
+public sealed record StoredEventPage(IEnumerable<StoredEvent> Items, int TotalCount);

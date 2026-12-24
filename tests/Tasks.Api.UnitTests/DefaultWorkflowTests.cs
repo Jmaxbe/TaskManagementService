@@ -16,7 +16,7 @@ public sealed class DefaultWorkflowTests
         var taskTypeId = Guid.NewGuid();
         var copied = DefaultWorkflow.CopyTo(taskTypeId);
 
-        Assert.Equal(3, copied.Statuses.Count);
+        Assert.Equal(3, copied.Statuses.Count());
         Assert.All(copied.Statuses, status => Assert.Equal(taskTypeId, status.TaskTypeId));
 
         var initial = Assert.Single(copied.Statuses, status => status.IsInitial);
@@ -31,7 +31,7 @@ public sealed class DefaultWorkflowTests
         Assert.Equal(DefaultWorkflow.DoneStatusName, done.Name);
         Assert.False(done.IsInitial);
 
-        Assert.Equal(4, copied.Transitions.Count);
+        Assert.Equal(4, copied.Transitions.Count());
         Assert.Contains(copied.Transitions, item => item.FromStatusId == initial.StatusId && item.ToStatusId == inProgress.StatusId);
         Assert.Contains(copied.Transitions, item => item.FromStatusId == inProgress.StatusId && item.ToStatusId == initial.StatusId);
         Assert.Contains(copied.Transitions, item => item.FromStatusId == inProgress.StatusId && item.ToStatusId == done.StatusId);

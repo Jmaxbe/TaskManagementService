@@ -53,17 +53,16 @@ public sealed class RabbitOutboxProcessor
             .Where(message => message.Status == OutboxStatus.Pending && message.NextAttemptAt <= now)
             .OrderBy(message => message.CreatedAt)
             .Take(_options.BatchSize)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
 
         foreach (var message in batch)
         {
-            await DeliverAsync(message, cancellationToken).ConfigureAwait(false);
+            await DeliverAsync(message, cancellationToken);
         }
 
         if (batch.Count > 0)
         {
-            await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await _dbContext.SaveChangesAsync(cancellationToken);
         }
     }
 
@@ -71,7 +70,7 @@ public sealed class RabbitOutboxProcessor
     {
         try
         {
-            await _publisher.PublishAsync(message.PayloadJson, cancellationToken).ConfigureAwait(false);
+            await _publisher.PublishAsync(message.PayloadJson, cancellationToken);
             message.Status = OutboxStatus.Processed;
             message.ProcessedAt = _clock.UtcNow;
             message.LastError = null;

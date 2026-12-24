@@ -51,13 +51,11 @@ public static class ProjectMappings
         var statuses = taskType.Statuses
             .OrderBy(status => status.Order)
             .ThenBy(status => status.Name)
-            .Select(ToStatus)
-            .ToList();
+            .Select(ToStatus);
         var transitions = taskType.Transitions
             .OrderBy(transition => transition.FromStatusId)
             .ThenBy(transition => transition.ToStatusId)
-            .Select(transition => new TaskTypeTransitionResponse(transition.FromStatusId, transition.ToStatusId))
-            .ToList();
+            .Select(transition => new TaskTypeTransitionResponse(transition.FromStatusId, transition.ToStatusId));
         return new TaskTypeResponse(
             taskType.Id,
             taskType.ProjectId,

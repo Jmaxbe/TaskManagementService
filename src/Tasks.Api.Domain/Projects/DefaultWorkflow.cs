@@ -83,8 +83,8 @@ public static class DefaultWorkflow
 /// <param name="Statuses"><see cref="TaskTypeStatus"/>.</param>
 /// <param name="Transitions"><see cref="TaskTypeTransition"/>.</param>
 public sealed record CopiedWorkflow(
-    IReadOnlyList<TaskTypeStatus> Statuses,
-    IReadOnlyList<TaskTypeTransition> Transitions);
+    IEnumerable<TaskTypeStatus> Statuses,
+    IEnumerable<TaskTypeTransition> Transitions);
 
 /// <summary>
 /// Default transition edge copied into a task type.

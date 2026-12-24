@@ -49,7 +49,7 @@ public sealed class EventIngestService
             ["TaskId"] = envelope.TaskId,
         }))
         {
-            return await IngestCoreAsync(envelope, cancellationToken).ConfigureAwait(false);
+            return await IngestCoreAsync(envelope, cancellationToken);
         }
     }
 
@@ -65,7 +65,7 @@ public sealed class EventIngestService
             throw new ValidationListenerException("Unsupported contract version.");
         }
 
-        if (await _events.ExistsAsync(envelope.EventId, cancellationToken).ConfigureAwait(false))
+        if (await _events.ExistsAsync(envelope.EventId, cancellationToken))
         {
             _logger.LogInformation(
                 "Duplicate event {EventId} of type {EventType} for task {TaskId} was ignored",
@@ -76,10 +76,10 @@ public sealed class EventIngestService
         }
 
         var stored = EventMappings.ToStored(envelope, _clock.UtcNow);
-        await _events.AddAsync(stored, cancellationToken).ConfigureAwait(false);
+        await _events.AddAsync(stored, cancellationToken);
         try
         {
-            await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
         catch (DuplicateEventException)
         {

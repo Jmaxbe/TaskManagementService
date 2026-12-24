@@ -49,7 +49,7 @@ public interface IUserRepository
     /// </summary>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>All users.</returns>
-    Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken);
+    Task<IEnumerable<User>> ListAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// Suggests active users matching the query.
@@ -57,7 +57,7 @@ public interface IUserRepository
     /// <param name="query"><see cref="UserSuggestQuery"/>.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Matching users, at most the requested limit.</returns>
-    Task<IReadOnlyList<User>> SuggestAsync(UserSuggestQuery query, CancellationToken cancellationToken);
+    Task<IEnumerable<User>> SuggestAsync(UserSuggestQuery query, CancellationToken cancellationToken);
 
     /// <summary>
     /// Adds a new user.
@@ -73,5 +73,5 @@ public interface IUserRepository
     /// <param name="ids">User identifiers.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Matching users.</returns>
-    Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
+    Task<IEnumerable<User>> ListByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken);
 }

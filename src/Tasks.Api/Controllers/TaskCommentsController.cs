@@ -37,8 +37,7 @@ public sealed class TaskCommentsController : ControllerBase
         [FromQuery] CommentListRequest request,
         CancellationToken cancellationToken)
     {
-        var comments = await _comments.ListAsync(new CommentListQueryCommand(taskId, request), cancellationToken)
-            .ConfigureAwait(false);
+        var comments = await _comments.ListAsync(new CommentListQueryCommand(taskId, request), cancellationToken);
         return Ok(comments);
     }
 
@@ -56,8 +55,7 @@ public sealed class TaskCommentsController : ControllerBase
         [FromBody] CreateCommentRequest request,
         CancellationToken cancellationToken)
     {
-        var created = await _comments.CreateAsync(new CreateCommentCommand(taskId, request), cancellationToken)
-            .ConfigureAwait(false);
+        var created = await _comments.CreateAsync(new CreateCommentCommand(taskId, request), cancellationToken);
         return Created($"/api/v1/tasks/{taskId}/comments/{created.Id}", created);
     }
 
@@ -75,8 +73,7 @@ public sealed class TaskCommentsController : ControllerBase
         [FromBody] UpdateCommentRequest request,
         CancellationToken cancellationToken)
     {
-        var updated = await _comments.UpdateAsync(new UpdateCommentCommand(route, request), cancellationToken)
-            .ConfigureAwait(false);
+        var updated = await _comments.UpdateAsync(new UpdateCommentCommand(route, request), cancellationToken);
         return Ok(updated);
     }
 
@@ -90,7 +87,7 @@ public sealed class TaskCommentsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete([FromRoute] CommentRoute route, CancellationToken cancellationToken)
     {
-        await _comments.DeleteAsync(route, cancellationToken).ConfigureAwait(false);
+        await _comments.DeleteAsync(route, cancellationToken);
         return NoContent();
     }
 }

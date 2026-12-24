@@ -58,17 +58,16 @@ public sealed class ProjectMemberService
     /// <returns>Members with avatar URLs.</returns>
     public async Task<IEnumerable<ProjectMemberResponse>> ListAsync(Guid projectId, CancellationToken cancellationToken)
     {
-        await _access.RequireVisibleLiveProjectAsync(projectId, cancellationToken).ConfigureAwait(false);
-        var members = await _projects.ListMembersAsync(projectId, cancellationToken).ConfigureAwait(false);
-        var users = await _users.ListByIdsAsync(members.Select(member => member.UserId).ToList(), cancellationToken)
-            .ConfigureAwait(false);
+        await _access.RequireVisibleLiveProjectAsync(projectId, cancellationToken);
+        var members = await _projects.ListMembersAsync(projectId, cancellationToken);
+        var memberList = members as ICollection<ProjectMember> ?? members.ToList();
+        var users = await _users.ListByIdsAsync(memberList.Select(member => member.UserId), cancellationToken);
         var usersById = users.ToDictionary(user => user.Id);
-        return members
+        return memberList
             .Where(member => usersById.ContainsKey(member.UserId))
             .Select(member => ProjectMappings.ToMember(
                 new ProjectMemberMap(member, usersById[member.UserId]),
-                _avatarUrls))
-            .ToList();
+                _avatarUrls));
     }
 
     /// <summary>
@@ -81,9 +80,9 @@ public sealed class ProjectMemberService
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Body);
-        var context = await _access.RequireConfigureAsync(command.ProjectId, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireConfigureAsync(command.ProjectId, cancellationToken);
         var role = ProjectInputValidator.RequireAssignableRole(command.Body.Role);
-        var user = await _users.GetByIdAsync(command.Body.UserId, cancellationToken).ConfigureAwait(false);
+        var user = await _users.GetByIdAsync(command.Body.UserId, cancellationToken);
         if (user is null || !user.IsActive)
         {
             throw new NotFoundAppException("User was not found.");
@@ -91,7 +90,7 @@ public sealed class ProjectMemberService
 
         var existing = await _projects.GetMemberAsync(
             new ProjectMemberKey(context.Project.Id, user.Id),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (existing is not null)
         {
             throw new ConflictAppException("The user is already a member of this project.");
@@ -104,9 +103,9 @@ public sealed class ProjectMemberService
             Role = role,
             CreatedAt = _clock.UtcNow,
         };
-        await _projects.AddMemberAsync(member, cancellationToken).ConfigureAwait(false);
+        await _projects.AddMemberAsync(member, cancellationToken);
         context.Project.UpdatedAt = member.CreatedAt;
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ProjectMappings.ToMember(new ProjectMemberMap(member, user), _avatarUrls);
     }
 
@@ -123,11 +122,11 @@ public sealed class ProjectMemberService
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Body);
         ArgumentNullException.ThrowIfNull(command.Route);
-        var context = await _access.RequireConfigureAsync(command.Route.ProjectId, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireConfigureAsync(command.Route.ProjectId, cancellationToken);
         var role = ProjectInputValidator.RequireAssignableRole(command.Body.Role);
         var member = await RequireMemberAsync(
             new ProjectMemberKey(context.Project.Id, command.Route.UserId),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (member.Role == ProjectRole.Owner)
         {
             throw new ConflictAppException("The owner role can be changed only by transferring ownership.");
@@ -135,9 +134,9 @@ public sealed class ProjectMemberService
 
         member.Role = role;
         context.Project.UpdatedAt = _clock.UtcNow;
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var user = await _users.GetByIdAsync(member.UserId, cancellationToken).ConfigureAwait(false)
+        var user = await _users.GetByIdAsync(member.UserId, cancellationToken)
             ?? throw new NotFoundAppException("User was not found.");
         return ProjectMappings.ToMember(new ProjectMemberMap(member, user), _avatarUrls);
     }
@@ -153,10 +152,10 @@ public sealed class ProjectMemberService
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Route);
-        var context = await _access.RequireConfigureAsync(command.Route.ProjectId, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireConfigureAsync(command.Route.ProjectId, cancellationToken);
         var member = await RequireMemberAsync(
             new ProjectMemberKey(context.Project.Id, command.Route.UserId),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (member.Role == ProjectRole.Owner)
         {
             throw new ConflictAppException("The project owner cannot be removed.");
@@ -164,17 +163,17 @@ public sealed class ProjectMemberService
 
         var cleared = await _tasks.ClearMemberAssignmentsAsync(
             new ProjectMemberKey(context.Project.Id, member.UserId),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         foreach (var item in cleared)
         {
             await RecordMemberRemovalEventsAsync(
                 new MemberRemovalEventNotice(context, item),
-                cancellationToken).ConfigureAwait(false);
+                cancellationToken);
         }
 
         _projects.RemoveMember(member);
         context.Project.UpdatedAt = _clock.UtcNow;
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     /// <summary>
@@ -189,8 +188,7 @@ public sealed class ProjectMemberService
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Body);
-        var context = await _access.RequireVisibleLiveProjectAsync(command.ProjectId, cancellationToken)
-            .ConfigureAwait(false);
+        var context = await _access.RequireVisibleLiveProjectAsync(command.ProjectId, cancellationToken);
         if (!ProjectPermissions.CanTransferOwnership(context.Membership))
         {
             throw new ForbiddenAppException();
@@ -203,7 +201,7 @@ public sealed class ProjectMemberService
 
         var newOwner = await RequireMemberAsync(
             new ProjectMemberKey(context.Project.Id, command.Body.UserId),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         var currentOwner = context.Membership
             ?? throw new ForbiddenAppException();
 
@@ -212,20 +210,20 @@ public sealed class ProjectMemberService
             {
                 currentOwner.Role = ProjectRole.Admin;
                 context.Project.UpdatedAt = _clock.UtcNow;
-                await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                await _unitOfWork.SaveChangesAsync(ct);
                 newOwner.Role = ProjectRole.Owner;
-                await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                await _unitOfWork.SaveChangesAsync(ct);
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
-        var user = await _users.GetByIdAsync(newOwner.UserId, cancellationToken).ConfigureAwait(false)
+        var user = await _users.GetByIdAsync(newOwner.UserId, cancellationToken)
             ?? throw new NotFoundAppException("User was not found.");
         return ProjectMappings.ToMember(new ProjectMemberMap(newOwner, user), _avatarUrls);
     }
 
     private async Task<ProjectMember> RequireMemberAsync(ProjectMemberKey key, CancellationToken cancellationToken)
     {
-        return await _projects.GetMemberAsync(key, cancellationToken).ConfigureAwait(false)
+        return await _projects.GetMemberAsync(key, cancellationToken)
             ?? throw new NotFoundAppException("Project member was not found.");
     }
 
@@ -253,7 +251,7 @@ public sealed class ProjectMemberService
                     coAuthorIds = task.CoAuthors.Select(item => item.UserId).ToList(),
                     watcherIds = task.Watchers.Select(item => item.UserId).ToList(),
                 }),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
         if (notice.Cleared.PreviousAssigneeId == task.AssigneeId)
         {
@@ -273,7 +271,7 @@ public sealed class ProjectMemberService
                     previousAssigneeId = notice.Cleared.PreviousAssigneeId,
                     assigneeId = task.AssigneeId,
                 }),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
     }
 }
 

@@ -43,14 +43,13 @@ public sealed class EventQueryService
         var pageSize = request.PageSize < 1
             ? EventListRules.DefaultPageSize
             : Math.Min(request.PageSize, EventListRules.MaxPageSize);
-        var taskIds = await _events.ListDistinctTaskIdsAsync(cancellationToken).ConfigureAwait(false);
-        var visibleIds = await FilterVisibleInBatchesAsync(taskIds, cancellationToken).ConfigureAwait(false);
+        var taskIds = await _events.ListDistinctTaskIdsAsync(cancellationToken);
+        var visibleIds = await FilterVisibleInBatchesAsync(taskIds, cancellationToken);
         var stored = await _events.ListVisiblePageAsync(
-                new VisibleEventPageQuery(visibleIds.ToList(), page, pageSize),
-                cancellationToken)
-            .ConfigureAwait(false);
+                new VisibleEventPageQuery(visibleIds, page, pageSize),
+                cancellationToken);
         return new EventListResponse(
-            stored.Items.Select(EventMappings.ToResponse).ToList(),
+            stored.Items.Select(EventMappings.ToResponse),
             page,
             pageSize,
             stored.TotalCount);
@@ -64,10 +63,10 @@ public sealed class EventQueryService
     /// <returns>The stored event.</returns>
     public async Task<EventResponse> GetAsync(Guid eventId, CancellationToken cancellationToken)
     {
-        var stored = await _events.GetByIdAsync(eventId, cancellationToken).ConfigureAwait(false);
+        var stored = await _events.GetByIdAsync(eventId, cancellationToken);
         if (stored is null)
         {
-            await _visibility.FilterVisibleAsync([], cancellationToken).ConfigureAwait(false);
+            await _visibility.FilterVisibleAsync([], cancellationToken);
             throw new NotFoundListenerException("Event was not found.");
         }
         using (_logger.BeginScope(new Dictionary<string, object>
@@ -76,7 +75,7 @@ public sealed class EventQueryService
             ["TaskId"] = stored.TaskId,
         }))
         {
-            var visible = await _visibility.CanAccessAsync(stored.TaskId, cancellationToken).ConfigureAwait(false);
+            var visible = await _visibility.CanAccessAsync(stored.TaskId, cancellationToken);
             if (!visible)
             {
                 throw new NotFoundListenerException("Event was not found.");
@@ -86,14 +85,14 @@ public sealed class EventQueryService
         }
     }
 
-    private async Task<IReadOnlyList<Guid>> FilterVisibleInBatchesAsync(
-        IReadOnlyList<Guid> taskIds,
+    private async Task<IEnumerable<Guid>> FilterVisibleInBatchesAsync(
+        IEnumerable<Guid> taskIds,
         CancellationToken cancellationToken)
     {
         var visible = new List<Guid>();
         foreach (var chunk in taskIds.Distinct().Chunk(TaskVisibilityLimits.MaxBatchSize))
         {
-            var batch = await _visibility.FilterVisibleAsync(chunk, cancellationToken).ConfigureAwait(false);
+            var batch = await _visibility.FilterVisibleAsync(chunk, cancellationToken);
             visible.AddRange(batch);
         }
 

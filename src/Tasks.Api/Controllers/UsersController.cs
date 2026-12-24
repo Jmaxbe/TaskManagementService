@@ -39,7 +39,7 @@ public sealed class UsersController : ControllerBase
         [FromQuery] string? email,
         CancellationToken cancellationToken)
     {
-        var user = await _users.GetByEmailAsync(email, cancellationToken).ConfigureAwait(false);
+        var user = await _users.GetByEmailAsync(email, cancellationToken);
         return Ok(user);
     }
 
@@ -55,7 +55,7 @@ public sealed class UsersController : ControllerBase
         [FromQuery] string? q,
         CancellationToken cancellationToken)
     {
-        var users = await _users.SuggestAsync(q, cancellationToken).ConfigureAwait(false);
+        var users = await _users.SuggestAsync(q, cancellationToken);
         return Ok(users);
     }
 
@@ -69,7 +69,7 @@ public sealed class UsersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAvatar(Guid id, CancellationToken cancellationToken)
     {
-        var avatar = await _avatars.GetAsync(id, cancellationToken).ConfigureAwait(false);
+        var avatar = await _avatars.GetAsync(id, cancellationToken);
         return File(avatar.Content, avatar.ContentType);
     }
 
@@ -89,13 +89,13 @@ public sealed class UsersController : ControllerBase
         {
             await using var stream = file.OpenReadStream();
             using var buffer = new MemoryStream();
-            await stream.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
+            await stream.CopyToAsync(buffer, cancellationToken);
             content = buffer.ToArray();
         }
 
         await _avatars.UploadForUserAsync(
             new UploadUserAvatarCommand(id, new UploadAvatarRequest(content, file?.ContentType, file?.FileName)),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         return NoContent();
     }
 
@@ -109,7 +109,7 @@ public sealed class UsersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteAvatar(Guid id, CancellationToken cancellationToken)
     {
-        await _avatars.DeleteForUserAsync(id, cancellationToken).ConfigureAwait(false);
+        await _avatars.DeleteForUserAsync(id, cancellationToken);
         return NoContent();
     }
 }

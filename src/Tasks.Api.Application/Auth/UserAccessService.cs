@@ -39,7 +39,7 @@ public sealed class UserAccessService
             throw new UnauthorizedAppException();
         }
 
-        var user = await _users.GetByIdAsync(_currentUser.UserId, cancellationToken).ConfigureAwait(false);
+        var user = await _users.GetByIdAsync(_currentUser.UserId, cancellationToken);
         if (user is null || !user.IsActive)
         {
             throw new UnauthorizedAppException();
@@ -65,7 +65,7 @@ public sealed class UserAccessService
             throw new UnauthorizedAppException();
         }
 
-        var user = await _users.GetByIdAsync(_currentUser.UserId, cancellationToken).ConfigureAwait(false);
+        var user = await _users.GetByIdAsync(_currentUser.UserId, cancellationToken);
         if (user is null || !user.IsActive)
         {
             throw new UnauthorizedAppException();
@@ -91,7 +91,7 @@ public sealed class UserAccessService
             throw new UnauthorizedAppException();
         }
 
-        var user = await _users.GetByIdAsync(_currentUser.UserId, cancellationToken).ConfigureAwait(false);
+        var user = await _users.GetByIdAsync(_currentUser.UserId, cancellationToken);
         if (user is null || !user.IsActive)
         {
             throw new UnauthorizedAppException();

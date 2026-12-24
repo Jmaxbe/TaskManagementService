@@ -21,7 +21,7 @@ public interface ITaskRepository
     /// <param name="ids">Task identifiers.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Matching tasks.</returns>
-    Task<IReadOnlyList<TaskItem>> ListByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
+    Task<IEnumerable<TaskItem>> ListByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken);
 
     /// <summary>
     /// Adds a task with coauthors and watchers.
@@ -57,7 +57,7 @@ public interface ITaskRepository
     /// <param name="query"><see cref="TaskListQuery"/>.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Groups with a page of items.</returns>
-    Task<IReadOnlyList<TaskListGroup>> ListGroupedAsync(TaskListQuery query, CancellationToken cancellationToken);
+    Task<IEnumerable<TaskListGroup>> ListGroupedAsync(TaskListQuery query, CancellationToken cancellationToken);
 
     /// <summary>
     /// Clears a user from assignee, coauthor, and watcher on every task in the project, including soft-deleted tasks.
@@ -65,7 +65,7 @@ public interface ITaskRepository
     /// <param name="key"><see cref="ProjectMemberKey"/>.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Tasks that were changed, including the previous assignee.</returns>
-    Task<IReadOnlyList<ClearedMemberTask>> ClearMemberAssignmentsAsync(
+    Task<IEnumerable<ClearedMemberTask>> ClearMemberAssignmentsAsync(
         ProjectMemberKey key,
         CancellationToken cancellationToken);
 }
@@ -76,7 +76,7 @@ public interface ITaskRepository
 /// <param name="Task"><see cref="TaskItem"/>.</param>
 /// <param name="UserIds">Replacement user identifiers.</param>
 /// <param name="Now">UTC timestamp.</param>
-public sealed record TaskPeopleReplace(TaskItem Task, IReadOnlyList<Guid> UserIds, DateTimeOffset Now);
+public sealed record TaskPeopleReplace(TaskItem Task, IEnumerable<Guid> UserIds, DateTimeOffset Now);
 
 /// <summary>
 /// Task whose people were cleared because a project member was removed.
@@ -121,7 +121,7 @@ public sealed record TaskListQuery(
 /// </summary>
 /// <param name="Items"><see cref="TaskItem"/>.</param>
 /// <param name="TotalCount">Total matching tasks.</param>
-public sealed record TaskListPage(IReadOnlyList<TaskItem> Items, int TotalCount);
+public sealed record TaskListPage(IEnumerable<TaskItem> Items, int TotalCount);
 
 /// <summary>
 /// Group of tasks for a grouped list.
@@ -129,4 +129,4 @@ public sealed record TaskListPage(IReadOnlyList<TaskItem> Items, int TotalCount)
 /// <param name="Key">Group key.</param>
 /// <param name="TotalCount">Total tasks in the group.</param>
 /// <param name="Items"><see cref="TaskItem"/>.</param>
-public sealed record TaskListGroup(string Key, int TotalCount, IReadOnlyList<TaskItem> Items);
+public sealed record TaskListGroup(string Key, int TotalCount, IEnumerable<TaskItem> Items);

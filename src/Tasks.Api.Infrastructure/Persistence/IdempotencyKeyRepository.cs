@@ -33,7 +33,7 @@ public sealed class IdempotencyKeyRepository : IIdempotencyKeyRepository
     public async Task AddAsync(IdempotencyKey key, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(key);
-        await _dbContext.IdempotencyKeys.AddAsync(key, cancellationToken).ConfigureAwait(false);
+        await _dbContext.IdempotencyKeys.AddAsync(key, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -48,7 +48,6 @@ public sealed class IdempotencyKeyRepository : IIdempotencyKeyRepository
     {
         return await _dbContext.IdempotencyKeys
             .Where(item => item.ExpiresAt <= utcNow)
-            .ExecuteDeleteAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ExecuteDeleteAsync(cancellationToken);
     }
 }

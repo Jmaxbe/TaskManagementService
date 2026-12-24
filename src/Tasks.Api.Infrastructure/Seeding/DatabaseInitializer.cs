@@ -69,16 +69,16 @@ public sealed class DatabaseInitializer
     /// <returns>A task that completes when initialization finishes.</returns>
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
-        await _dbContext.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
-        await _storage.EnsureReadyAsync(cancellationToken).ConfigureAwait(false);
-        await SeedSystemAdminAsync(cancellationToken).ConfigureAwait(false);
-        await _demoSeed.SeedAsync(cancellationToken).ConfigureAwait(false);
-        await RemoveExpiredIdempotencyKeysAsync(cancellationToken).ConfigureAwait(false);
+        await _dbContext.Database.MigrateAsync(cancellationToken);
+        await _storage.EnsureReadyAsync(cancellationToken);
+        await SeedSystemAdminAsync(cancellationToken);
+        await _demoSeed.SeedAsync(cancellationToken);
+        await RemoveExpiredIdempotencyKeysAsync(cancellationToken);
     }
 
     private async Task SeedSystemAdminAsync(CancellationToken cancellationToken)
     {
-        if (await _users.AnySystemAdminAsync(cancellationToken).ConfigureAwait(false))
+        if (await _users.AnySystemAdminAsync(cancellationToken))
         {
             return;
         }
@@ -94,7 +94,7 @@ public sealed class DatabaseInitializer
 
         var email = _options.Email.Trim().ToLowerInvariant();
         var passwordErrors = PasswordRules.Validate(_options.Password, email);
-        if (passwordErrors.Count > 0)
+        if (passwordErrors.Any())
         {
             throw new InvalidOperationException("SystemAdmin password does not satisfy the password policy.");
         }
@@ -114,20 +114,20 @@ public sealed class DatabaseInitializer
             UpdatedAt = now,
         };
         admin.PasswordHash = _passwordHasher.Hash(new PasswordHashRequest(admin, _options.Password));
-        await _users.AddAsync(admin, cancellationToken).ConfigureAwait(false);
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _users.AddAsync(admin, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         _logger.LogInformation("Seeded system administrator {Email}", email);
     }
 
     private async Task RemoveExpiredIdempotencyKeysAsync(CancellationToken cancellationToken)
     {
-        var removed = await _idempotency.RemoveExpiredAsync(_clock.UtcNow, cancellationToken).ConfigureAwait(false);
+        var removed = await _idempotency.RemoveExpiredAsync(_clock.UtcNow, cancellationToken);
         if (removed == 0)
         {
             return;
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         _logger.LogInformation("Removed {Count} expired idempotency keys", removed);
     }
 }

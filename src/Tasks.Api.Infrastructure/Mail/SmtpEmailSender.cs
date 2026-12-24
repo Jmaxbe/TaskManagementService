@@ -42,17 +42,15 @@ public sealed class SmtpEmailSender : IEmailSender
 
             using var client = new SmtpClient();
             var socketOptions = _options.UseSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.None;
-            await client.ConnectAsync(_options.Host, _options.Port, socketOptions, cancellationToken)
-                .ConfigureAwait(false);
+            await client.ConnectAsync(_options.Host, _options.Port, socketOptions, cancellationToken);
 
             if (!string.IsNullOrWhiteSpace(_options.UserName))
             {
-                await client.AuthenticateAsync(_options.UserName, _options.Password ?? string.Empty, cancellationToken)
-                    .ConfigureAwait(false);
+                await client.AuthenticateAsync(_options.UserName, _options.Password ?? string.Empty, cancellationToken);
             }
 
-            await client.SendAsync(mime, cancellationToken).ConfigureAwait(false);
-            await client.DisconnectAsync(true, cancellationToken).ConfigureAwait(false);
+            await client.SendAsync(mime, cancellationToken);
+            await client.DisconnectAsync(true, cancellationToken);
             _logger.LogInformation("Invitation email sent to {Email}", message.To);
         }
         catch (Exception exception) when (exception is not OperationCanceledException)

@@ -33,10 +33,10 @@ public sealed class MustChangePasswordMiddleware
         {
             await access.EnsureAccessAsync(
                 new HttpRequestPath(context.Request.Method, context.Request.Path.Value ?? string.Empty),
-                context.RequestAborted).ConfigureAwait(false);
+                context.RequestAborted);
         }
 
-        await _next(context).ConfigureAwait(false);
+        await _next(context);
     }
 
     private static bool IsAnonymousAuthPath(PathString path)

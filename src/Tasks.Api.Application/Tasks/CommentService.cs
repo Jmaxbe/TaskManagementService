@@ -49,12 +49,12 @@ public sealed class CommentService
     {
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(query.Request);
-        await _access.RequireVisibleLiveTaskAsync(query.TaskId, cancellationToken).ConfigureAwait(false);
+        await _access.RequireVisibleLiveTaskAsync(query.TaskId, cancellationToken);
         var normalized = TaskInputValidator.NormalizeCommentList(query.Request);
         var page = await _comments.ListLiveAsync(
             new CommentListQuery(query.TaskId, normalized.Page, normalized.PageSize),
-            cancellationToken).ConfigureAwait(false);
-        var items = await MapCommentsAsync(page.Items, cancellationToken).ConfigureAwait(false);
+            cancellationToken);
+        var items = await MapCommentsAsync(page.Items, cancellationToken);
         return new CommentListResponse(items, normalized.Page, normalized.PageSize, page.TotalCount);
     }
 
@@ -68,8 +68,7 @@ public sealed class CommentService
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Body);
-        var context = await _access.RequireVisibleLiveTaskAsync(command.TaskId, cancellationToken)
-            .ConfigureAwait(false);
+        var context = await _access.RequireVisibleLiveTaskAsync(command.TaskId, cancellationToken);
         if (!TaskPermissions.CanComment(context.ToCheck()))
         {
             throw new ForbiddenAppException();
@@ -85,15 +84,15 @@ public sealed class CommentService
             CreatedAt = now,
             UpdatedAt = now,
         };
-        await _comments.AddAsync(comment, cancellationToken).ConfigureAwait(false);
+        await _comments.AddAsync(comment, cancellationToken);
         context.Task.UpdatedAt = now;
         await RecordAsync(
             new CommentEventNotice(
                 context,
                 "CommentAdded",
                 new { commentId = comment.Id, authorId = comment.AuthorId, body = comment.Body }),
-            cancellationToken).ConfigureAwait(false);
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return TaskMappings.ToComment(new CommentMap(comment, context.Actor, _avatarUrls));
     }
 
@@ -108,7 +107,7 @@ public sealed class CommentService
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Route);
         ArgumentNullException.ThrowIfNull(command.Body);
-        var loaded = await RequireLiveCommentAsync(command.Route, cancellationToken).ConfigureAwait(false);
+        var loaded = await RequireLiveCommentAsync(command.Route, cancellationToken);
         if (!TaskPermissions.CanEditComment(new CommentAccessCheck(loaded.Context.ToCheck(), loaded.Comment)))
         {
             throw new ForbiddenAppException();
@@ -122,9 +121,9 @@ public sealed class CommentService
                 loaded.Context,
                 "CommentUpdated",
                 new { commentId = loaded.Comment.Id, body = loaded.Comment.Body }),
-            cancellationToken).ConfigureAwait(false);
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        var author = await _users.GetByIdAsync(loaded.Comment.AuthorId, cancellationToken).ConfigureAwait(false)
+            cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var author = await _users.GetByIdAsync(loaded.Comment.AuthorId, cancellationToken)
             ?? throw new NotFoundAppException("User was not found.");
         return TaskMappings.ToComment(new CommentMap(loaded.Comment, author, _avatarUrls));
     }
@@ -138,7 +137,7 @@ public sealed class CommentService
     public async Task DeleteAsync(CommentRoute route, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(route);
-        var loaded = await RequireLiveCommentAsync(route, cancellationToken).ConfigureAwait(false);
+        var loaded = await RequireLiveCommentAsync(route, cancellationToken);
         if (!TaskPermissions.CanDeleteComment(new CommentAccessCheck(loaded.Context.ToCheck(), loaded.Comment)))
         {
             throw new ForbiddenAppException();
@@ -153,14 +152,14 @@ public sealed class CommentService
                 loaded.Context,
                 "CommentDeleted",
                 new { commentId = loaded.Comment.Id, deletedAt = now }),
-            cancellationToken).ConfigureAwait(false);
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     private async Task<LoadedComment> RequireLiveCommentAsync(CommentRoute route, CancellationToken cancellationToken)
     {
-        var context = await _access.RequireVisibleLiveTaskAsync(route.TaskId, cancellationToken).ConfigureAwait(false);
-        var comment = await _comments.GetByIdAsync(route.CommentId, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireVisibleLiveTaskAsync(route.TaskId, cancellationToken);
+        var comment = await _comments.GetByIdAsync(route.CommentId, cancellationToken);
         if (comment is null || comment.IsDeleted || comment.TaskId != route.TaskId)
         {
             throw new NotFoundAppException("Comment was not found.");
@@ -169,17 +168,16 @@ public sealed class CommentService
         return new LoadedComment(context, comment);
     }
 
-    private async Task<IReadOnlyList<CommentResponse>> MapCommentsAsync(
-        IReadOnlyList<Comment> comments,
+    private async Task<IEnumerable<CommentResponse>> MapCommentsAsync(
+        IEnumerable<Comment> comments,
         CancellationToken cancellationToken)
     {
-        var authors = await _users.ListByIdsAsync(comments.Select(item => item.AuthorId).Distinct().ToList(), cancellationToken)
-            .ConfigureAwait(false);
+        var commentList = comments as ICollection<Comment> ?? comments.ToList();
+        var authors = await _users.ListByIdsAsync(commentList.Select(item => item.AuthorId).Distinct(), cancellationToken);
         var authorsById = authors.ToDictionary(user => user.Id);
-        return comments
+        return commentList
             .Where(item => authorsById.ContainsKey(item.AuthorId))
-            .Select(item => TaskMappings.ToComment(new CommentMap(item, authorsById[item.AuthorId], _avatarUrls)))
-            .ToList();
+            .Select(item => TaskMappings.ToComment(new CommentMap(item, authorsById[item.AuthorId], _avatarUrls)));
     }
 
     private Task RecordAsync(CommentEventNotice notice, CancellationToken cancellationToken)

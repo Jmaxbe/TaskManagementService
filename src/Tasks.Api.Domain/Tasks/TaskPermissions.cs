@@ -236,8 +236,8 @@ public static class TaskPermissions
 public sealed record TaskPeopleCheck(
     Guid ActorId,
     TaskItem Task,
-    IReadOnlyCollection<Guid> CoAuthorIds,
-    IReadOnlyCollection<Guid> WatcherIds);
+    IEnumerable<Guid> CoAuthorIds,
+    IEnumerable<Guid> WatcherIds);
 
 /// <summary>
 /// Actor, membership, and task people used for permission checks.
@@ -251,8 +251,8 @@ public sealed record TaskAccessCheck(
     User Actor,
     ProjectMember? Membership,
     TaskItem Task,
-    IReadOnlyCollection<Guid> CoAuthorIds,
-    IReadOnlyCollection<Guid> WatcherIds);
+    IEnumerable<Guid> CoAuthorIds,
+    IEnumerable<Guid> WatcherIds);
 
 /// <summary>
 /// Comment and task access used for comment permission checks.

@@ -26,7 +26,7 @@ public sealed class EfUnitOfWork : IUnitOfWork
     {
         try
         {
-            return await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return await _dbContext.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException exception) when (IsUniqueViolation(exception))
         {

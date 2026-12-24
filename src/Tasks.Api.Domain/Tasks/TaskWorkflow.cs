@@ -30,7 +30,7 @@ public static class TaskWorkflow
     /// </summary>
     /// <param name="request"><see cref="TaskNextStatusQuery"/>.</param>
     /// <returns>Allowed next statuses ordered by display order.</returns>
-    public static IReadOnlyList<TaskTypeStatus> AllowedNextStatuses(TaskNextStatusQuery request)
+    public static IEnumerable<TaskTypeStatus> AllowedNextStatuses(TaskNextStatusQuery request)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(request.Statuses);
@@ -42,8 +42,7 @@ public static class TaskWorkflow
         return request.Statuses
             .Where(status => nextIds.Contains(status.StatusId))
             .OrderBy(status => status.Order)
-            .ThenBy(status => status.Name)
-            .ToList();
+            .ThenBy(status => status.Name);
     }
 
     /// <summary>
@@ -80,7 +79,7 @@ public static class TaskWorkflow
 /// <param name="FromStatusId">Current status identifier.</param>
 /// <param name="ToStatusId">Requested status identifier.</param>
 public sealed record TaskTransitionCheck(
-    IReadOnlyCollection<TaskTypeTransition> Transitions,
+    IEnumerable<TaskTypeTransition> Transitions,
     Guid FromStatusId,
     Guid ToStatusId);
 
@@ -91,8 +90,8 @@ public sealed record TaskTransitionCheck(
 /// <param name="Transitions"><see cref="TaskTypeTransition"/>.</param>
 /// <param name="FromStatusId">Current status identifier.</param>
 public sealed record TaskNextStatusQuery(
-    IReadOnlyCollection<TaskTypeStatus> Statuses,
-    IReadOnlyCollection<TaskTypeTransition> Transitions,
+    IEnumerable<TaskTypeStatus> Statuses,
+    IEnumerable<TaskTypeTransition> Transitions,
     Guid FromStatusId);
 
 /// <summary>
@@ -100,4 +99,4 @@ public sealed record TaskNextStatusQuery(
 /// </summary>
 /// <param name="Statuses"><see cref="TaskTypeStatus"/>.</param>
 /// <param name="StatusName">Status name to match.</param>
-public sealed record TaskStatusNameQuery(IReadOnlyCollection<TaskTypeStatus> Statuses, string StatusName);
+public sealed record TaskStatusNameQuery(IEnumerable<TaskTypeStatus> Statuses, string StatusName);

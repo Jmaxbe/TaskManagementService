@@ -35,14 +35,14 @@ public sealed class TasksApiWorkersWebApplicationFactory : WebApplicationFactory
     /// <inheritdoc />
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync().ConfigureAwait(false);
+        await _postgres.StartAsync();
     }
 
     /// <inheritdoc />
     public new async Task DisposeAsync()
     {
-        await base.DisposeAsync().ConfigureAwait(false);
-        await _postgres.DisposeAsync().ConfigureAwait(false);
+        await base.DisposeAsync();
+        await _postgres.DisposeAsync();
         if (Directory.Exists(_avatarRoot))
         {
             Directory.Delete(_avatarRoot, recursive: true);

@@ -41,7 +41,7 @@ public sealed class SyncOutboxWorker : BackgroundService
             {
                 using var scope = _scopeFactory.CreateScope();
                 var processor = scope.ServiceProvider.GetRequiredService<SyncOutboxProcessor>();
-                await processor.ProcessBatchAsync(stoppingToken).ConfigureAwait(false);
+                await processor.ProcessBatchAsync(stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -54,7 +54,7 @@ public sealed class SyncOutboxWorker : BackgroundService
 
             try
             {
-                await Task.Delay(delay, stoppingToken).ConfigureAwait(false);
+                await Task.Delay(delay, stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

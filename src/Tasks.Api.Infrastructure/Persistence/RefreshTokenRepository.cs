@@ -34,7 +34,7 @@ public sealed class RefreshTokenRepository : IRefreshTokenRepository
     public async Task AddAsync(RefreshToken refreshToken, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(refreshToken);
-        await _dbContext.RefreshTokens.AddAsync(refreshToken, cancellationToken).ConfigureAwait(false);
+        await _dbContext.RefreshTokens.AddAsync(refreshToken, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -45,8 +45,7 @@ public sealed class RefreshTokenRepository : IRefreshTokenRepository
             .Where(token => token.UserId == request.UserId && token.RevokedAt == null)
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(token => token.RevokedAt, request.RevokedAt),
-                cancellationToken)
-            .ConfigureAwait(false);
+                cancellationToken);
     }
 
     /// <inheritdoc />
@@ -59,8 +58,7 @@ public sealed class RefreshTokenRepository : IRefreshTokenRepository
                 setters => setters
                     .SetProperty(token => token.RevokedAt, request.RevokedAt)
                     .SetProperty(token => token.ReplacedByTokenId, request.ReplacedByTokenId),
-                cancellationToken)
-            .ConfigureAwait(false);
+                cancellationToken);
         return updated == 1;
     }
 
@@ -72,7 +70,6 @@ public sealed class RefreshTokenRepository : IRefreshTokenRepository
             .Where(token => token.TokenHash == request.TokenHash && token.RevokedAt == null)
             .ExecuteUpdateAsync(
                 setters => setters.SetProperty(token => token.RevokedAt, request.RevokedAt),
-                cancellationToken)
-            .ConfigureAwait(false);
+                cancellationToken);
     }
 }

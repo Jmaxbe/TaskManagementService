@@ -30,13 +30,13 @@ public sealed class ProjectIdEnrichmentMiddleware
         var projectId = HttpProjectId.From(context);
         if (projectId is null)
         {
-            await _next(context).ConfigureAwait(false);
+            await _next(context);
             return;
         }
 
         using (LogContext.PushProperty("ProjectId", projectId))
         {
-            await _next(context).ConfigureAwait(false);
+            await _next(context);
         }
     }
 }

@@ -16,5 +16,5 @@ public sealed record TaskUpdatedPayload(
     Guid TypeId,
     Guid? PreviousAssigneeId,
     Guid? AssigneeId,
-    IReadOnlyList<Guid> CoAuthorIds,
-    IReadOnlyList<Guid> WatcherIds);
+    IEnumerable<Guid> CoAuthorIds,
+    IEnumerable<Guid> WatcherIds);

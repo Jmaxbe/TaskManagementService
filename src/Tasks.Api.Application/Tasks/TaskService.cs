@@ -62,7 +62,7 @@ public sealed class TaskService
     public async Task<TaskListResponse> ListAsync(TaskListRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var actor = await _access.RequireUserAsync(cancellationToken).ConfigureAwait(false);
+        var actor = await _access.RequireUserAsync(cancellationToken);
         var normalized = TaskInputValidator.NormalizeList(request);
         var query = new TaskListQuery(
             actor.Id,
@@ -81,22 +81,23 @@ public sealed class TaskService
 
         if (normalized.GroupBy is null)
         {
-            var page = await _tasks.ListAsync(query, cancellationToken).ConfigureAwait(false);
-            var items = await MapListItemsAsync(page.Items, cancellationToken).ConfigureAwait(false);
+            var page = await _tasks.ListAsync(query, cancellationToken);
+            var items = await MapListItemsAsync(page.Items, cancellationToken);
             return new TaskListResponse(items, normalized.Page, normalized.PageSize, page.TotalCount, Groups: null);
         }
 
-        var groups = await _tasks.ListGroupedAsync(query, cancellationToken).ConfigureAwait(false);
+        var groups = await _tasks.ListGroupedAsync(query, cancellationToken);
         var mappedItems = await MapListItemsAsync(
-                groups.SelectMany(group => group.Items).ToList(),
-                cancellationToken)
-            .ConfigureAwait(false);
+                groups.SelectMany(group => group.Items),
+                cancellationToken);
         var itemsById = mappedItems.ToDictionary(item => item.Id);
         var mapped = new List<TaskGroupResponse>();
         foreach (var group in groups)
         {
-            var items = group.Items.Select(item => itemsById[item.Id]).ToList();
-            mapped.Add(new TaskGroupResponse(group.Key, group.TotalCount, items));
+            mapped.Add(new TaskGroupResponse(
+                group.Key,
+                group.TotalCount,
+                group.Items.Select(item => itemsById[item.Id])));
         }
 
         return new TaskListResponse(Items: null, normalized.Page, normalized.PageSize, TotalCount: null, mapped);
@@ -110,8 +111,8 @@ public sealed class TaskService
     /// <returns>The task card.</returns>
     public async Task<TaskDetailResponse> GetAsync(Guid taskId, CancellationToken cancellationToken)
     {
-        var context = await _access.RequireVisibleLiveTaskAsync(taskId, cancellationToken).ConfigureAwait(false);
-        return await MapDetailAsync(context, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireVisibleLiveTaskAsync(taskId, cancellationToken);
+        return await MapDetailAsync(context, cancellationToken);
     }
 
     /// <summary>
@@ -125,45 +126,40 @@ public sealed class TaskService
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Body);
         var key = TaskInputValidator.RequireIdempotencyKey(command.IdempotencyKey);
-        var actor = await _access.RequireUserAsync(cancellationToken).ConfigureAwait(false);
-        await RemoveExpiredKeysAsync(cancellationToken).ConfigureAwait(false);
+        var actor = await _access.RequireUserAsync(cancellationToken);
+        await RemoveExpiredKeysAsync(cancellationToken);
         var hash = TaskInputValidator.HashCreateBody(TaskInputValidator.CanonicalCreateFingerprint(command.Body));
 
-        var existing = await _idempotency.GetAsync(new IdempotencyKeyLookup(actor.Id, key), cancellationToken)
-            .ConfigureAwait(false);
+        var existing = await _idempotency.GetAsync(new IdempotencyKeyLookup(actor.Id, key), cancellationToken);
         if (existing is not null)
         {
-            var replay = await TryReplayAsync(new IdempotencyReplay(existing, hash), cancellationToken)
-                .ConfigureAwait(false);
+            var replay = await TryReplayAsync(new IdempotencyReplay(existing, hash), cancellationToken);
             if (replay is not null)
             {
                 return replay;
             }
         }
 
-        var prepared = await PrepareCreateAsync(command.Body, cancellationToken).ConfigureAwait(false);
+        var prepared = await PrepareCreateAsync(command.Body, cancellationToken);
         TaskItem? created = null;
         try
         {
             await _unitOfWork.ExecuteInTransactionAsync(
                 async ct =>
                 {
-                    created = await InsertCreatedTaskAsync(new TaskCreateInsert(prepared, key, hash), ct)
-                        .ConfigureAwait(false);
+                    created = await InsertCreatedTaskAsync(new TaskCreateInsert(prepared, key, hash), ct);
                 },
-                cancellationToken).ConfigureAwait(false);
+                cancellationToken);
         }
         catch (ConflictAppException)
         {
-            var raced = await _idempotency.GetAsync(new IdempotencyKeyLookup(actor.Id, key), cancellationToken)
-                .ConfigureAwait(false);
+            var raced = await _idempotency.GetAsync(new IdempotencyKeyLookup(actor.Id, key), cancellationToken);
             if (raced is null)
             {
                 throw;
             }
 
-            var replay = await TryReplayAsync(new IdempotencyReplay(raced, hash), cancellationToken)
-                .ConfigureAwait(false);
+            var replay = await TryReplayAsync(new IdempotencyReplay(raced, hash), cancellationToken);
             if (replay is null)
             {
                 throw new ConflictAppException("The Idempotency-Key is already in use with a different body.");
@@ -172,8 +168,8 @@ public sealed class TaskService
             return replay;
         }
 
-        var context = await _access.RequireVisibleLiveTaskAsync(created!.Id, cancellationToken).ConfigureAwait(false);
-        var detail = await MapDetailAsync(context, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireVisibleLiveTaskAsync(created!.Id, cancellationToken);
+        var detail = await MapDetailAsync(context, cancellationToken);
         return new CreateTaskResult(detail, Replayed: false);
     }
 
@@ -187,8 +183,7 @@ public sealed class TaskService
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Body);
-        var context = await _access.RequireVisibleLiveTaskAsync(command.TaskId, cancellationToken)
-            .ConfigureAwait(false);
+        var context = await _access.RequireVisibleLiveTaskAsync(command.TaskId, cancellationToken);
         EnsureHasUpdateFields(command.Body);
 
         var assigneeChanging = command.Body.AssigneeId is not null || command.Body.ClearAssignee is true;
@@ -214,12 +209,11 @@ public sealed class TaskService
         }
 
         var previousAssignee = context.Task.AssigneeId;
-        await ApplyFieldUpdatesAsync(new TaskFieldUpdate(context, command.Body), cancellationToken)
-            .ConfigureAwait(false);
+        await ApplyFieldUpdatesAsync(new TaskFieldUpdate(context, command.Body), cancellationToken);
         context.Task.UpdatedAt = _clock.UtcNow;
         await RecordAsync(
             new TaskEventNotice(context, "TaskUpdated", BuildUpdatedPayload(context.Task, previousAssignee)),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (previousAssignee != context.Task.AssigneeId)
         {
             await RecordAsync(
@@ -227,11 +221,11 @@ public sealed class TaskService
                     context,
                     "TaskAssigned",
                     new { previousAssigneeId = previousAssignee, assigneeId = context.Task.AssigneeId }),
-                cancellationToken).ConfigureAwait(false);
+                cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return await MapDetailAsync(context, cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return await MapDetailAsync(context, cancellationToken);
     }
 
     /// <summary>
@@ -246,8 +240,7 @@ public sealed class TaskService
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Body);
-        var context = await _access.RequireVisibleLiveTaskAsync(command.TaskId, cancellationToken)
-            .ConfigureAwait(false);
+        var context = await _access.RequireVisibleLiveTaskAsync(command.TaskId, cancellationToken);
         if (!TaskPermissions.CanChangeStatus(context.ToCheck()))
         {
             throw new ForbiddenAppException();
@@ -258,14 +251,14 @@ public sealed class TaskService
             throw new ValidationAppException("statusId", "Status is required.");
         }
 
-        var taskType = await RequireTypeAsync(context.Task.TypeId, cancellationToken).ConfigureAwait(false);
+        var taskType = await RequireTypeAsync(context.Task.TypeId, cancellationToken);
         if (taskType.Statuses.All(status => status.StatusId != command.Body.StatusId.Value))
         {
             throw new ValidationAppException("statusId", "Status does not belong to the task type.");
         }
 
         if (!TaskWorkflow.IsTransitionAllowed(
-                new TaskTransitionCheck(taskType.Transitions.ToList(), context.Task.StatusId, command.Body.StatusId.Value)))
+                new TaskTransitionCheck(taskType.Transitions, context.Task.StatusId, command.Body.StatusId.Value)))
         {
             throw new ConflictAppException("The status transition is not allowed.");
         }
@@ -278,9 +271,9 @@ public sealed class TaskService
                 context,
                 "TaskStatusChanged",
                 new { fromStatusId, toStatusId = context.Task.StatusId }),
-            cancellationToken).ConfigureAwait(false);
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return await MapDetailAsync(context, cancellationToken).ConfigureAwait(false);
+            cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return await MapDetailAsync(context, cancellationToken);
     }
 
     /// <summary>
@@ -291,7 +284,7 @@ public sealed class TaskService
     /// <returns>A task that completes when the task is hidden.</returns>
     public async Task DeleteAsync(Guid taskId, CancellationToken cancellationToken)
     {
-        var context = await _access.RequireVisibleLiveTaskAsync(taskId, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireVisibleLiveTaskAsync(taskId, cancellationToken);
         if (!TaskPermissions.CanDeleteOrRestore(context.ToCheck()))
         {
             throw new ForbiddenAppException();
@@ -302,8 +295,8 @@ public sealed class TaskService
         context.Task.UpdatedAt = now;
         await RecordAsync(
             new TaskEventNotice(context, "TaskDeleted", new { deletedAt = now }),
-            cancellationToken).ConfigureAwait(false);
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     /// <summary>
@@ -314,15 +307,15 @@ public sealed class TaskService
     /// <returns>The restored task card.</returns>
     public async Task<TaskDetailResponse> RestoreAsync(Guid taskId, CancellationToken cancellationToken)
     {
-        var context = await _access.RequireRestorableTaskAsync(taskId, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireRestorableTaskAsync(taskId, cancellationToken);
         var now = _clock.UtcNow;
         context.Task.DeletedAt = null;
         context.Task.UpdatedAt = now;
         await RecordAsync(
             new TaskEventNotice(context, "TaskRestored", new { restoredAt = now }),
-            cancellationToken).ConfigureAwait(false);
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return await MapDetailAsync(context, cancellationToken).ConfigureAwait(false);
+            cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return await MapDetailAsync(context, cancellationToken);
     }
 
     /// <summary>
@@ -333,7 +326,7 @@ public sealed class TaskService
     /// <returns>The updated task card.</returns>
     public async Task<TaskDetailResponse> AssignMeAsync(Guid taskId, CancellationToken cancellationToken)
     {
-        var context = await _access.RequireVisibleLiveTaskAsync(taskId, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireVisibleLiveTaskAsync(taskId, cancellationToken);
         if (context.Membership is null)
         {
             throw new ForbiddenAppException();
@@ -341,7 +334,7 @@ public sealed class TaskService
 
         if (context.Task.AssigneeId == context.Actor.Id)
         {
-            return await MapDetailAsync(context, cancellationToken).ConfigureAwait(false);
+            return await MapDetailAsync(context, cancellationToken);
         }
 
         if (!TaskPermissions.CanTake(context.ToCheck()))
@@ -359,9 +352,9 @@ public sealed class TaskService
         context.Task.UpdatedAt = _clock.UtcNow;
         await RecordAsync(
             new TaskEventNotice(context, "TaskAssigned", new { previousAssigneeId = previous, assigneeId = context.Actor.Id }),
-            cancellationToken).ConfigureAwait(false);
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        return await MapDetailAsync(context, cancellationToken).ConfigureAwait(false);
+            cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return await MapDetailAsync(context, cancellationToken);
     }
 
     private async Task<PreparedTaskCreate> PrepareCreateAsync(
@@ -378,13 +371,12 @@ public sealed class TaskService
             throw new ValidationAppException("typeId", "Type is required.");
         }
 
-        var projectContext = await _access.RequireCreateAsync(request.ProjectId.Value, cancellationToken)
-            .ConfigureAwait(false);
+        var projectContext = await _access.RequireCreateAsync(request.ProjectId.Value, cancellationToken);
         var title = TaskInputValidator.RequireTitle(request.Title);
         var description = TaskInputValidator.OptionalDescription(request.Description);
         var taskType = await _types.GetByIdAsync(
             new TaskTypeKey(projectContext.Project.Id, request.TypeId.Value),
-            cancellationToken).ConfigureAwait(false)
+            cancellationToken)
             ?? throw new NotFoundAppException("Task type was not found.");
         if (!taskType.IsActive)
         {
@@ -395,7 +387,7 @@ public sealed class TaskService
         var watcherIds = TaskInputValidator.DistinctIds(request.WatcherIds);
         await EnsureProjectMembersAsync(
             new TaskPeopleMembership(projectContext.Project.Id, request.AssigneeId, coAuthorIds, watcherIds),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
         var initial = TaskWorkflow.RequireInitialStatus(taskType.Statuses);
         var fingerprint = TaskInputValidator.CanonicalCreateFingerprint(request);
@@ -407,7 +399,7 @@ public sealed class TaskService
         if (!IdempotencyRules.IsActive(replay.Existing.ExpiresAt, _clock.UtcNow))
         {
             _idempotency.Remove(replay.Existing);
-            await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
             return null;
         }
 
@@ -416,9 +408,8 @@ public sealed class TaskService
             throw new ConflictAppException("The Idempotency-Key was already used with a different body.");
         }
 
-        var context = await _access.RequireReplayTaskAsync(replay.Existing.TaskId, cancellationToken)
-            .ConfigureAwait(false);
-        var detail = await MapDetailAsync(context, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireReplayTaskAsync(replay.Existing.TaskId, cancellationToken);
+        var detail = await MapDetailAsync(context, cancellationToken);
         return new CreateTaskResult(detail, Replayed: true);
     }
 
@@ -448,7 +439,7 @@ public sealed class TaskService
             task.Watchers.Add(new TaskWatcher { TaskId = task.Id, UserId = userId, CreatedAt = now });
         }
 
-        await _tasks.AddAsync(task, cancellationToken).ConfigureAwait(false);
+        await _tasks.AddAsync(task, cancellationToken);
         await _idempotency.AddAsync(
             new IdempotencyKey
             {
@@ -460,7 +451,7 @@ public sealed class TaskService
                 CreatedAt = now,
                 ExpiresAt = IdempotencyRules.ExpiresAt(now),
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
         var access = new TaskAccessContext(
             insert.Prepared.Project.Actor,
@@ -482,15 +473,15 @@ public sealed class TaskService
                     coAuthorIds = insert.Prepared.CoAuthorIds,
                     watcherIds = insert.Prepared.WatcherIds,
                 }),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (task.AssigneeId is not null)
         {
             await RecordAsync(
                 new TaskEventNotice(access, "TaskAssigned", new { previousAssigneeId = (Guid?)null, assigneeId = task.AssigneeId }),
-                cancellationToken).ConfigureAwait(false);
+                cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return task;
     }
 
@@ -510,8 +501,7 @@ public sealed class TaskService
 
         if (body.TypeId is not null && body.TypeId != task.TypeId)
         {
-            await ChangeTypeAsync(new TaskTypeChange(update.Context, body.TypeId.Value), cancellationToken)
-                .ConfigureAwait(false);
+            await ChangeTypeAsync(new TaskTypeChange(update.Context, body.TypeId.Value), cancellationToken);
         }
 
         if (body.ClearAssignee is true)
@@ -522,7 +512,7 @@ public sealed class TaskService
         {
             await EnsureProjectMembersAsync(
                 new TaskPeopleMembership(task.ProjectId, body.AssigneeId, [], []),
-                cancellationToken).ConfigureAwait(false);
+                cancellationToken);
             task.AssigneeId = body.AssigneeId;
         }
 
@@ -531,7 +521,7 @@ public sealed class TaskService
             var ids = TaskInputValidator.DistinctIds(body.CoAuthorIds);
             await EnsureProjectMembersAsync(
                 new TaskPeopleMembership(task.ProjectId, AssigneeId: null, ids, []),
-                cancellationToken).ConfigureAwait(false);
+                cancellationToken);
             _tasks.ReplaceCoAuthors(new TaskPeopleReplace(task, ids, _clock.UtcNow));
         }
 
@@ -540,7 +530,7 @@ public sealed class TaskService
             var ids = TaskInputValidator.DistinctIds(body.WatcherIds);
             await EnsureProjectMembersAsync(
                 new TaskPeopleMembership(task.ProjectId, AssigneeId: null, [], ids),
-                cancellationToken).ConfigureAwait(false);
+                cancellationToken);
             _tasks.ReplaceWatchers(new TaskPeopleReplace(task, ids, _clock.UtcNow));
         }
     }
@@ -549,17 +539,17 @@ public sealed class TaskService
     {
         var nextType = await _types.GetByIdAsync(
             new TaskTypeKey(change.Context.Task.ProjectId, change.TypeId),
-            cancellationToken).ConfigureAwait(false)
+            cancellationToken)
             ?? throw new NotFoundAppException("Task type was not found.");
         if (!nextType.IsActive)
         {
             throw new ConflictAppException("Cannot move a task to an inactive type.");
         }
 
-        var currentType = await RequireTypeAsync(change.Context.Task.TypeId, cancellationToken).ConfigureAwait(false);
+        var currentType = await RequireTypeAsync(change.Context.Task.TypeId, cancellationToken);
         var currentStatus = currentType.Statuses.FirstOrDefault(status => status.StatusId == change.Context.Task.StatusId)
             ?? throw new ConflictAppException("The current status is missing from the task type.");
-        var mapped = TaskWorkflow.FindStatusByName(new TaskStatusNameQuery(nextType.Statuses.ToList(), currentStatus.Name));
+        var mapped = TaskWorkflow.FindStatusByName(new TaskStatusNameQuery(nextType.Statuses, currentStatus.Name));
         if (mapped is null)
         {
             throw new ConflictAppException("The target type has no status with the current status name.");
@@ -592,7 +582,7 @@ public sealed class TaskService
             return;
         }
 
-        var members = await _projects.ListMembersAsync(people.ProjectId, cancellationToken).ConfigureAwait(false);
+        var members = await _projects.ListMembersAsync(people.ProjectId, cancellationToken);
         var memberIds = members.Select(member => member.UserId).ToHashSet();
         if (ids.Any(userId => !memberIds.Contains(userId)))
         {
@@ -600,28 +590,29 @@ public sealed class TaskService
         }
     }
 
-    private async Task<IReadOnlyList<TaskListItemResponse>> MapListItemsAsync(
-        IReadOnlyList<TaskItem> tasks,
+    private async Task<IEnumerable<TaskListItemResponse>> MapListItemsAsync(
+        IEnumerable<TaskItem> tasks,
         CancellationToken cancellationToken)
     {
-        if (tasks.Count == 0)
+        var taskList = tasks as ICollection<TaskItem> ?? tasks.ToList();
+        if (taskList.Count == 0)
         {
             return [];
         }
 
-        var typeIds = tasks.Select(task => task.TypeId).Distinct().ToList();
-        var types = (await _types.ListByIdsAsync(typeIds, cancellationToken).ConfigureAwait(false))
+        var typeIds = taskList.Select(task => task.TypeId).Distinct().ToList();
+        var types = (await _types.ListByIdsAsync(typeIds, cancellationToken))
             .ToDictionary(type => type.Id);
         if (types.Count != typeIds.Count)
         {
             throw new NotFoundAppException("Task type was not found.");
         }
 
-        var userIds = tasks.Select(TaskMappings.DisplayUserId).Distinct().ToList();
-        var users = (await _users.ListByIdsAsync(userIds, cancellationToken).ConfigureAwait(false))
+        var userIds = taskList.Select(TaskMappings.DisplayUserId).Distinct().ToList();
+        var users = (await _users.ListByIdsAsync(userIds, cancellationToken))
             .ToDictionary(user => user.Id);
         var items = new List<TaskListItemResponse>();
-        foreach (var task in tasks)
+        foreach (var task in taskList)
         {
             var status = types[task.TypeId].Statuses.First(item => item.StatusId == task.StatusId);
             var displayUser = users[TaskMappings.DisplayUserId(task)];
@@ -633,7 +624,7 @@ public sealed class TaskService
 
     private async Task<TaskDetailResponse> MapDetailAsync(TaskAccessContext context, CancellationToken cancellationToken)
     {
-        var taskType = await RequireTypeAsync(context.Task.TypeId, cancellationToken).ConfigureAwait(false);
+        var taskType = await RequireTypeAsync(context.Task.TypeId, cancellationToken);
         var status = taskType.Statuses.First(item => item.StatusId == context.Task.StatusId);
         var peopleIds = new HashSet<Guid> { context.Task.ReporterId };
         if (context.Task.AssigneeId is not null)
@@ -651,12 +642,12 @@ public sealed class TaskService
             peopleIds.Add(watcher.UserId);
         }
 
-        var users = (await _users.ListByIdsAsync(peopleIds.ToList(), cancellationToken).ConfigureAwait(false))
+        var users = (await _users.ListByIdsAsync(peopleIds, cancellationToken))
             .ToDictionary(user => user.Id);
-        var comments = await LoadLastCommentPageAsync(context.Task.Id, cancellationToken).ConfigureAwait(false);
+        var comments = await LoadLastCommentPageAsync(context.Task.Id, cancellationToken);
         var check = context.ToCheck();
         var next = TaskWorkflow.AllowedNextStatuses(
-            new TaskNextStatusQuery(taskType.Statuses.ToList(), taskType.Transitions.ToList(), context.Task.StatusId));
+            new TaskNextStatusQuery(taskType.Statuses, taskType.Transitions, context.Task.StatusId));
         return new TaskDetailResponse(
             context.Task.Id,
             context.Task.Title,
@@ -666,8 +657,8 @@ public sealed class TaskService
             TaskMappings.ToStatus(status),
             TaskMappings.ToPerson(users[context.Task.ReporterId], _avatarUrls),
             context.Task.AssigneeId is null ? null : TaskMappings.ToPerson(users[context.Task.AssigneeId.Value], _avatarUrls),
-            context.Task.CoAuthors.Select(item => TaskMappings.ToPerson(users[item.UserId], _avatarUrls)).ToList(),
-            context.Task.Watchers.Select(item => TaskMappings.ToPerson(users[item.UserId], _avatarUrls)).ToList(),
+            context.Task.CoAuthors.Select(item => TaskMappings.ToPerson(users[item.UserId], _avatarUrls)),
+            context.Task.Watchers.Select(item => TaskMappings.ToPerson(users[item.UserId], _avatarUrls)),
             context.Task.CreatedAt,
             context.Task.UpdatedAt,
             new TaskAllowedActionsResponse(
@@ -678,39 +669,36 @@ public sealed class TaskService
                 TaskPermissions.CanDeleteOrRestore(check) && context.Task.IsDeleted,
                 TaskPermissions.CanComment(check),
                 TaskPermissions.CanTake(check)),
-            next.Select(TaskMappings.ToStatus).ToList(),
+            next.Select(TaskMappings.ToStatus),
             comments);
     }
 
     private async Task<CommentListResponse> LoadLastCommentPageAsync(Guid taskId, CancellationToken cancellationToken)
     {
-        var total = await _comments.CountLiveAsync(taskId, cancellationToken).ConfigureAwait(false);
+        var total = await _comments.CountLiveAsync(taskId, cancellationToken);
         var pageSize = TaskListRules.DefaultCommentPageSize;
         var page = total == 0 ? 1 : (int)Math.Ceiling(total / (double)pageSize);
-        var list = await _comments.ListLiveAsync(new CommentListQuery(taskId, page, pageSize), cancellationToken)
-            .ConfigureAwait(false);
-        var authors = await _users.ListByIdsAsync(list.Items.Select(item => item.AuthorId).Distinct().ToList(), cancellationToken)
-            .ConfigureAwait(false);
+        var list = await _comments.ListLiveAsync(new CommentListQuery(taskId, page, pageSize), cancellationToken);
+        var authors = await _users.ListByIdsAsync(list.Items.Select(item => item.AuthorId).Distinct(), cancellationToken);
         var authorsById = authors.ToDictionary(user => user.Id);
         var items = list.Items
             .Where(item => authorsById.ContainsKey(item.AuthorId))
-            .Select(item => TaskMappings.ToComment(new CommentMap(item, authorsById[item.AuthorId], _avatarUrls)))
-            .ToList();
+            .Select(item => TaskMappings.ToComment(new CommentMap(item, authorsById[item.AuthorId], _avatarUrls)));
         return new CommentListResponse(items, page, pageSize, total);
     }
 
     private async Task RemoveExpiredKeysAsync(CancellationToken cancellationToken)
     {
-        var removed = await _idempotency.RemoveExpiredAsync(_clock.UtcNow, cancellationToken).ConfigureAwait(false);
+        var removed = await _idempotency.RemoveExpiredAsync(_clock.UtcNow, cancellationToken);
         if (removed > 0)
         {
-            await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
     }
 
     private async Task<TaskType> RequireTypeAsync(Guid typeId, CancellationToken cancellationToken)
     {
-        return await _types.GetByTypeIdAsync(typeId, cancellationToken).ConfigureAwait(false)
+        return await _types.GetByTypeIdAsync(typeId, cancellationToken)
             ?? throw new NotFoundAppException("Task type was not found.");
     }
 
@@ -764,8 +752,8 @@ internal sealed record PreparedTaskCreate(
     string Title,
     string? Description,
     Guid? AssigneeId,
-    IReadOnlyList<Guid> CoAuthorIds,
-    IReadOnlyList<Guid> WatcherIds,
+    IEnumerable<Guid> CoAuthorIds,
+    IEnumerable<Guid> WatcherIds,
     CreateTaskFingerprint Fingerprint);
 
 internal sealed record IdempotencyReplay(IdempotencyKey Existing, string RequestHash);
@@ -779,7 +767,7 @@ internal sealed record TaskTypeChange(TaskAccessContext Context, Guid TypeId);
 internal sealed record TaskPeopleMembership(
     Guid ProjectId,
     Guid? AssigneeId,
-    IReadOnlyList<Guid> CoAuthorIds,
-    IReadOnlyList<Guid> WatcherIds);
+    IEnumerable<Guid> CoAuthorIds,
+    IEnumerable<Guid> WatcherIds);
 
 internal sealed record TaskEventNotice(TaskAccessContext Context, string EventType, object Payload);

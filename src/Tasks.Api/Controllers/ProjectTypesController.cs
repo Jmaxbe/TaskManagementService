@@ -35,7 +35,7 @@ public sealed class ProjectTypesController : ControllerBase
         [FromRoute] ProjectRoute route,
         CancellationToken cancellationToken)
     {
-        var types = await _types.ListAsync(route.ProjectId, cancellationToken).ConfigureAwait(false);
+        var types = await _types.ListAsync(route.ProjectId, cancellationToken);
         return Ok(types);
     }
 
@@ -53,8 +53,7 @@ public sealed class ProjectTypesController : ControllerBase
         [FromBody] CreateTaskTypeRequest request,
         CancellationToken cancellationToken)
     {
-        var created = await _types.CreateAsync(new CreateTaskTypeCommand(route.ProjectId, request), cancellationToken)
-            .ConfigureAwait(false);
+        var created = await _types.CreateAsync(new CreateTaskTypeCommand(route.ProjectId, request), cancellationToken);
         return Created($"/api/v1/projects/{route.ProjectId}/types/{created.Id}", created);
     }
 
@@ -70,7 +69,7 @@ public sealed class ProjectTypesController : ControllerBase
         [FromRoute] TaskTypeRoute route,
         CancellationToken cancellationToken)
     {
-        var taskType = await _types.GetAsync(route, cancellationToken).ConfigureAwait(false);
+        var taskType = await _types.GetAsync(route, cancellationToken);
         return Ok(taskType);
     }
 
@@ -88,8 +87,7 @@ public sealed class ProjectTypesController : ControllerBase
         [FromBody] UpdateTaskTypeRequest request,
         CancellationToken cancellationToken)
     {
-        var updated = await _types.UpdateAsync(new UpdateTaskTypeCommand(route, request), cancellationToken)
-            .ConfigureAwait(false);
+        var updated = await _types.UpdateAsync(new UpdateTaskTypeCommand(route, request), cancellationToken);
         return Ok(updated);
     }
 
@@ -103,7 +101,7 @@ public sealed class ProjectTypesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete([FromRoute] TaskTypeRoute route, CancellationToken cancellationToken)
     {
-        await _types.DeleteAsync(route, cancellationToken).ConfigureAwait(false);
+        await _types.DeleteAsync(route, cancellationToken);
         return NoContent();
     }
 
@@ -119,7 +117,7 @@ public sealed class ProjectTypesController : ControllerBase
         [FromRoute] TaskTypeRoute route,
         CancellationToken cancellationToken)
     {
-        var statuses = await _types.ListStatusesAsync(route, cancellationToken).ConfigureAwait(false);
+        var statuses = await _types.ListStatusesAsync(route, cancellationToken);
         return Ok(statuses);
     }
 
@@ -137,8 +135,7 @@ public sealed class ProjectTypesController : ControllerBase
         [FromBody] CreateTaskTypeStatusRequest request,
         CancellationToken cancellationToken)
     {
-        var created = await _types.CreateStatusAsync(new CreateTaskTypeStatusCommand(route, request), cancellationToken)
-            .ConfigureAwait(false);
+        var created = await _types.CreateStatusAsync(new CreateTaskTypeStatusCommand(route, request), cancellationToken);
         return Created(
             $"/api/v1/projects/{route.ProjectId}/types/{route.TypeId}/statuses/{created.StatusId}",
             created);
@@ -158,8 +155,7 @@ public sealed class ProjectTypesController : ControllerBase
         [FromBody] UpdateTaskTypeStatusRequest request,
         CancellationToken cancellationToken)
     {
-        var updated = await _types.UpdateStatusAsync(new UpdateTaskTypeStatusCommand(route, request), cancellationToken)
-            .ConfigureAwait(false);
+        var updated = await _types.UpdateStatusAsync(new UpdateTaskTypeStatusCommand(route, request), cancellationToken);
         return Ok(updated);
     }
 
@@ -175,7 +171,7 @@ public sealed class ProjectTypesController : ControllerBase
         [FromRoute] TaskTypeStatusRoute route,
         CancellationToken cancellationToken)
     {
-        await _types.DeleteStatusAsync(route, cancellationToken).ConfigureAwait(false);
+        await _types.DeleteStatusAsync(route, cancellationToken);
         return NoContent();
     }
 
@@ -191,7 +187,7 @@ public sealed class ProjectTypesController : ControllerBase
         [FromRoute] TaskTypeRoute route,
         CancellationToken cancellationToken)
     {
-        var transitions = await _types.ListTransitionsAsync(route, cancellationToken).ConfigureAwait(false);
+        var transitions = await _types.ListTransitionsAsync(route, cancellationToken);
         return Ok(transitions);
     }
 
@@ -211,7 +207,7 @@ public sealed class ProjectTypesController : ControllerBase
     {
         var transitions = await _types.ReplaceTransitionsAsync(
             new ReplaceTaskTypeTransitionsCommand(route, request),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         return Ok(transitions);
     }
 }

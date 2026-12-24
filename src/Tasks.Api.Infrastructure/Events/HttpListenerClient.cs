@@ -58,11 +58,11 @@ public sealed class HttpListenerClient
 
         try
         {
-            using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
+            using var response = await client.SendAsync(request, cancellationToken);
             var kind = HttpDeliveryClassifier.ClassifyStatus((int)response.StatusCode);
             if (kind == HttpDeliveryKind.ContractError)
             {
-                var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                var body = await response.Content.ReadAsStringAsync(cancellationToken);
                 _logger.LogWarning(
                     "HTTP listener contract error {StatusCode} for ingest: {Body}",
                     (int)response.StatusCode,

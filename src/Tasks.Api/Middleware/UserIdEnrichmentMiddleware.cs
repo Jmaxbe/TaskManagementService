@@ -30,7 +30,7 @@ public sealed class UserIdEnrichmentMiddleware
         var userId = HttpUserId.From(context);
         using (LogContext.PushProperty("UserId", userId))
         {
-            await _next(context).ConfigureAwait(false);
+            await _next(context);
         }
     }
 }

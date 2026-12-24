@@ -36,11 +36,10 @@ public sealed class S3AvatarStorage : IAvatarStorage, IDisposable
     /// <inheritdoc />
     public async Task EnsureReadyAsync(CancellationToken cancellationToken)
     {
-        var exists = await AmazonS3Util.DoesS3BucketExistV2Async(_client, _bucket).ConfigureAwait(false);
+        var exists = await AmazonS3Util.DoesS3BucketExistV2Async(_client, _bucket);
         if (!exists)
         {
-            await _client.PutBucketAsync(new PutBucketRequest { BucketName = _bucket }, cancellationToken)
-                .ConfigureAwait(false);
+            await _client.PutBucketAsync(new PutBucketRequest { BucketName = _bucket }, cancellationToken);
         }
     }
 
@@ -57,7 +56,7 @@ public sealed class S3AvatarStorage : IAvatarStorage, IDisposable
             ContentType = request.ContentType,
             AutoCloseStream = false,
         };
-        await _client.PutObjectAsync(put, cancellationToken).ConfigureAwait(false);
+        await _client.PutObjectAsync(put, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -66,9 +65,9 @@ public sealed class S3AvatarStorage : IAvatarStorage, IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         try
         {
-            using var response = await _client.GetObjectAsync(_bucket, path, cancellationToken).ConfigureAwait(false);
+            using var response = await _client.GetObjectAsync(_bucket, path, cancellationToken);
             using var buffer = new MemoryStream();
-            await response.ResponseStream.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
+            await response.ResponseStream.CopyToAsync(buffer, cancellationToken);
             var contentType = string.IsNullOrWhiteSpace(response.Headers.ContentType)
                 ? "application/octet-stream"
                 : response.Headers.ContentType;
@@ -84,7 +83,7 @@ public sealed class S3AvatarStorage : IAvatarStorage, IDisposable
     public async Task DeleteAsync(string path, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        await _client.DeleteObjectAsync(_bucket, path, cancellationToken).ConfigureAwait(false);
+        await _client.DeleteObjectAsync(_bucket, path, cancellationToken);
     }
 
     /// <inheritdoc />

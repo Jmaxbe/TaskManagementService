@@ -24,7 +24,7 @@ public sealed class EfUnitOfWork : IUnitOfWork
     {
         try
         {
-            return await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return await _dbContext.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException exception)
         {
@@ -47,18 +47,17 @@ public sealed class EfUnitOfWork : IUnitOfWork
             async () =>
             {
                 await using var transaction = await _dbContext.Database
-                    .BeginTransactionAsync(cancellationToken)
-                    .ConfigureAwait(false);
+                    .BeginTransactionAsync(cancellationToken);
                 try
                 {
-                    await action(cancellationToken).ConfigureAwait(false);
-                    await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                    await action(cancellationToken);
+                    await transaction.CommitAsync(cancellationToken);
                 }
                 catch
                 {
-                    await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+                    await transaction.RollbackAsync(cancellationToken);
                     throw;
                 }
-            }).ConfigureAwait(false);
+            });
     }
 }
