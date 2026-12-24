@@ -22,6 +22,68 @@ namespace Tasks.Api.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Tasks.Api.Domain.Entities.Project", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("NameNormalized")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NameNormalized")
+                        .IsUnique()
+                        .HasFilter("\"DeletedAt\" IS NULL");
+
+                    b.ToTable("projects", (string)null);
+                });
+
+            modelBuilder.Entity("Tasks.Api.Domain.Entities.ProjectMember", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.HasKey("ProjectId", "UserId");
+
+                    b.HasIndex("ProjectId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_project_members_ProjectId_Owner")
+                        .HasFilter("\"Role\" = 'Owner'");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("project_members", (string)null);
+                });
+
             modelBuilder.Entity("Tasks.Api.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -56,6 +118,105 @@ namespace Tasks.Api.Infrastructure.Persistence.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("refresh_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("Tasks.Api.Domain.Entities.TaskType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("NameNormalized")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId", "NameNormalized")
+                        .IsUnique();
+
+                    b.ToTable("task_types", (string)null);
+                });
+
+            modelBuilder.Entity("Tasks.Api.Domain.Entities.TaskTypeStatus", b =>
+                {
+                    b.Property<Guid>("TaskTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("StatusId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsFinal")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsInitial")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("NameNormalized")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.HasKey("TaskTypeId", "StatusId");
+
+                    b.HasIndex("TaskTypeId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_task_type_statuses_TaskTypeId_Initial")
+                        .HasFilter("\"IsInitial\" = TRUE");
+
+                    b.HasIndex("TaskTypeId", "NameNormalized")
+                        .IsUnique()
+                        .HasDatabaseName("IX_task_type_statuses_TaskTypeId_NameNormalized");
+
+                    b.ToTable("task_type_statuses", (string)null);
+                });
+
+            modelBuilder.Entity("Tasks.Api.Domain.Entities.TaskTypeTransition", b =>
+                {
+                    b.Property<Guid>("TaskTypeId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FromStatusId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ToStatusId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("TaskTypeId", "FromStatusId", "ToStatusId");
+
+                    b.HasIndex("TaskTypeId", "ToStatusId");
+
+                    b.ToTable("task_type_transitions", (string)null);
                 });
 
             modelBuilder.Entity("Tasks.Api.Domain.Entities.User", b =>
@@ -121,6 +282,25 @@ namespace Tasks.Api.Infrastructure.Persistence.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("Tasks.Api.Domain.Entities.ProjectMember", b =>
+                {
+                    b.HasOne("Tasks.Api.Domain.Entities.Project", "Project")
+                        .WithMany("Members")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Tasks.Api.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Tasks.Api.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("Tasks.Api.Domain.Entities.User", "User")
@@ -130,6 +310,65 @@ namespace Tasks.Api.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Tasks.Api.Domain.Entities.TaskType", b =>
+                {
+                    b.HasOne("Tasks.Api.Domain.Entities.Project", "Project")
+                        .WithMany("TaskTypes")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("Tasks.Api.Domain.Entities.TaskTypeStatus", b =>
+                {
+                    b.HasOne("Tasks.Api.Domain.Entities.TaskType", "TaskType")
+                        .WithMany("Statuses")
+                        .HasForeignKey("TaskTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TaskType");
+                });
+
+            modelBuilder.Entity("Tasks.Api.Domain.Entities.TaskTypeTransition", b =>
+                {
+                    b.HasOne("Tasks.Api.Domain.Entities.TaskType", "TaskType")
+                        .WithMany("Transitions")
+                        .HasForeignKey("TaskTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Tasks.Api.Domain.Entities.TaskTypeStatus", null)
+                        .WithMany()
+                        .HasForeignKey("TaskTypeId", "FromStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tasks.Api.Domain.Entities.TaskTypeStatus", null)
+                        .WithMany()
+                        .HasForeignKey("TaskTypeId", "ToStatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("TaskType");
+                });
+
+            modelBuilder.Entity("Tasks.Api.Domain.Entities.Project", b =>
+                {
+                    b.Navigation("Members");
+
+                    b.Navigation("TaskTypes");
+                });
+
+            modelBuilder.Entity("Tasks.Api.Domain.Entities.TaskType", b =>
+                {
+                    b.Navigation("Statuses");
+
+                    b.Navigation("Transitions");
                 });
 
             modelBuilder.Entity("Tasks.Api.Domain.Entities.User", b =>
