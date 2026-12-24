@@ -11,7 +11,7 @@ public interface IUserRepository
     /// <summary>
     /// Loads a user by identifier.
     /// </summary>
-    /// <param name="id"><see cref="Guid"/>.</param>
+    /// <param name="id">User identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The user, or <see langword="null"/>.</returns>
     Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
@@ -70,7 +70,7 @@ public interface IUserRepository
     /// <summary>
     /// Loads users by identifier.
     /// </summary>
-    /// <param name="ids"><see cref="Guid"/>.</param>
+    /// <param name="ids">User identifiers.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Matching users.</returns>
     Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);

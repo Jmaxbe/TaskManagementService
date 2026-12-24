@@ -20,6 +20,6 @@ public static class TaskDisplayUser
 /// <summary>
 /// Assignee and reporter identifiers used to pick the display user.
 /// </summary>
-/// <param name="AssigneeId"><see cref="Guid"/>.</param>
-/// <param name="ReporterId"><see cref="Guid"/>.</param>
+/// <param name="AssigneeId">Optional assignee identifier.</param>
+/// <param name="ReporterId">Reporter identifier.</param>
 public sealed record TaskDisplayPeople(Guid? AssigneeId, Guid ReporterId);

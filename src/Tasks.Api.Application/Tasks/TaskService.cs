@@ -87,10 +87,15 @@ public sealed class TaskService
         }
 
         var groups = await _tasks.ListGroupedAsync(query, cancellationToken).ConfigureAwait(false);
+        var mappedItems = await MapListItemsAsync(
+                groups.SelectMany(group => group.Items).ToList(),
+                cancellationToken)
+            .ConfigureAwait(false);
+        var itemsById = mappedItems.ToDictionary(item => item.Id);
         var mapped = new List<TaskGroupResponse>();
         foreach (var group in groups)
         {
-            var items = await MapListItemsAsync(group.Items, cancellationToken).ConfigureAwait(false);
+            var items = group.Items.Select(item => itemsById[item.Id]).ToList();
             mapped.Add(new TaskGroupResponse(group.Key, group.TotalCount, items));
         }
 
@@ -100,7 +105,7 @@ public sealed class TaskService
     /// <summary>
     /// Returns the full task card.
     /// </summary>
-    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="taskId">Task identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The task card.</returns>
     public async Task<TaskDetailResponse> GetAsync(Guid taskId, CancellationToken cancellationToken)
@@ -281,7 +286,7 @@ public sealed class TaskService
     /// <summary>
     /// Soft-deletes a task.
     /// </summary>
-    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="taskId">Task identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the task is hidden.</returns>
     public async Task DeleteAsync(Guid taskId, CancellationToken cancellationToken)
@@ -304,7 +309,7 @@ public sealed class TaskService
     /// <summary>
     /// Restores a soft-deleted task whose project is live.
     /// </summary>
-    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="taskId">Task identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The restored task card.</returns>
     public async Task<TaskDetailResponse> RestoreAsync(Guid taskId, CancellationToken cancellationToken)
@@ -323,7 +328,7 @@ public sealed class TaskService
     /// <summary>
     /// Assigns an unassigned task to the caller without changing status.
     /// </summary>
-    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="taskId">Task identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated task card.</returns>
     public async Task<TaskDetailResponse> AssignMeAsync(Guid taskId, CancellationToken cancellationToken)
@@ -582,14 +587,16 @@ public sealed class TaskService
             ids.Add(id);
         }
 
-        foreach (var userId in ids)
+        if (ids.Count == 0)
         {
-            var member = await _projects.GetMemberAsync(new ProjectMemberKey(people.ProjectId, userId), cancellationToken)
-                .ConfigureAwait(false);
-            if (member is null)
-            {
-                throw new ValidationAppException("people", "Assignee, coauthors, and watchers must be project members.");
-            }
+            return;
+        }
+
+        var members = await _projects.ListMembersAsync(people.ProjectId, cancellationToken).ConfigureAwait(false);
+        var memberIds = members.Select(member => member.UserId).ToHashSet();
+        if (ids.Any(userId => !memberIds.Contains(userId)))
+        {
+            throw new ValidationAppException("people", "Assignee, coauthors, and watchers must be project members.");
         }
     }
 
@@ -603,10 +610,11 @@ public sealed class TaskService
         }
 
         var typeIds = tasks.Select(task => task.TypeId).Distinct().ToList();
-        var types = new Dictionary<Guid, TaskType>();
-        foreach (var typeId in typeIds)
+        var types = (await _types.ListByIdsAsync(typeIds, cancellationToken).ConfigureAwait(false))
+            .ToDictionary(type => type.Id);
+        if (types.Count != typeIds.Count)
         {
-            types[typeId] = await RequireTypeAsync(typeId, cancellationToken).ConfigureAwait(false);
+            throw new NotFoundAppException("Task type was not found.");
         }
 
         var userIds = tasks.Select(TaskMappings.DisplayUserId).Distinct().ToList();

@@ -10,7 +10,7 @@ public interface IStoredEventRepository
     /// <summary>
     /// Finds an event by identifier.
     /// </summary>
-    /// <param name="eventId"><see cref="Guid"/>.</param>
+    /// <param name="eventId">Event identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The stored event, or <see langword="null"/>.</returns>
     Task<StoredEvent?> GetByIdAsync(Guid eventId, CancellationToken cancellationToken);
@@ -18,7 +18,7 @@ public interface IStoredEventRepository
     /// <summary>
     /// Determines whether an event identifier is already stored.
     /// </summary>
-    /// <param name="eventId"><see cref="Guid"/>.</param>
+    /// <param name="eventId">Event identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns><see langword="true"/> when the event exists.</returns>
     Task<bool> ExistsAsync(Guid eventId, CancellationToken cancellationToken);
@@ -50,7 +50,7 @@ public interface IStoredEventRepository
 /// <summary>
 /// Visible-event page query.
 /// </summary>
-/// <param name="TaskIds"><see cref="Guid"/>.</param>
+/// <param name="TaskIds">Visible task identifiers.</param>
 /// <param name="Page">1-based page.</param>
 /// <param name="PageSize">Page size.</param>
 public sealed record VisibleEventPageQuery(IReadOnlyList<Guid> TaskIds, int Page, int PageSize);

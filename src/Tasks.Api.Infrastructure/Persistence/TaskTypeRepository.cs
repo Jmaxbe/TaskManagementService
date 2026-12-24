@@ -50,8 +50,27 @@ public sealed class TaskTypeRepository : ITaskTypeRepository
     public async Task<IReadOnlyList<TaskType>> ListByProjectAsync(Guid projectId, CancellationToken cancellationToken)
     {
         return await QueryWithWorkflow()
+            .AsNoTracking()
             .Where(type => type.ProjectId == projectId)
             .OrderBy(type => type.Name)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<TaskType>> ListByIdsAsync(
+        IReadOnlyCollection<Guid> typeIds,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(typeIds);
+        if (typeIds.Count == 0)
+        {
+            return [];
+        }
+
+        return await QueryWithWorkflow()
+            .AsNoTracking()
+            .Where(type => typeIds.Contains(type.Id))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
     }

@@ -60,6 +60,7 @@ public sealed class UserRepository : IUserRepository
     public async Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken)
     {
         return await _dbContext.Users
+            .AsNoTracking()
             .OrderBy(user => user.Email)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -71,6 +72,7 @@ public sealed class UserRepository : IUserRepository
         ArgumentNullException.ThrowIfNull(query);
         var term = query.Term.ToLowerInvariant();
         return await _dbContext.Users
+            .AsNoTracking()
             .Where(user => user.IsActive)
             .Where(user =>
                 user.Email.ToLower().Contains(term)
@@ -103,6 +105,7 @@ public sealed class UserRepository : IUserRepository
         }
 
         return await _dbContext.Users
+            .AsNoTracking()
             .Where(user => ids.Contains(user.Id))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);

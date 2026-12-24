@@ -38,7 +38,7 @@ public sealed class ProjectAccessService
     /// <summary>
     /// Loads a live project visible to the caller.
     /// </summary>
-    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Caller, project, and optional membership.</returns>
     public async Task<ProjectAccessContext> RequireVisibleLiveProjectAsync(
@@ -66,7 +66,7 @@ public sealed class ProjectAccessService
     /// <summary>
     /// Loads a live project the caller may configure.
     /// </summary>
-    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Caller, project, and membership.</returns>
     public async Task<ProjectAccessContext> RequireConfigureAsync(Guid projectId, CancellationToken cancellationToken)
@@ -83,7 +83,7 @@ public sealed class ProjectAccessService
     /// <summary>
     /// Loads a live project the caller may update.
     /// </summary>
-    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Caller, project, and membership.</returns>
     public async Task<ProjectAccessContext> RequireUpdateAsync(Guid projectId, CancellationToken cancellationToken)
@@ -100,7 +100,7 @@ public sealed class ProjectAccessService
     /// <summary>
     /// Loads a live project the caller owns.
     /// </summary>
-    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Caller, project, and membership.</returns>
     public async Task<ProjectAccessContext> RequireOwnerAsync(Guid projectId, CancellationToken cancellationToken)
@@ -117,7 +117,7 @@ public sealed class ProjectAccessService
     /// <summary>
     /// Loads a project, including a soft-deleted one, that the caller may restore.
     /// </summary>
-    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Caller, project, and optional membership.</returns>
     public async Task<ProjectAccessContext> RequireRestorableProjectAsync(

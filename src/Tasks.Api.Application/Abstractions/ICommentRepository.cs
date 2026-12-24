@@ -10,7 +10,7 @@ public interface ICommentRepository
     /// <summary>
     /// Loads a comment by identifier, including soft-deleted rows.
     /// </summary>
-    /// <param name="id"><see cref="Guid"/>.</param>
+    /// <param name="id">Comment identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The comment, or <see langword="null"/>.</returns>
     Task<Comment?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
@@ -26,7 +26,7 @@ public interface ICommentRepository
     /// <summary>
     /// Counts live comments of a task.
     /// </summary>
-    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="taskId">Task identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Live comment count.</returns>
     Task<int> CountLiveAsync(Guid taskId, CancellationToken cancellationToken);
@@ -43,7 +43,7 @@ public interface ICommentRepository
 /// <summary>
 /// Comment list pagination.
 /// </summary>
-/// <param name="TaskId"><see cref="Guid"/>.</param>
+/// <param name="TaskId">Task identifier.</param>
 /// <param name="Page">1-based page.</param>
 /// <param name="PageSize">Page size.</param>
 public sealed record CommentListQuery(Guid TaskId, int Page, int PageSize);

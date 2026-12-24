@@ -53,7 +53,7 @@ public sealed class ProjectMemberService
     /// <summary>
     /// Lists members of a visible live project.
     /// </summary>
-    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Members with avatar URLs.</returns>
     public async Task<IEnumerable<ProjectMemberResponse>> ListAsync(Guid projectId, CancellationToken cancellationToken)

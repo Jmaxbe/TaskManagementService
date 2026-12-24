@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using BuildingBlocks.Contracts;
 using Microsoft.AspNetCore.Http;
 using Tasks.Listener.Consumer.Application.Abstractions;
 using Tasks.Listener.Consumer.Application.Exceptions;
@@ -21,7 +22,7 @@ public sealed class TasksApiVisibilityClient : ITaskVisibilityClient
     /// <summary>
     /// Maximum task identifiers per Tasks.Api visibility batch.
     /// </summary>
-    public const int VisibilityBatchSize = 100;
+    public const int VisibilityBatchSize = TaskVisibilityLimits.MaxBatchSize;
 
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IHttpContextAccessor _httpContextAccessor;

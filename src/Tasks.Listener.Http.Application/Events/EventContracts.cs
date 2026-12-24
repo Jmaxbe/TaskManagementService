@@ -1,4 +1,5 @@
 using System.Text.Json;
+using BuildingBlocks.Contracts;
 
 namespace Tasks.Listener.Http.Application.Events;
 
@@ -7,18 +8,18 @@ namespace Tasks.Listener.Http.Application.Events;
 /// </summary>
 /// <param name="Page">1-based page number.</param>
 /// <param name="PageSize">Page size.</param>
-public sealed record EventListRequest(int Page = 1, int PageSize = 20);
+public sealed record EventListRequest(int Page = 1, int PageSize = EventListRules.DefaultPageSize);
 
 /// <summary>
 /// Stored event returned by the read API.
 /// </summary>
-/// <param name="EventId"><see cref="Guid"/>.</param>
-/// <param name="OccurredAt"><see cref="DateTimeOffset"/>.</param>
-/// <param name="ActorUserId"><see cref="Guid"/>.</param>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
-/// <param name="TaskId"><see cref="Guid"/>.</param>
+/// <param name="EventId">Event identifier.</param>
+/// <param name="OccurredAt">UTC occurrence timestamp.</param>
+/// <param name="ActorUserId">Actor user identifier.</param>
+/// <param name="ProjectId">Project identifier.</param>
+/// <param name="TaskId">Task identifier.</param>
 /// <param name="EventType">Event type name.</param>
-/// <param name="Payload"><see cref="JsonElement"/>.</param>
+/// <param name="Payload">Event payload.</param>
 /// <param name="ContractVersion">Contract version.</param>
 public sealed record EventResponse(
     Guid EventId,

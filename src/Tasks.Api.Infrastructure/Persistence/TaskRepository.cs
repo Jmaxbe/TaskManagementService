@@ -10,6 +10,8 @@ namespace Tasks.Api.Infrastructure.Persistence;
 /// </summary>
 public sealed class TaskRepository : ITaskRepository
 {
+    private const string UnassignedGroupKey = "unassigned";
+
     private readonly TasksDbContext _dbContext;
 
     /// <summary>
@@ -37,7 +39,7 @@ public sealed class TaskRepository : ITaskRepository
             return [];
         }
 
-        return await QueryWithPeople()
+        return await QueryForList()
             .Where(task => ids.Contains(task.Id))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -154,19 +156,18 @@ public sealed class TaskRepository : ITaskRepository
         }
 
         var filtered = ApplyFilters(VisibleLiveTasks(query), query);
-        var keys = await GroupKeysAsync(new TaskGroupKeyQuery(filtered, query.GroupBy), cancellationToken)
+        var counts = await GroupCountsAsync(new TaskGroupKeyQuery(filtered, query.GroupBy), cancellationToken)
             .ConfigureAwait(false);
         var groups = new List<TaskListGroup>();
-        foreach (var key in keys)
+        foreach (var group in counts)
         {
-            var groupQuery = ApplyGroupKey(new TaskGroupFilter(filtered, query.GroupBy, key));
-            var total = await groupQuery.CountAsync(cancellationToken).ConfigureAwait(false);
+            var groupQuery = ApplyGroupKey(new TaskGroupFilter(filtered, query.GroupBy, group.Key));
             var items = await ApplySort(groupQuery, query)
                 .Skip((query.Page - 1) * query.PageSize)
                 .Take(query.PageSize)
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
-            groups.Add(new TaskListGroup(key, total, items));
+            groups.Add(new TaskListGroup(group.Key, group.TotalCount, items));
         }
 
         return groups;
@@ -179,9 +180,14 @@ public sealed class TaskRepository : ITaskRepository
             .Include(task => task.Watchers);
     }
 
+    private IQueryable<TaskItem> QueryForList()
+    {
+        return _dbContext.Tasks.AsNoTracking();
+    }
+
     private IQueryable<TaskItem> VisibleLiveTasks(TaskListQuery query)
     {
-        var tasks = QueryWithPeople()
+        var tasks = QueryForList()
             .Where(task => task.DeletedAt == null && task.Project.DeletedAt == null);
         if (query.IsSystemAdmin)
         {
@@ -294,40 +300,65 @@ public sealed class TaskRepository : ITaskRepository
         return ordered.Select(item => item.task);
     }
 
-    private static async Task<IReadOnlyList<string>> GroupKeysAsync(
+    private static async Task<IReadOnlyList<TaskGroupCount>> GroupCountsAsync(
         TaskGroupKeyQuery query,
         CancellationToken cancellationToken)
     {
         if (query.GroupBy == "assignee")
         {
-            var assigneeIds = await query.Source
-                .Select(task => task.AssigneeId)
-                .Distinct()
+            var rows = await query.Source
+                .GroupBy(task => task.AssigneeId)
+                .Select(group => new { group.Key, Count = group.Count() })
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
-            return assigneeIds
-                .Select(id => id is null ? "unassigned" : id.Value.ToString())
-                .OrderBy(key => key, StringComparer.Ordinal)
+            return rows
+                .Select(row => new TaskGroupCount(row.Key is null ? UnassignedGroupKey : row.Key.Value.ToString(), row.Count))
+                .OrderBy(row => row.Key, StringComparer.Ordinal)
                 .ToList();
         }
 
-        var ids = query.GroupBy switch
+        if (query.GroupBy == "status")
         {
-            "status" => await query.Source.Select(task => task.StatusId).Distinct().ToListAsync(cancellationToken)
-                .ConfigureAwait(false),
-            "type" => await query.Source.Select(task => task.TypeId).Distinct().ToListAsync(cancellationToken)
-                .ConfigureAwait(false),
-            _ => await query.Source.Select(task => task.ProjectId).Distinct().ToListAsync(cancellationToken)
-                .ConfigureAwait(false),
-        };
-        return ids.Select(id => id.ToString()).OrderBy(key => key, StringComparer.Ordinal).ToList();
+            var rows = await query.Source
+                .GroupBy(task => task.StatusId)
+                .Select(group => new { group.Key, Count = group.Count() })
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            return rows
+                .Select(row => new TaskGroupCount(row.Key.ToString(), row.Count))
+                .OrderBy(row => row.Key, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        if (query.GroupBy == "type")
+        {
+            var rows = await query.Source
+                .GroupBy(task => task.TypeId)
+                .Select(group => new { group.Key, Count = group.Count() })
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            return rows
+                .Select(row => new TaskGroupCount(row.Key.ToString(), row.Count))
+                .OrderBy(row => row.Key, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        var projects = await query.Source
+            .GroupBy(task => task.ProjectId)
+            .Select(group => new { group.Key, Count = group.Count() })
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        return projects
+            .Select(row => new TaskGroupCount(row.Key.ToString(), row.Count))
+            .OrderBy(row => row.Key, StringComparer.Ordinal)
+            .ToList();
     }
 
     private static IQueryable<TaskItem> ApplyGroupKey(TaskGroupFilter filter)
     {
         if (filter.GroupBy == "assignee")
         {
-            if (filter.Key == "unassigned")
+            if (filter.Key == UnassignedGroupKey)
             {
                 return filter.Source.Where(task => task.AssigneeId == null);
             }
@@ -349,3 +380,5 @@ public sealed class TaskRepository : ITaskRepository
 internal sealed record TaskGroupKeyQuery(IQueryable<TaskItem> Source, string GroupBy);
 
 internal sealed record TaskGroupFilter(IQueryable<TaskItem> Source, string GroupBy, string Key);
+
+internal sealed record TaskGroupCount(string Key, int TotalCount);

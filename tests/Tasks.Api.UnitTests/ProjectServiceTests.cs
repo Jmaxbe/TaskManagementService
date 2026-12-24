@@ -358,6 +358,12 @@ internal sealed class FakeTaskTypeRepository : ITaskTypeRepository
         return Task.FromResult<IReadOnlyList<TaskType>>(Items.Where(type => type.ProjectId == projectId).ToList());
     }
 
+    public Task<IReadOnlyList<TaskType>> ListByIdsAsync(IReadOnlyCollection<Guid> typeIds, CancellationToken cancellationToken)
+    {
+        _ = cancellationToken;
+        return Task.FromResult<IReadOnlyList<TaskType>>(Items.Where(type => typeIds.Contains(type.Id)).ToList());
+    }
+
     public Task AddAsync(TaskType taskType, CancellationToken cancellationToken)
     {
         _ = cancellationToken;

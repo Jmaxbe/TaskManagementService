@@ -17,10 +17,10 @@ public sealed record UpdateProjectRequest(string? Name);
 /// <summary>
 /// Project list or detail payload.
 /// </summary>
-/// <param name="Id"><see cref="Guid"/>.</param>
+/// <param name="Id">Project identifier.</param>
 /// <param name="Name">Project name.</param>
-/// <param name="CreatedAt"><see cref="DateTimeOffset"/>.</param>
-/// <param name="UpdatedAt"><see cref="DateTimeOffset"/>.</param>
+/// <param name="CreatedAt">UTC creation timestamp.</param>
+/// <param name="UpdatedAt">UTC last-update timestamp.</param>
 public sealed record ProjectResponse(
     Guid Id,
     string Name,
@@ -30,7 +30,7 @@ public sealed record ProjectResponse(
 /// <summary>
 /// Request to add a project member.
 /// </summary>
-/// <param name="UserId"><see cref="Guid"/>.</param>
+/// <param name="UserId">User to add.</param>
 /// <param name="Role">Assignable role: Admin, Member, or Viewer.</param>
 public sealed record AddProjectMemberRequest(Guid UserId, string? Role);
 
@@ -43,13 +43,13 @@ public sealed record UpdateProjectMemberRoleRequest(string? Role);
 /// <summary>
 /// Request to transfer project ownership.
 /// </summary>
-/// <param name="UserId"><see cref="Guid"/>.</param>
+/// <param name="UserId">Existing member who becomes the new owner.</param>
 public sealed record TransferProjectOwnershipRequest(Guid UserId);
 
 /// <summary>
 /// Project member payload.
 /// </summary>
-/// <param name="UserId"><see cref="Guid"/>.</param>
+/// <param name="UserId">User identifier.</param>
 /// <param name="Email">Email address.</param>
 /// <param name="DisplayName">Formatted display name.</param>
 /// <param name="AvatarUrl">Avatar URL.</param>
@@ -79,8 +79,8 @@ public sealed record UpdateTaskTypeRequest(string? Name, string? Description, bo
 /// <summary>
 /// Task type payload including workflow.
 /// </summary>
-/// <param name="Id"><see cref="Guid"/>.</param>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="Id">Type identifier.</param>
+/// <param name="ProjectId">Owning project identifier.</param>
 /// <param name="Name">Type name.</param>
 /// <param name="Description">Optional description.</param>
 /// <param name="IsActive">Whether the type is active.</param>
@@ -116,7 +116,7 @@ public sealed record UpdateTaskTypeStatusRequest(string? Name, int? Order, bool?
 /// <summary>
 /// Status payload.
 /// </summary>
-/// <param name="StatusId"><see cref="Guid"/>.</param>
+/// <param name="StatusId">Status identifier.</param>
 /// <param name="Name">Status name.</param>
 /// <param name="Order">Display order.</param>
 /// <param name="IsInitial">Whether new tasks start here.</param>
@@ -131,8 +131,8 @@ public sealed record TaskTypeStatusResponse(
 /// <summary>
 /// Transition payload.
 /// </summary>
-/// <param name="FromStatusId"><see cref="Guid"/>.</param>
-/// <param name="ToStatusId"><see cref="Guid"/>.</param>
+/// <param name="FromStatusId">Source status identifier.</param>
+/// <param name="ToStatusId">Destination status identifier.</param>
 public sealed record TaskTypeTransitionResponse(Guid FromStatusId, Guid ToStatusId);
 
 /// <summary>
@@ -144,28 +144,28 @@ public sealed record ReplaceTaskTypeTransitionsRequest(IEnumerable<TaskTypeTrans
 /// <summary>
 /// Update command combining the route id and body.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Project identifier.</param>
 /// <param name="Body"><see cref="UpdateProjectRequest"/>.</param>
 public sealed record UpdateProjectCommand(Guid ProjectId, UpdateProjectRequest Body);
 
 /// <summary>
 /// Add-member command combining the route id and body.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Project identifier.</param>
 /// <param name="Body"><see cref="AddProjectMemberRequest"/>.</param>
 public sealed record AddProjectMemberCommand(Guid ProjectId, AddProjectMemberRequest Body);
 
 /// <summary>
 /// Project identifier from the route.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Project identifier.</param>
 public sealed record ProjectRoute(Guid ProjectId);
 
 /// <summary>
 /// Project and member identifiers from the route.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
-/// <param name="UserId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Project identifier.</param>
+/// <param name="UserId">Member user identifier.</param>
 public sealed record ProjectMemberRoute(Guid ProjectId, Guid UserId);
 
 /// <summary>
@@ -184,14 +184,14 @@ public sealed record RemoveProjectMemberCommand(ProjectMemberRoute Route);
 /// <summary>
 /// Transfer-ownership command.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Project identifier.</param>
 /// <param name="Body"><see cref="TransferProjectOwnershipRequest"/>.</param>
 public sealed record TransferProjectOwnershipCommand(Guid ProjectId, TransferProjectOwnershipRequest Body);
 
 /// <summary>
 /// Create-type command.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Project identifier.</param>
 /// <param name="Body"><see cref="CreateTaskTypeRequest"/>.</param>
 public sealed record CreateTaskTypeCommand(Guid ProjectId, CreateTaskTypeRequest Body);
 
@@ -205,8 +205,8 @@ public sealed record UpdateTaskTypeCommand(TaskTypeRoute Key, UpdateTaskTypeRequ
 /// <summary>
 /// Project and type identifiers from the route.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
-/// <param name="TypeId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Project identifier.</param>
+/// <param name="TypeId">Type identifier.</param>
 public sealed record TaskTypeRoute(Guid ProjectId, Guid TypeId);
 
 /// <summary>
@@ -226,9 +226,9 @@ public sealed record UpdateTaskTypeStatusCommand(TaskTypeStatusRoute Key, Update
 /// <summary>
 /// Delete-status command.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
-/// <param name="TypeId"><see cref="Guid"/>.</param>
-/// <param name="StatusId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Project identifier.</param>
+/// <param name="TypeId">Type identifier.</param>
+/// <param name="StatusId">Status identifier.</param>
 public sealed record TaskTypeStatusRoute(Guid ProjectId, Guid TypeId, Guid StatusId);
 
 /// <summary>

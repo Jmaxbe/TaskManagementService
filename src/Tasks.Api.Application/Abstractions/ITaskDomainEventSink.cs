@@ -17,11 +17,11 @@ public interface ITaskDomainEventSink
 /// <summary>
 /// Domain event produced by a task or comment change.
 /// </summary>
-/// <param name="EventId"><see cref="Guid"/>.</param>
-/// <param name="OccurredAt"><see cref="DateTimeOffset"/>.</param>
-/// <param name="ActorUserId"><see cref="Guid"/>.</param>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
-/// <param name="TaskId"><see cref="Guid"/>.</param>
+/// <param name="EventId">Unique event identifier.</param>
+/// <param name="OccurredAt">UTC timestamp.</param>
+/// <param name="ActorUserId">Actor who caused the change.</param>
+/// <param name="ProjectId">Project identifier.</param>
+/// <param name="TaskId">Task identifier.</param>
 /// <param name="EventType">Event type name matching the shared contract.</param>
 /// <param name="Payload">Event payload object.</param>
 public sealed record TaskDomainEvent(

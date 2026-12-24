@@ -121,7 +121,7 @@ public sealed class UserAdminService
     /// <summary>
     /// Returns one user by identifier.
     /// </summary>
-    /// <param name="userId"><see cref="Guid"/>.</param>
+    /// <param name="userId">User identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The admin user payload.</returns>
     public async Task<AdminUserResponse> GetAsync(Guid userId, CancellationToken cancellationToken)
@@ -205,7 +205,7 @@ public sealed class UserAdminService
     /// <summary>
     /// Issues a new temporary password and emails it. The previous temporary password stops working.
     /// </summary>
-    /// <param name="userId"><see cref="Guid"/>.</param>
+    /// <param name="userId">Target user identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the invite is resent.</returns>
     public async Task ResendInviteAsync(Guid userId, CancellationToken cancellationToken)
@@ -322,7 +322,7 @@ public sealed class UserAdminService
 /// <summary>
 /// Admin update command combining the route id and patch body.
 /// </summary>
-/// <param name="UserId"><see cref="Guid"/>.</param>
+/// <param name="UserId">Target user identifier.</param>
 /// <param name="Patch"><see cref="UpdateUserRequest"/>.</param>
 public sealed record UpdateUserCommand(Guid UserId, UpdateUserRequest Patch);
 

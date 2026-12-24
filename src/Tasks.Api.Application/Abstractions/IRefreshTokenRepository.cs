@@ -51,21 +51,21 @@ public interface IRefreshTokenRepository
 /// <summary>
 /// Request to revoke all refresh tokens for a user.
 /// </summary>
-/// <param name="UserId"><see cref="Guid"/>.</param>
-/// <param name="RevokedAt"><see cref="DateTimeOffset"/>.</param>
+/// <param name="UserId">User identifier.</param>
+/// <param name="RevokedAt">UTC revocation timestamp.</param>
 public sealed record RevokeUserTokensRequest(Guid UserId, DateTimeOffset RevokedAt);
 
 /// <summary>
 /// Conditional revoke of a single refresh token.
 /// </summary>
-/// <param name="TokenId"><see cref="Guid"/>.</param>
-/// <param name="RevokedAt"><see cref="DateTimeOffset"/>.</param>
-/// <param name="ReplacedByTokenId"><see cref="Guid"/>.</param>
+/// <param name="TokenId">Token row identifier.</param>
+/// <param name="RevokedAt">UTC revocation timestamp.</param>
+/// <param name="ReplacedByTokenId">Identifier of the replacement token.</param>
 public sealed record RevokeActiveTokenRequest(Guid TokenId, DateTimeOffset RevokedAt, Guid ReplacedByTokenId);
 
 /// <summary>
 /// Revoke a refresh token by hash.
 /// </summary>
 /// <param name="TokenHash">SHA-256 hash of the raw token.</param>
-/// <param name="RevokedAt"><see cref="DateTimeOffset"/>.</param>
+/// <param name="RevokedAt">UTC revocation timestamp.</param>
 public sealed record RevokeTokenByHashRequest(string TokenHash, DateTimeOffset RevokedAt);

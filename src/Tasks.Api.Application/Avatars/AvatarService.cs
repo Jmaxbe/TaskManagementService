@@ -85,7 +85,7 @@ public sealed class AvatarService
     /// <summary>
     /// Restores a user's identicon. Allowed for the owner or <c>SystemAdmin</c>.
     /// </summary>
-    /// <param name="userId"><see cref="Guid"/>.</param>
+    /// <param name="userId">Target user identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the custom avatar is removed.</returns>
     public async Task DeleteForUserAsync(Guid userId, CancellationToken cancellationToken)
@@ -102,7 +102,7 @@ public sealed class AvatarService
     /// <summary>
     /// Returns the custom avatar or a generated identicon.
     /// </summary>
-    /// <param name="userId"><see cref="Guid"/>.</param>
+    /// <param name="userId">User identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Avatar bytes and content type.</returns>
     public async Task<AvatarContentResponse> GetAsync(Guid userId, CancellationToken cancellationToken)
@@ -181,6 +181,6 @@ public sealed class AvatarService
 /// <summary>
 /// Upload avatar for a specific user.
 /// </summary>
-/// <param name="UserId"><see cref="Guid"/>.</param>
+/// <param name="UserId">Target user identifier.</param>
 /// <param name="File"><see cref="UploadAvatarRequest"/>.</param>
 public sealed record UploadUserAvatarCommand(Guid UserId, UploadAvatarRequest File);

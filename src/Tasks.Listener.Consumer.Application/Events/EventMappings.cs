@@ -33,7 +33,7 @@ public static class EventMappings
     /// Maps an envelope to a stored event.
     /// </summary>
     /// <param name="envelope"><see cref="TaskEventEnvelope"/>.</param>
-    /// <param name="receivedAt"><see cref="DateTimeOffset"/>.</param>
+    /// <param name="receivedAt">UTC receive timestamp.</param>
     /// <returns>Stored event.</returns>
     public static StoredEvent ToStored(TaskEventEnvelope envelope, DateTimeOffset receivedAt)
     {

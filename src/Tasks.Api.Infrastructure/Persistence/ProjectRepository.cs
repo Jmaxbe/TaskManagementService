@@ -36,6 +36,7 @@ public sealed class ProjectRepository : IProjectRepository
         }
 
         return await _dbContext.Projects
+            .AsNoTracking()
             .Where(project => ids.Contains(project.Id))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -54,6 +55,7 @@ public sealed class ProjectRepository : IProjectRepository
         }
 
         return await _dbContext.ProjectMembers
+            .AsNoTracking()
             .Where(member => member.UserId == query.UserId && query.ProjectIds.Contains(member.ProjectId))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -71,7 +73,7 @@ public sealed class ProjectRepository : IProjectRepository
     /// <inheritdoc />
     public async Task<IReadOnlyList<Project>> ListLiveAsync(Guid? memberUserId, CancellationToken cancellationToken)
     {
-        var query = _dbContext.Projects.Where(project => project.DeletedAt == null);
+        var query = _dbContext.Projects.AsNoTracking().Where(project => project.DeletedAt == null);
         if (memberUserId is not null)
         {
             query = query.Where(project => project.Members.Any(member => member.UserId == memberUserId.Value));
@@ -103,6 +105,7 @@ public sealed class ProjectRepository : IProjectRepository
     public async Task<IReadOnlyList<ProjectMember>> ListMembersAsync(Guid projectId, CancellationToken cancellationToken)
     {
         return await _dbContext.ProjectMembers
+            .AsNoTracking()
             .Where(member => member.ProjectId == projectId)
             .OrderBy(member => member.Role)
             .ThenBy(member => member.CreatedAt)

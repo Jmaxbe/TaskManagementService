@@ -100,7 +100,7 @@ public sealed class ProjectService
     /// <summary>
     /// Returns a live project visible to the caller.
     /// </summary>
-    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The project.</returns>
     public async Task<ProjectResponse> GetAsync(Guid projectId, CancellationToken cancellationToken)
@@ -134,7 +134,7 @@ public sealed class ProjectService
     /// <summary>
     /// Soft-deletes a project. Only the owner may delete it.
     /// </summary>
-    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the project is hidden.</returns>
     public async Task DeleteAsync(Guid projectId, CancellationToken cancellationToken)
@@ -149,7 +149,7 @@ public sealed class ProjectService
     /// <summary>
     /// Restores a soft-deleted project.
     /// </summary>
-    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The restored project.</returns>
     public async Task<ProjectResponse> RestoreAsync(Guid projectId, CancellationToken cancellationToken)
@@ -208,14 +208,14 @@ public sealed class ProjectService
 /// Live-name uniqueness check.
 /// </summary>
 /// <param name="Name">Candidate name.</param>
-/// <param name="ExcludeProjectId"><see cref="Guid"/>.</param>
+/// <param name="ExcludeProjectId">Project to ignore, used on update and restore.</param>
 internal sealed record LiveNameCheck(string Name, Guid? ExcludeProjectId);
 
 /// <summary>
 /// Inputs used to create a type with the default workflow.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Owning project.</param>
 /// <param name="Name">Type name.</param>
 /// <param name="Description">Optional description.</param>
-/// <param name="Now"><see cref="DateTimeOffset"/>.</param>
+/// <param name="Now">UTC timestamp.</param>
 internal sealed record NewTaskTypeSpec(Guid ProjectId, string Name, string? Description, DateTimeOffset Now);

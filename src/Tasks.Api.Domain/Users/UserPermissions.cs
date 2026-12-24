@@ -22,7 +22,7 @@ public static class UserPermissions
     /// Determines whether the actor may replace or delete the target user's avatar.
     /// </summary>
     /// <param name="actor"><see cref="User"/>.</param>
-    /// <param name="targetUserId"><see cref="Guid"/>.</param>
+    /// <param name="targetUserId">Avatar owner.</param>
     /// <returns><see langword="true"/> when the actor owns the avatar or is a system administrator.</returns>
     public static bool CanChangeAvatar(User actor, Guid targetUserId)
     {

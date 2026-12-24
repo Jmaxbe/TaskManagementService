@@ -46,16 +46,9 @@ public sealed class IdempotencyKeyRepository : IIdempotencyKeyRepository
     /// <inheritdoc />
     public async Task<int> RemoveExpiredAsync(DateTimeOffset utcNow, CancellationToken cancellationToken)
     {
-        var expired = await _dbContext.IdempotencyKeys
+        return await _dbContext.IdempotencyKeys
             .Where(item => item.ExpiresAt <= utcNow)
-            .ToListAsync(cancellationToken)
+            .ExecuteDeleteAsync(cancellationToken)
             .ConfigureAwait(false);
-        if (expired.Count == 0)
-        {
-            return 0;
-        }
-
-        _dbContext.IdempotencyKeys.RemoveRange(expired);
-        return expired.Count;
     }
 }
