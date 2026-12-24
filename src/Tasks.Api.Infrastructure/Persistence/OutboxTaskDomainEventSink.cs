@@ -48,30 +48,33 @@ public sealed class OutboxTaskDomainEventSink : ITaskDomainEventSink
         var envelopeJson = JsonSerializer.Serialize(envelope, JsonSerializerOptionsHelper.Default);
         var now = _clock.UtcNow;
 
-        _dbContext.SyncOutbox.Add(CreateSync(domainEvent, envelopeJson, now));
-        _dbContext.RabbitOutbox.Add(CreateRabbit(domainEvent, envelopeJson, now));
+        var fill = new OutboxFill(domainEvent, envelopeJson, now);
+        _dbContext.SyncOutbox.Add(CreateSync(fill));
+        _dbContext.RabbitOutbox.Add(CreateRabbit(fill));
         return Task.CompletedTask;
     }
 
-    private static SyncOutboxMessage CreateSync(TaskDomainEvent domainEvent, string envelopeJson, DateTimeOffset now)
+    private static SyncOutboxMessage CreateSync(OutboxFill fill)
     {
         var message = new SyncOutboxMessage();
-        Fill(message, domainEvent, envelopeJson, now);
+        Fill(new OutboxMessageFill(message, fill));
         return message;
     }
 
-    private static RabbitOutboxMessage CreateRabbit(TaskDomainEvent domainEvent, string envelopeJson, DateTimeOffset now)
+    private static RabbitOutboxMessage CreateRabbit(OutboxFill fill)
     {
         var message = new RabbitOutboxMessage();
-        Fill(message, domainEvent, envelopeJson, now);
+        Fill(new OutboxMessageFill(message, fill));
         return message;
     }
 
-    private static void Fill(OutboxMessage message, TaskDomainEvent domainEvent, string envelopeJson, DateTimeOffset now)
+    private static void Fill(OutboxMessageFill fill)
     {
+        var message = fill.Message;
+        var domainEvent = fill.Source.DomainEvent;
         message.Id = Guid.NewGuid();
         message.EventId = domainEvent.EventId;
-        message.PayloadJson = envelopeJson;
+        message.PayloadJson = fill.Source.EnvelopeJson;
         message.EventType = domainEvent.EventType;
         message.OccurredAt = domainEvent.OccurredAt;
         message.ActorUserId = domainEvent.ActorUserId;
@@ -80,7 +83,11 @@ public sealed class OutboxTaskDomainEventSink : ITaskDomainEventSink
         message.ContractVersion = TaskEvent.CurrentContractVersion;
         message.Status = OutboxStatus.Pending;
         message.AttemptCount = 0;
-        message.NextAttemptAt = now;
-        message.CreatedAt = now;
+        message.NextAttemptAt = fill.Source.Now;
+        message.CreatedAt = fill.Source.Now;
     }
 }
+
+internal sealed record OutboxFill(TaskDomainEvent DomainEvent, string EnvelopeJson, DateTimeOffset Now);
+
+internal sealed record OutboxMessageFill(OutboxMessage Message, OutboxFill Source);

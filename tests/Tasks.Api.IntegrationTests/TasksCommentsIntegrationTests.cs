@@ -113,6 +113,16 @@ public sealed class TasksCommentsIntegrationTests
         using var getResponse = await env.MemberClient.GetAsync($"/api/v1/tasks/{created.Id}");
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
 
+        using var clearAssigneeFalse = await env.ViewerClient.PatchAsJsonAsync(
+            $"/api/v1/tasks/{created.Id}",
+            new { clearAssignee = false });
+        Assert.Equal(HttpStatusCode.BadRequest, clearAssigneeFalse.StatusCode);
+
+        using var viewerTitle = await env.ViewerClient.PatchAsJsonAsync(
+            $"/api/v1/tasks/{created.Id}",
+            new { clearAssignee = false, title = "Hijack" });
+        Assert.Equal(HttpStatusCode.Forbidden, viewerTitle.StatusCode);
+
         using var patchResponse = await env.OwnerClient.PatchAsJsonAsync(
             $"/api/v1/tasks/{created.Id}",
             new { title = "Ship slice now", description = "Updated" });

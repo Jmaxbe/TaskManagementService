@@ -43,7 +43,7 @@ public static class DependencyInjection
         services.AddHttpClient(TasksApiVisibilityClient.HttpClientName, client =>
         {
             client.BaseAddress = new Uri(tasksApi.BaseUrl);
-            client.Timeout = TimeSpan.FromSeconds(10);
+            client.Timeout = TimeSpan.FromSeconds(Math.Max(1, tasksApi.TimeoutSeconds));
         });
 
         return services;

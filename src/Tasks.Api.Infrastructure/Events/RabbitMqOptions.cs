@@ -23,12 +23,12 @@ public sealed class RabbitMqOptions
     /// <summary>
     /// Gets or sets the user name.
     /// </summary>
-    public string UserName { get; set; } = "guest";
+    public string UserName { get; set; } = "tasks";
 
     /// <summary>
     /// Gets or sets the password.
     /// </summary>
-    public string Password { get; set; } = "guest";
+    public string Password { get; set; } = "tasks";
 
     /// <summary>
     /// Gets or sets the virtual host.

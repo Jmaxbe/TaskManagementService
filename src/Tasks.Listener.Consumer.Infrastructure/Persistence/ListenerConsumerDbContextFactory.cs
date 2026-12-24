@@ -11,8 +11,15 @@ public sealed class ListenerConsumerDbContextFactory : IDesignTimeDbContextFacto
     /// <inheritdoc />
     public ListenerConsumerDbContext CreateDbContext(string[] args)
     {
+        _ = args;
+        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__ListenerConsumer");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            connectionString = "Host=localhost;Port=5432;Database=listener_consumer;Username=postgres;Password=postgres";
+        }
+
         var options = new DbContextOptionsBuilder<ListenerConsumerDbContext>()
-            .UseNpgsql("Host=localhost;Port=5432;Database=listener_consumer;Username=postgres;Password=postgres")
+            .UseNpgsql(connectionString)
             .Options;
         return new ListenerConsumerDbContext(options);
     }

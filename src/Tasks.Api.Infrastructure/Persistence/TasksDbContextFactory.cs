@@ -11,8 +11,15 @@ public sealed class TasksDbContextFactory : IDesignTimeDbContextFactory<TasksDbC
     /// <inheritdoc />
     public TasksDbContext CreateDbContext(string[] args)
     {
+        _ = args;
+        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Tasks");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            connectionString = "Host=localhost;Port=5432;Database=tasks;Username=postgres;Password=postgres";
+        }
+
         var options = new DbContextOptionsBuilder<TasksDbContext>()
-            .UseNpgsql("Host=localhost;Port=5432;Database=tasks;Username=postgres;Password=postgres")
+            .UseNpgsql(connectionString)
             .Options;
         return new TasksDbContext(options);
     }

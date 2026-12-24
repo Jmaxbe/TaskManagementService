@@ -73,8 +73,9 @@ services:
       Jwt__Issuer: ${Jwt__Issuer:-Tasks.Api}
       Jwt__UserAudience: ${Jwt__UserAudience:-Tasks.Api}
       Jwt__ServiceAudience: ${Jwt__ServiceAudience:-tasks-listener}
-      Jwt__SigningKey: ${Jwt__SigningKey:-local-dev-signing-key-at-least-32-chars}
+      Jwt__SigningKey: ${Jwt__SigningKey:?Set Jwt__SigningKey in .env}
       TasksApi__BaseUrl: http://tasks-api:8080
+      TasksApi__TimeoutSeconds: ${TasksApi__TimeoutSeconds:-10}
     ports:
       - "5081:8080"
     depends_on:
@@ -97,8 +98,9 @@ services:
       ConnectionStrings__ListenerConsumer: Host=postgres;Port=5432;Database=listener_consumer;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
       Jwt__Issuer: ${Jwt__Issuer:-Tasks.Api}
       Jwt__UserAudience: ${Jwt__UserAudience:-Tasks.Api}
-      Jwt__SigningKey: ${Jwt__SigningKey:-local-dev-signing-key-at-least-32-chars}
+      Jwt__SigningKey: ${Jwt__SigningKey:?Set Jwt__SigningKey in .env}
       TasksApi__BaseUrl: http://tasks-api:8080
+      TasksApi__TimeoutSeconds: ${TasksApi__TimeoutSeconds:-10}
       RabbitMq__Host: rabbitmq
       RabbitMq__Port: 5672
       RabbitMq__UserName: ${RABBITMQ_DEFAULT_USER:-tasks}
@@ -131,7 +133,7 @@ services:
       Jwt__Audience: ${Jwt__Audience:-Tasks.Api}
       Jwt__AccessTokenMinutes: ${Jwt__AccessTokenMinutes:-15}
       Jwt__RefreshTokenDays: ${Jwt__RefreshTokenDays:-7}
-      Jwt__SigningKey: ${Jwt__SigningKey:-local-dev-signing-key-at-least-32-chars}
+      Jwt__SigningKey: ${Jwt__SigningKey:?Set Jwt__SigningKey in .env}
       SystemAdmin__Email: ${SystemAdmin__Email:-admin@example.local}
       SystemAdmin__Password: ${SystemAdmin__Password:-Admin1234}
       SystemAdmin__LastName: ${SystemAdmin__LastName:-Admin}
@@ -142,8 +144,9 @@ services:
       Smtp__From: ${Smtp__From:-noreply@taskmanagement.local}
       Smtp__UserName: ${Smtp__UserName:-}
       Smtp__Password: ${Smtp__Password:-}
-      Mail__LoginUrl: ${Mail__LoginUrl:-http://localhost:5080/login}
+      Mail__LoginUrl: ${Mail__LoginUrl:-http://localhost:5080/swagger}
       AvatarStorage__Provider: ${AvatarStorage__Provider:-Local}
+      AvatarStorage__MaxBytes: ${AvatarStorage__MaxBytes:-2097152}
       AvatarStorage__Local__RootPath: /app/data/avatars
       AvatarStorage__S3__Endpoint: http://minio:9000
       AvatarStorage__S3__Bucket: ${AvatarStorage__S3__Bucket:-avatars}

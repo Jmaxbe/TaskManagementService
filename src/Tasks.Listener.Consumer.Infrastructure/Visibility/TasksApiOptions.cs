@@ -14,4 +14,9 @@ public sealed class TasksApiOptions
     /// Gets or sets the Tasks.Api base URL.
     /// </summary>
     public string BaseUrl { get; set; } = "http://localhost:5080";
+
+    /// <summary>
+    /// Gets or sets the Tasks.Api HTTP timeout in seconds.
+    /// </summary>
+    public int TimeoutSeconds { get; set; } = 10;
 }

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Tasks.Api.Application.Abstractions;
+using Tasks.Api.Application.Avatars;
 using Tasks.Api.Application.Users;
 using Tasks.Api.Infrastructure.Avatars;
 using Tasks.Api.Infrastructure.Events;
@@ -37,6 +38,8 @@ public static class DependencyInjection
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<SmtpOptions>(configuration.GetSection(SmtpOptions.SectionName));
         services.Configure<AvatarStorageOptions>(configuration.GetSection(AvatarStorageOptions.SectionName));
+        var avatarMaxBytes = configuration.GetValue("AvatarStorage:MaxBytes", AvatarUploadOptions.DefaultMaxBytes);
+        services.AddSingleton(new AvatarUploadOptions { MaxBytes = Math.Max(1, avatarMaxBytes) });
         services.Configure<SystemAdminOptions>(configuration.GetSection(SystemAdminOptions.SectionName));
         services.Configure<InviteEmailOptions>(configuration.GetSection(InviteEmailOptions.SectionName));
         services.Configure<EventDeliveryOptions>(configuration.GetSection(EventDeliveryOptions.SectionName));

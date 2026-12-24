@@ -81,7 +81,6 @@ public sealed class UsersController : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>No content.</returns>
     [HttpPut("{id:guid}/avatar")]
-    [RequestSizeLimit(AvatarFileRules.MaxBytes + 1024)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UploadAvatar(Guid id, IFormFile file, CancellationToken cancellationToken)
     {

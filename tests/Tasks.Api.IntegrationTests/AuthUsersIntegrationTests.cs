@@ -63,6 +63,9 @@ public sealed class AuthUsersIntegrationTests
         Assert.NotNull(created);
         Assert.Equal(email, created.Email);
         Assert.True(created.MustChangePassword);
+        Assert.Equal($"/api/v1/admin/users/{created.Id}", createResponse.Headers.Location?.OriginalString);
+        using var getCreated = await client.GetAsync($"/api/v1/admin/users/{created.Id}");
+        Assert.Equal(HttpStatusCode.OK, getCreated.StatusCode);
 
         var temporaryPassword = _factory.Emails.GetTemporaryPassword(email);
         using var userClient = _factory.CreateClient();
@@ -85,6 +88,11 @@ public sealed class AuthUsersIntegrationTests
             "/api/v1/auth/change-password",
             new { currentPassword = temporaryPassword, newPassword });
         Assert.Equal(HttpStatusCode.NoContent, changeResponse.StatusCode);
+
+        using var refreshAfterChange = await userClient.PostAsJsonAsync(
+            "/api/v1/auth/refresh",
+            new { refreshToken = firstLogin.RefreshToken });
+        Assert.Equal(HttpStatusCode.Unauthorized, refreshAfterChange.StatusCode);
 
         using var afterChangeMe = await userClient.GetAsync("/api/v1/auth/me");
         var changedMe = await afterChangeMe.Content.ReadFromJsonAsync<MeDto>(JsonOptions);
@@ -127,6 +135,33 @@ public sealed class AuthUsersIntegrationTests
             "/api/v1/auth/refresh",
             new { refreshToken = secondRotation.RefreshToken });
         Assert.Equal(HttpStatusCode.Unauthorized, refreshDeactivated.StatusCode);
+
+        using var deactivatedAvatar = await client.GetAsync($"/api/v1/users/{created.Id}/avatar");
+        Assert.Equal(HttpStatusCode.OK, deactivatedAvatar.StatusCode);
+        Assert.Equal("image/png", deactivatedAvatar.Content.Headers.ContentType?.MediaType);
+    }
+
+    /// <summary>
+    /// A system administrator cannot deactivate their own account or the last active administrator.
+    /// </summary>
+    [Fact]
+    public async Task Deactivate_SelfOrLastSystemAdmin_ReturnsConflict()
+    {
+        using var client = _factory.CreateClient();
+        var adminTokens = await LoginAsync(client, TasksApiWebApplicationFactory.AdminEmail, TasksApiWebApplicationFactory.AdminPassword);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", adminTokens.AccessToken);
+
+        using var meResponse = await client.GetAsync("/api/v1/auth/me");
+        var adminMe = await meResponse.Content.ReadFromJsonAsync<MeDto>(JsonOptions);
+        Assert.NotNull(adminMe);
+
+        using var selfDeactivate = await client.PatchAsJsonAsync(
+            $"/api/v1/admin/users/{adminMe.Id}",
+            new { isActive = false });
+        Assert.Equal(HttpStatusCode.Conflict, selfDeactivate.StatusCode);
+
+        using var stillActive = await client.GetAsync("/api/v1/auth/me");
+        Assert.Equal(HttpStatusCode.OK, stillActive.StatusCode);
     }
 
     /// <summary>

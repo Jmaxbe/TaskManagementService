@@ -53,6 +53,20 @@ public sealed class AdminUsersController : ControllerBase
     }
 
     /// <summary>
+    /// Returns one user by identifier.
+    /// </summary>
+    /// <param name="id">User identifier.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The user.</returns>
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(AdminUserResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<AdminUserResponse>> Get(Guid id, CancellationToken cancellationToken)
+    {
+        var user = await _users.GetAsync(id, cancellationToken).ConfigureAwait(false);
+        return Ok(user);
+    }
+
+    /// <summary>
     /// Updates email, project-creation permission, or active state.
     /// </summary>
     /// <param name="id">User identifier.</param>

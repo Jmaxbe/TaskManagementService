@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Serilog;
+using Tasks.Listener.Http;
 using Tasks.Listener.Http.Application;
 using Tasks.Listener.Http.Auth;
 using Tasks.Listener.Http.Errors;
@@ -17,7 +18,10 @@ using Tasks.Listener.Http.Middleware;
 if (Log.Logger.GetType().Name.Contains("Silent", StringComparison.Ordinal))
 {
     Log.Logger = new LoggerConfiguration()
-        .WriteTo.Console()
+        .Enrich.WithMachineName()
+        .Enrich.WithEnvironmentName()
+        .Enrich.WithProperty("Application", "Tasks.Listener.Http")
+        .WriteTo.Console(outputTemplate: SerilogOutput.Template)
         .CreateBootstrapLogger();
 }
 
@@ -25,23 +29,20 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    builder.Host.UseSerilog(
-        (context, services, configuration) =>
-        {
-            configuration
-                .ReadFrom.Configuration(context.Configuration)
-                .ReadFrom.Services(services)
-                .Enrich.FromLogContext()
-                .Enrich.WithMachineName()
-                .Enrich.WithEnvironmentName()
-                .Enrich.WithProperty("Application", "Tasks.Listener.Http")
-                .Enrich.With<SecretMaskingEnricher>()
-                .WriteTo.Console()
-                .WriteTo.File(
-                    path: "logs/listener-http-.log",
-                    rollingInterval: RollingInterval.Day);
-        },
-        preserveStaticLogger: true);
+    var hostLogger = new LoggerConfiguration()
+        .ReadFrom.Configuration(builder.Configuration)
+        .Enrich.FromLogContext()
+        .Enrich.WithMachineName()
+        .Enrich.WithEnvironmentName()
+        .Enrich.WithProperty("Application", "Tasks.Listener.Http")
+        .Enrich.With<SecretMaskingEnricher>()
+        .WriteTo.Console(outputTemplate: SerilogOutput.Template)
+        .WriteTo.File(
+            path: "logs/listener-http-.log",
+            rollingInterval: RollingInterval.Day,
+            outputTemplate: SerilogOutput.Template)
+        .CreateLogger();
+    builder.Host.UseSerilog(hostLogger, dispose: true);
 
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<ListenerExceptionHandler>();
@@ -97,7 +98,11 @@ try
     }
 
     var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SigningKey));
-    builder.Services.AddAuthentication()
+    builder.Services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = "User";
+            options.DefaultChallengeScheme = "User";
+        })
         .AddJwtBearer("User", options =>
         {
             options.TokenValidationParameters = CreateValidation(jwt.Issuer, jwt.UserAudience, signingKey);
@@ -125,7 +130,13 @@ try
     }
 
     app.UseMiddleware<CorrelationIdMiddleware>();
-    app.UseSerilogRequestLogging();
+    app.UseAuthentication();
+    app.UseMiddleware<UserIdEnrichmentMiddleware>();
+    app.UseSerilogRequestLogging(options =>
+    {
+        options.Logger = hostLogger;
+        options.EnrichDiagnosticContext = RequestLogEnrichment.Apply;
+    });
     app.UseExceptionHandler();
     app.UseStatusCodePages();
 
@@ -135,8 +146,6 @@ try
         app.UseSwaggerUI();
     }
 
-    app.UseAuthentication();
-    app.UseMiddleware<UserIdEnrichmentMiddleware>();
     app.UseAuthorization();
     app.MapControllers();
     app.MapHealthChecks("/health");

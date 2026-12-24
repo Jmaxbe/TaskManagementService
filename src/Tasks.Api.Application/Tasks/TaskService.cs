@@ -193,6 +193,11 @@ public sealed class TaskService
             || command.Body.CoAuthorIds is not null
             || command.Body.WatcherIds is not null;
 
+        if (!fieldsChanging && !assigneeChanging)
+        {
+            throw new ValidationAppException("body", "At least one field is required.");
+        }
+
         if (fieldsChanging && !TaskPermissions.CanEdit(context.ToCheck()))
         {
             throw new ForbiddenAppException();
@@ -721,7 +726,7 @@ public sealed class TaskService
             && body.Description is null
             && body.TypeId is null
             && body.AssigneeId is null
-            && body.ClearAssignee is null
+            && body.ClearAssignee is not true
             && body.CoAuthorIds is null
             && body.WatcherIds is null)
         {

@@ -23,12 +23,12 @@ public sealed class RabbitMqOptions
     /// <summary>
     /// Gets or sets the user name.
     /// </summary>
-    public string UserName { get; set; } = "guest";
+    public string UserName { get; set; } = "tasks";
 
     /// <summary>
     /// Gets or sets the password.
     /// </summary>
-    public string Password { get; set; } = "guest";
+    public string Password { get; set; } = "tasks";
 
     /// <summary>
     /// Gets or sets the virtual host.
@@ -49,4 +49,14 @@ public sealed class RabbitMqOptions
     /// Gets or sets the routing key binding.
     /// </summary>
     public string RoutingKey { get; set; } = "task.event";
+
+    /// <summary>
+    /// Gets or sets the initial delay in seconds before requeueing a transient failure.
+    /// </summary>
+    public int ConsumerRetryDelaySeconds { get; set; } = 2;
+
+    /// <summary>
+    /// Gets or sets the maximum delay in seconds before requeueing a transient failure.
+    /// </summary>
+    public int ConsumerRetryMaxDelaySeconds { get; set; } = 30;
 }

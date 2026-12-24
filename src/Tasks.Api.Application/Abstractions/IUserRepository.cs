@@ -32,6 +32,19 @@ public interface IUserRepository
     Task<bool> AnySystemAdminAsync(CancellationToken cancellationToken);
 
     /// <summary>
+    /// Counts active system administrators.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The number of active system administrators.</returns>
+    Task<int> CountActiveSystemAdminsAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Removes a user. Used to compensate a failed invitation after commit.
+    /// </summary>
+    /// <param name="user">User to remove.</param>
+    void Remove(User user);
+
+    /// <summary>
     /// Lists all users ordered by email.
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>

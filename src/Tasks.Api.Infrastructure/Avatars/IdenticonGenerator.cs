@@ -38,11 +38,11 @@ public sealed class IdenticonGenerator : IIdenticonGenerator
                     continue;
                 }
 
-                PaintCell(pixels, col, row, foreground);
+                PaintCell(new IdenticonCellPaint(pixels, col, row, foreground));
                 var mirror = GridSize - 1 - col;
                 if (mirror != col)
                 {
-                    PaintCell(pixels, mirror, row, foreground);
+                    PaintCell(new IdenticonCellPaint(pixels, mirror, row, foreground));
                 }
             }
         }
@@ -60,18 +60,18 @@ public sealed class IdenticonGenerator : IIdenticonGenerator
         }
     }
 
-    private static void PaintCell(byte[] pixels, int col, int row, Rgb color)
+    private static void PaintCell(IdenticonCellPaint paint)
     {
-        var startX = col * CellSize;
-        var startY = row * CellSize;
+        var startX = paint.Col * CellSize;
+        var startY = paint.Row * CellSize;
         for (var y = 0; y < CellSize; y++)
         {
             for (var x = 0; x < CellSize; x++)
             {
                 var index = (((startY + y) * ImageSize) + (startX + x)) * 3;
-                pixels[index] = color.R;
-                pixels[index + 1] = color.G;
-                pixels[index + 2] = color.B;
+                paint.Pixels[index] = paint.Color.R;
+                paint.Pixels[index + 1] = paint.Color.G;
+                paint.Pixels[index + 2] = paint.Color.B;
             }
         }
     }
@@ -83,6 +83,8 @@ public sealed class IdenticonGenerator : IIdenticonGenerator
 
     private sealed record RgbImage(int Width, int Height, byte[] Pixels);
 
+    private sealed record IdenticonCellPaint(byte[] Pixels, int Col, int Row, Rgb Color);
+
     private static class PngEncoder
     {
         public static byte[] EncodeRgb(RgbImage image)
@@ -90,17 +92,17 @@ public sealed class IdenticonGenerator : IIdenticonGenerator
             ArgumentNullException.ThrowIfNull(image);
             using var output = new MemoryStream();
             output.Write([137, 80, 78, 71, 13, 10, 26, 10]);
-            WriteChunk(output, "IHDR", CreateIhdr(image));
-            WriteChunk(output, "IDAT", Compress(CreateScanlines(image)));
-            WriteChunk(output, "IEND", []);
+            WriteChunk(new PngChunkWrite(output, "IHDR", CreateIhdr(image)));
+            WriteChunk(new PngChunkWrite(output, "IDAT", Compress(CreateScanlines(image))));
+            WriteChunk(new PngChunkWrite(output, "IEND", []));
             return output.ToArray();
         }
 
         private static byte[] CreateIhdr(RgbImage image)
         {
             var data = new byte[13];
-            WriteInt(data, 0, image.Width);
-            WriteInt(data, 4, image.Height);
+            WriteInt(new PngIntWrite(data, 0, image.Width));
+            WriteInt(new PngIntWrite(data, 4, image.Height));
             data[8] = 8;
             data[9] = 2;
             return data;
@@ -138,29 +140,29 @@ public sealed class IdenticonGenerator : IIdenticonGenerator
             return compressed.ToArray();
         }
 
-        private static void WriteChunk(Stream stream, string type, byte[] data)
+        private static void WriteChunk(PngChunkWrite chunk)
         {
             Span<byte> length = stackalloc byte[4];
-            WriteInt(length, data.Length);
-            stream.Write(length);
-            var typeBytes = System.Text.Encoding.ASCII.GetBytes(type);
-            stream.Write(typeBytes);
-            stream.Write(data);
-            var crc = Crc32(typeBytes, data);
+            WriteInt(length, chunk.Data.Length);
+            chunk.Stream.Write(length);
+            var typeBytes = System.Text.Encoding.ASCII.GetBytes(chunk.Type);
+            chunk.Stream.Write(typeBytes);
+            chunk.Stream.Write(chunk.Data);
+            var crc = Crc32(typeBytes, chunk.Data);
             Span<byte> crcBytes = stackalloc byte[4];
             crcBytes[0] = (byte)(crc >> 24);
             crcBytes[1] = (byte)(crc >> 16);
             crcBytes[2] = (byte)(crc >> 8);
             crcBytes[3] = (byte)crc;
-            stream.Write(crcBytes);
+            chunk.Stream.Write(crcBytes);
         }
 
-        private static void WriteInt(byte[] buffer, int offset, int value)
+        private static void WriteInt(PngIntWrite write)
         {
-            buffer[offset] = (byte)(value >> 24);
-            buffer[offset + 1] = (byte)(value >> 16);
-            buffer[offset + 2] = (byte)(value >> 8);
-            buffer[offset + 3] = (byte)value;
+            write.Buffer[write.Offset] = (byte)(write.Value >> 24);
+            write.Buffer[write.Offset + 1] = (byte)(write.Value >> 16);
+            write.Buffer[write.Offset + 2] = (byte)(write.Value >> 8);
+            write.Buffer[write.Offset + 3] = (byte)write.Value;
         }
 
         private static void WriteInt(Span<byte> buffer, int value)
@@ -170,6 +172,10 @@ public sealed class IdenticonGenerator : IIdenticonGenerator
             buffer[2] = (byte)(value >> 8);
             buffer[3] = (byte)value;
         }
+
+        private sealed record PngChunkWrite(Stream Stream, string Type, byte[] Data);
+
+        private sealed record PngIntWrite(byte[] Buffer, int Offset, int Value);
 
         private static uint Adler32(byte[] data)
         {

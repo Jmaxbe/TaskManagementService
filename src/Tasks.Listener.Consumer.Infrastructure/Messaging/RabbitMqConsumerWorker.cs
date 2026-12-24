@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using BuildingBlocks.Contracts;
@@ -20,6 +21,7 @@ public sealed class RabbitMqConsumerWorker : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly RabbitMqOptions _options;
     private readonly ILogger<RabbitMqConsumerWorker> _logger;
+    private readonly ConcurrentDictionary<Guid, int> _retryAttempts = new();
     private IConnection? _connection;
     private IModel? _channel;
 
@@ -135,18 +137,41 @@ public sealed class RabbitMqConsumerWorker : BackgroundService
             using var scope = _scopeFactory.CreateScope();
             var ingest = scope.ServiceProvider.GetRequiredService<EventIngestService>();
             await ingest.IngestAsync(envelope, stoppingToken).ConfigureAwait(false);
+            _retryAttempts.TryRemove(envelope.EventId, out _);
             channel.BasicAck(args.DeliveryTag, multiple: false);
         }
         catch (ValidationListenerException exception)
         {
             _logger.LogError(exception, "Unsupported event envelope was rejected without requeue");
+            _retryAttempts.TryRemove(envelope.EventId, out _);
             channel.BasicNack(args.DeliveryTag, multiple: false, requeue: false);
         }
         catch (Exception exception)
         {
             _logger.LogError(exception, "Transient failure while consuming RabbitMQ event");
+            var attempt = _retryAttempts.AddOrUpdate(envelope.EventId, 1, (_, current) => current + 1);
+            var delay = ComputeRetryDelay(attempt);
+            try
+            {
+                await Task.Delay(delay, stoppingToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                channel.BasicNack(args.DeliveryTag, multiple: false, requeue: true);
+                return;
+            }
+
             channel.BasicNack(args.DeliveryTag, multiple: false, requeue: true);
         }
+    }
+
+    private TimeSpan ComputeRetryDelay(int attempt)
+    {
+        var baseSeconds = Math.Max(1, _options.ConsumerRetryDelaySeconds);
+        var maxSeconds = Math.Max(baseSeconds, _options.ConsumerRetryMaxDelaySeconds);
+        var exponent = Math.Min(attempt - 1, 8);
+        var seconds = Math.Min(maxSeconds, baseSeconds * (1 << exponent));
+        return TimeSpan.FromSeconds(seconds);
     }
 
     private void DisposeBroker()

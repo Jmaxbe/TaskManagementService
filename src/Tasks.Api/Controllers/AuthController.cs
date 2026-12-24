@@ -114,7 +114,6 @@ public sealed class AuthController : ControllerBase
     /// <returns>No content.</returns>
     [HttpPut("me/avatar")]
     [Authorize]
-    [RequestSizeLimit(AvatarFileRules.MaxBytes + 1024)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UploadAvatar(IFormFile file, CancellationToken cancellationToken)
     {
