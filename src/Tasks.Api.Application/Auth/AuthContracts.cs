@@ -42,7 +42,7 @@ public sealed record AuthTokensResponse(
 /// <summary>
 /// Current-user profile returned by <c>GET /api/v1/auth/me</c>.
 /// </summary>
-/// <param name="Id">User identifier.</param>
+/// <param name="Id"><see cref="Guid"/>.</param>
 /// <param name="Email">Email address.</param>
 /// <param name="LastName">Last name.</param>
 /// <param name="FirstName">First name.</param>

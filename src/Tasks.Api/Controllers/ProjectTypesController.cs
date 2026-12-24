@@ -17,7 +17,7 @@ public sealed class ProjectTypesController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="ProjectTypesController"/> class.
     /// </summary>
-    /// <param name="types">Task type service.</param>
+    /// <param name="types"><see cref="TaskTypeService"/>.</param>
     public ProjectTypesController(TaskTypeService types)
     {
         _types = types;
@@ -26,12 +26,12 @@ public sealed class ProjectTypesController : ControllerBase
     /// <summary>
     /// Lists types of a visible live project.
     /// </summary>
-    /// <param name="route">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="ProjectRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Types with statuses and transitions.</returns>
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<TaskTypeResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<TaskTypeResponse>>> List(
+    [ProducesResponseType(typeof(IEnumerable<TaskTypeResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<TaskTypeResponse>>> List(
         [FromRoute] ProjectRoute route,
         CancellationToken cancellationToken)
     {
@@ -42,9 +42,9 @@ public sealed class ProjectTypesController : ControllerBase
     /// <summary>
     /// Creates a type and copies the default workflow into it.
     /// </summary>
-    /// <param name="route">Project identifier.</param>
-    /// <param name="request">Create body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="ProjectRoute"/>.</param>
+    /// <param name="request"><see cref="CreateTaskTypeRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created type.</returns>
     [HttpPost]
     [ProducesResponseType(typeof(TaskTypeResponse), StatusCodes.Status201Created)]
@@ -61,8 +61,8 @@ public sealed class ProjectTypesController : ControllerBase
     /// <summary>
     /// Returns a type with statuses and transitions.
     /// </summary>
-    /// <param name="route">Project and type identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="TaskTypeRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The type.</returns>
     [HttpGet("{typeId:guid}")]
     [ProducesResponseType(typeof(TaskTypeResponse), StatusCodes.Status200OK)]
@@ -77,9 +77,9 @@ public sealed class ProjectTypesController : ControllerBase
     /// <summary>
     /// Updates a type name, description, or active flag.
     /// </summary>
-    /// <param name="route">Project and type identifiers.</param>
-    /// <param name="request">Update body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="TaskTypeRoute"/>.</param>
+    /// <param name="request"><see cref="UpdateTaskTypeRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated type.</returns>
     [HttpPut("{typeId:guid}")]
     [ProducesResponseType(typeof(TaskTypeResponse), StatusCodes.Status200OK)]
@@ -96,8 +96,8 @@ public sealed class ProjectTypesController : ControllerBase
     /// <summary>
     /// Deletes a type that has no live tasks.
     /// </summary>
-    /// <param name="route">Project and type identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="TaskTypeRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpDelete("{typeId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -110,12 +110,12 @@ public sealed class ProjectTypesController : ControllerBase
     /// <summary>
     /// Lists statuses of a type.
     /// </summary>
-    /// <param name="route">Project and type identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="TaskTypeRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Type statuses.</returns>
     [HttpGet("{typeId:guid}/statuses")]
-    [ProducesResponseType(typeof(IReadOnlyList<TaskTypeStatusResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<TaskTypeStatusResponse>>> ListStatuses(
+    [ProducesResponseType(typeof(IEnumerable<TaskTypeStatusResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<TaskTypeStatusResponse>>> ListStatuses(
         [FromRoute] TaskTypeRoute route,
         CancellationToken cancellationToken)
     {
@@ -126,9 +126,9 @@ public sealed class ProjectTypesController : ControllerBase
     /// <summary>
     /// Adds a status to a type.
     /// </summary>
-    /// <param name="route">Project and type identifiers.</param>
-    /// <param name="request">Create body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="TaskTypeRoute"/>.</param>
+    /// <param name="request"><see cref="CreateTaskTypeStatusRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created status.</returns>
     [HttpPost("{typeId:guid}/statuses")]
     [ProducesResponseType(typeof(TaskTypeStatusResponse), StatusCodes.Status201Created)]
@@ -147,9 +147,9 @@ public sealed class ProjectTypesController : ControllerBase
     /// <summary>
     /// Updates a status.
     /// </summary>
-    /// <param name="route">Project, type, and status identifiers.</param>
-    /// <param name="request">Update body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="TaskTypeStatusRoute"/>.</param>
+    /// <param name="request"><see cref="UpdateTaskTypeStatusRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated status.</returns>
     [HttpPut("{typeId:guid}/statuses/{statusId:guid}")]
     [ProducesResponseType(typeof(TaskTypeStatusResponse), StatusCodes.Status200OK)]
@@ -166,8 +166,8 @@ public sealed class ProjectTypesController : ControllerBase
     /// <summary>
     /// Deletes a status that has no live tasks.
     /// </summary>
-    /// <param name="route">Project, type, and status identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="TaskTypeStatusRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpDelete("{typeId:guid}/statuses/{statusId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -182,12 +182,12 @@ public sealed class ProjectTypesController : ControllerBase
     /// <summary>
     /// Lists allowed transitions of a type.
     /// </summary>
-    /// <param name="route">Project and type identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="TaskTypeRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Allowed transitions.</returns>
     [HttpGet("{typeId:guid}/transitions")]
-    [ProducesResponseType(typeof(IReadOnlyList<TaskTypeTransitionResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<TaskTypeTransitionResponse>>> ListTransitions(
+    [ProducesResponseType(typeof(IEnumerable<TaskTypeTransitionResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<TaskTypeTransitionResponse>>> ListTransitions(
         [FromRoute] TaskTypeRoute route,
         CancellationToken cancellationToken)
     {
@@ -198,13 +198,13 @@ public sealed class ProjectTypesController : ControllerBase
     /// <summary>
     /// Replaces the transition set of a type.
     /// </summary>
-    /// <param name="route">Project and type identifiers.</param>
-    /// <param name="request">Replacement transitions.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="TaskTypeRoute"/>.</param>
+    /// <param name="request"><see cref="ReplaceTaskTypeTransitionsRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The stored transitions.</returns>
     [HttpPut("{typeId:guid}/transitions")]
-    [ProducesResponseType(typeof(IReadOnlyList<TaskTypeTransitionResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<TaskTypeTransitionResponse>>> ReplaceTransitions(
+    [ProducesResponseType(typeof(IEnumerable<TaskTypeTransitionResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<TaskTypeTransitionResponse>>> ReplaceTransitions(
         [FromRoute] TaskTypeRoute route,
         [FromBody] ReplaceTaskTypeTransitionsRequest request,
         CancellationToken cancellationToken)

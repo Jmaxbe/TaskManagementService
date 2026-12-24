@@ -30,7 +30,7 @@ public static class AvatarFileRules
     /// <summary>
     /// Validates size and magic bytes, returning the detected content type and file extension.
     /// </summary>
-    /// <param name="request">File bytes and configured size limit.</param>
+    /// <param name="request"><see cref="AvatarFileCheck"/>.</param>
     /// <returns>Detected type and extension.</returns>
     public static AvatarFileKind Detect(AvatarFileCheck request)
     {

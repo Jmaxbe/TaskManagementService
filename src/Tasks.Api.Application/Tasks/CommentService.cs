@@ -42,8 +42,8 @@ public sealed class CommentService
     /// <summary>
     /// Lists live comments of a visible task.
     /// </summary>
-    /// <param name="query">Task identifier and pagination.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="query"><see cref="CommentListQueryCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Paginated comments.</returns>
     public async Task<CommentListResponse> ListAsync(CommentListQueryCommand query, CancellationToken cancellationToken)
     {
@@ -61,8 +61,8 @@ public sealed class CommentService
     /// <summary>
     /// Adds a comment. Anyone who can see the task may comment.
     /// </summary>
-    /// <param name="command">Task identifier and body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="CreateCommentCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created comment.</returns>
     public async Task<CommentResponse> CreateAsync(CreateCommentCommand command, CancellationToken cancellationToken)
     {
@@ -100,8 +100,8 @@ public sealed class CommentService
     /// <summary>
     /// Updates a comment. Only the author may edit.
     /// </summary>
-    /// <param name="command">Task, comment, and body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="UpdateCommentCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated comment.</returns>
     public async Task<CommentResponse> UpdateAsync(UpdateCommentCommand command, CancellationToken cancellationToken)
     {
@@ -132,8 +132,8 @@ public sealed class CommentService
     /// <summary>
     /// Soft-deletes a comment.
     /// </summary>
-    /// <param name="route">Task and comment identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="CommentRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the comment is hidden.</returns>
     public async Task DeleteAsync(CommentRoute route, CancellationToken cancellationToken)
     {
@@ -200,8 +200,8 @@ public sealed class CommentService
 /// <summary>
 /// Comment list command combining the task id and query.
 /// </summary>
-/// <param name="TaskId">Task identifier.</param>
-/// <param name="Request">Pagination query.</param>
+/// <param name="TaskId"><see cref="Guid"/>.</param>
+/// <param name="Request"><see cref="CommentListRequest"/>.</param>
 public sealed record CommentListQueryCommand(Guid TaskId, CommentListRequest Request);
 
 internal sealed record LoadedComment(TaskAccessContext Context, Comment Comment);

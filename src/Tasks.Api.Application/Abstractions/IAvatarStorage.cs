@@ -8,15 +8,15 @@ public interface IAvatarStorage
     /// <summary>
     /// Ensures the storage backend is ready, creating a bucket when required.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when storage is ready.</returns>
     Task EnsureReadyAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// Saves avatar bytes.
     /// </summary>
-    /// <param name="request">Save request.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="AvatarSaveRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the file is stored.</returns>
     Task SaveAsync(AvatarSaveRequest request, CancellationToken cancellationToken);
 
@@ -24,7 +24,7 @@ public interface IAvatarStorage
     /// Opens a stored avatar for reading.
     /// </summary>
     /// <param name="path">Storage path.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Avatar content, or <see langword="null"/> when missing.</returns>
     Task<AvatarReadResult?> OpenReadAsync(string path, CancellationToken cancellationToken);
 
@@ -32,7 +32,7 @@ public interface IAvatarStorage
     /// Deletes a stored avatar if it exists.
     /// </summary>
     /// <param name="path">Storage path.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when deletion finishes.</returns>
     Task DeleteAsync(string path, CancellationToken cancellationToken);
 }

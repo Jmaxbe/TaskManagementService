@@ -13,8 +13,8 @@ public static class UserMappings
     /// <summary>
     /// Maps a user to the current-user profile.
     /// </summary>
-    /// <param name="user">User entity.</param>
-    /// <param name="avatarUrls">Avatar URL builder.</param>
+    /// <param name="user"><see cref="User"/>.</param>
+    /// <param name="avatarUrls"><see cref="IAvatarUrlBuilder"/>.</param>
     /// <returns>Current-user response.</returns>
     public static CurrentUserResponse ToCurrentUser(User user, IAvatarUrlBuilder avatarUrls)
     {
@@ -36,7 +36,7 @@ public static class UserMappings
     /// <summary>
     /// Maps a user to the admin response.
     /// </summary>
-    /// <param name="user">User entity.</param>
+    /// <param name="user"><see cref="User"/>.</param>
     /// <returns>Admin user response.</returns>
     public static AdminUserResponse ToAdminUser(User user)
     {
@@ -59,8 +59,8 @@ public static class UserMappings
     /// <summary>
     /// Maps a user to a lookup response.
     /// </summary>
-    /// <param name="user">User entity.</param>
-    /// <param name="avatarUrls">Avatar URL builder.</param>
+    /// <param name="user"><see cref="User"/>.</param>
+    /// <param name="avatarUrls"><see cref="IAvatarUrlBuilder"/>.</param>
     /// <returns>Lookup response.</returns>
     public static UserLookupResponse ToLookup(User user, IAvatarUrlBuilder avatarUrls)
     {
@@ -76,8 +76,8 @@ public static class UserMappings
     /// <summary>
     /// Maps a user to a suggest item.
     /// </summary>
-    /// <param name="user">User entity.</param>
-    /// <param name="avatarUrls">Avatar URL builder.</param>
+    /// <param name="user"><see cref="User"/>.</param>
+    /// <param name="avatarUrls"><see cref="IAvatarUrlBuilder"/>.</param>
     /// <returns>Suggest item.</returns>
     public static UserSuggestItemResponse ToSuggestItem(User user, IAvatarUrlBuilder avatarUrls)
     {

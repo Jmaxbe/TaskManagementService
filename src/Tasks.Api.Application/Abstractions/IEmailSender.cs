@@ -8,8 +8,8 @@ public interface IEmailSender
     /// <summary>
     /// Sends an email message.
     /// </summary>
-    /// <param name="message">Message to send.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="message"><see cref="EmailMessage"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when SMTP accepts the message.</returns>
     Task SendAsync(EmailMessage message, CancellationToken cancellationToken);
 }

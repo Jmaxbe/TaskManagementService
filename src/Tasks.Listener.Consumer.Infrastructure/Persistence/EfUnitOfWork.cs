@@ -15,7 +15,7 @@ public sealed class EfUnitOfWork : IUnitOfWork
     /// <summary>
     /// Initializes a new instance of the <see cref="EfUnitOfWork"/> class.
     /// </summary>
-    /// <param name="dbContext">Database context.</param>
+    /// <param name="dbContext"><see cref="ListenerConsumerDbContext"/>.</param>
     public EfUnitOfWork(ListenerConsumerDbContext dbContext)
     {
         _dbContext = dbContext;

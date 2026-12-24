@@ -9,7 +9,7 @@ public sealed class MailDeliveryException : AppException
     /// Initializes a new instance of the <see cref="MailDeliveryException"/> class.
     /// </summary>
     /// <param name="message">Error message.</param>
-    /// <param name="innerException">Underlying SMTP failure.</param>
+    /// <param name="innerException"><see cref="Exception"/>.</param>
     public MailDeliveryException(string message, Exception? innerException = null)
         : base(503, "mail_unavailable", message, innerException)
     {

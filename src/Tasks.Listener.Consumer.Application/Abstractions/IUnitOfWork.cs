@@ -8,7 +8,7 @@ public interface IUnitOfWork
     /// <summary>
     /// Saves pending changes.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The number of state entries written.</returns>
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

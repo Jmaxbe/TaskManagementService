@@ -18,8 +18,8 @@ public sealed class ProjectsController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="ProjectsController"/> class.
     /// </summary>
-    /// <param name="projects">Project service.</param>
-    /// <param name="members">Member service.</param>
+    /// <param name="projects"><see cref="ProjectService"/>.</param>
+    /// <param name="members"><see cref="ProjectMemberService"/>.</param>
     public ProjectsController(ProjectService projects, ProjectMemberService members)
     {
         _projects = projects;
@@ -29,8 +29,8 @@ public sealed class ProjectsController : ControllerBase
     /// <summary>
     /// Creates a project. The caller becomes owner and a default Task type is created.
     /// </summary>
-    /// <param name="request">Create body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="CreateProjectRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created project.</returns>
     [HttpPost]
     [ProducesResponseType(typeof(ProjectResponse), StatusCodes.Status201Created)]
@@ -45,11 +45,11 @@ public sealed class ProjectsController : ControllerBase
     /// <summary>
     /// Lists live projects. Members see their projects; a system administrator sees all.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Visible live projects.</returns>
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<ProjectResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<ProjectResponse>>> List(CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(IEnumerable<ProjectResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<ProjectResponse>>> List(CancellationToken cancellationToken)
     {
         var projects = await _projects.ListAsync(cancellationToken).ConfigureAwait(false);
         return Ok(projects);
@@ -59,7 +59,7 @@ public sealed class ProjectsController : ControllerBase
     /// Returns a live project visible to the caller.
     /// </summary>
     /// <param name="id">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The project.</returns>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(ProjectResponse), StatusCodes.Status200OK)]
@@ -73,8 +73,8 @@ public sealed class ProjectsController : ControllerBase
     /// Updates a live project's name.
     /// </summary>
     /// <param name="id">Project identifier.</param>
-    /// <param name="request">Update body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="UpdateProjectRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated project.</returns>
     [HttpPut("{id:guid}")]
     [ProducesResponseType(typeof(ProjectResponse), StatusCodes.Status200OK)]
@@ -92,7 +92,7 @@ public sealed class ProjectsController : ControllerBase
     /// Soft-deletes a project. Only the owner may delete it.
     /// </summary>
     /// <param name="id">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -106,7 +106,7 @@ public sealed class ProjectsController : ControllerBase
     /// Restores a soft-deleted project.
     /// </summary>
     /// <param name="id">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The restored project.</returns>
     [HttpPost("{id:guid}/restore")]
     [ProducesResponseType(typeof(ProjectResponse), StatusCodes.Status200OK)]
@@ -120,8 +120,8 @@ public sealed class ProjectsController : ControllerBase
     /// Transfers ownership to an existing member. The previous owner becomes an admin.
     /// </summary>
     /// <param name="id">Project identifier.</param>
-    /// <param name="request">New owner.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="TransferProjectOwnershipRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The new owner membership.</returns>
     [HttpPost("{id:guid}/owner")]
     [ProducesResponseType(typeof(ProjectMemberResponse), StatusCodes.Status200OK)]

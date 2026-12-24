@@ -56,8 +56,8 @@ public sealed class TaskService
     /// <summary>
     /// Lists live tasks visible to the caller.
     /// </summary>
-    /// <param name="request">List query.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="TaskListRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Paginated or grouped list.</returns>
     public async Task<TaskListResponse> ListAsync(TaskListRequest request, CancellationToken cancellationToken)
     {
@@ -100,8 +100,8 @@ public sealed class TaskService
     /// <summary>
     /// Returns the full task card.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The task card.</returns>
     public async Task<TaskDetailResponse> GetAsync(Guid taskId, CancellationToken cancellationToken)
     {
@@ -112,8 +112,8 @@ public sealed class TaskService
     /// <summary>
     /// Creates a task in the type's initial status. Replays the same Idempotency-Key and body.
     /// </summary>
-    /// <param name="command">Create body and idempotency key.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="CreateTaskCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created or replayed task.</returns>
     public async Task<CreateTaskResult> CreateAsync(CreateTaskCommand command, CancellationToken cancellationToken)
     {
@@ -175,8 +175,8 @@ public sealed class TaskService
     /// <summary>
     /// Updates title, description, type, and people. Status is not changed here.
     /// </summary>
-    /// <param name="command">Task identifier and body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="UpdateTaskCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated task card.</returns>
     public async Task<TaskDetailResponse> UpdateAsync(UpdateTaskCommand command, CancellationToken cancellationToken)
     {
@@ -232,8 +232,8 @@ public sealed class TaskService
     /// <summary>
     /// Changes status when the type workflow allows the transition.
     /// </summary>
-    /// <param name="command">Task identifier and target status.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="ChangeTaskStatusCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated task card.</returns>
     public async Task<TaskDetailResponse> ChangeStatusAsync(
         ChangeTaskStatusCommand command,
@@ -281,8 +281,8 @@ public sealed class TaskService
     /// <summary>
     /// Soft-deletes a task.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the task is hidden.</returns>
     public async Task DeleteAsync(Guid taskId, CancellationToken cancellationToken)
     {
@@ -304,8 +304,8 @@ public sealed class TaskService
     /// <summary>
     /// Restores a soft-deleted task whose project is live.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The restored task card.</returns>
     public async Task<TaskDetailResponse> RestoreAsync(Guid taskId, CancellationToken cancellationToken)
     {
@@ -323,8 +323,8 @@ public sealed class TaskService
     /// <summary>
     /// Assigns an unassigned task to the caller without changing status.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated task card.</returns>
     public async Task<TaskDetailResponse> AssignMeAsync(Guid taskId, CancellationToken cancellationToken)
     {

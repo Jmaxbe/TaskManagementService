@@ -17,9 +17,9 @@ public sealed class SyncOutboxWorker : BackgroundService
     /// <summary>
     /// Initializes a new instance of the <see cref="SyncOutboxWorker"/> class.
     /// </summary>
-    /// <param name="scopeFactory">Scope factory.</param>
-    /// <param name="options">Delivery options.</param>
-    /// <param name="logger">Logger.</param>
+    /// <param name="scopeFactory"><see cref="IServiceScopeFactory"/>.</param>
+    /// <param name="options"><see cref="EventDeliveryOptions"/>.</param>
+    /// <param name="logger"><see cref="SyncOutboxWorker"/>.</param>
     public SyncOutboxWorker(
         IServiceScopeFactory scopeFactory,
         IOptions<EventDeliveryOptions> options,

@@ -25,9 +25,9 @@ public sealed class ServiceTokenIssuer
     /// <summary>
     /// Initializes a new instance of the <see cref="ServiceTokenIssuer"/> class.
     /// </summary>
-    /// <param name="jwt">JWT options.</param>
-    /// <param name="delivery">Event delivery options.</param>
-    /// <param name="clock">Clock.</param>
+    /// <param name="jwt"><see cref="JwtOptions"/>.</param>
+    /// <param name="delivery"><see cref="EventDeliveryOptions"/>.</param>
+    /// <param name="clock"><see cref="IClock"/>.</param>
     public ServiceTokenIssuer(IOptions<JwtOptions> jwt, IOptions<EventDeliveryOptions> delivery, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(jwt);

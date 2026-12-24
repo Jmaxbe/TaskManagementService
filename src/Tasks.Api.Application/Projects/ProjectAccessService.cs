@@ -17,8 +17,8 @@ public sealed class ProjectAccessService
     /// <summary>
     /// Initializes a new instance of the <see cref="ProjectAccessService"/> class.
     /// </summary>
-    /// <param name="access">Authenticated-user gate.</param>
-    /// <param name="projects">Project repository.</param>
+    /// <param name="access"><see cref="UserAccessService"/>.</param>
+    /// <param name="projects"><see cref="IProjectRepository"/>.</param>
     public ProjectAccessService(UserAccessService access, IProjectRepository projects)
     {
         _access = access;
@@ -28,7 +28,7 @@ public sealed class ProjectAccessService
     /// <summary>
     /// Ensures the caller is an active user who has changed the password.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The authenticated user.</returns>
     public Task<User> RequireUserAsync(CancellationToken cancellationToken)
     {
@@ -38,8 +38,8 @@ public sealed class ProjectAccessService
     /// <summary>
     /// Loads a live project visible to the caller.
     /// </summary>
-    /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Caller, project, and optional membership.</returns>
     public async Task<ProjectAccessContext> RequireVisibleLiveProjectAsync(
         Guid projectId,
@@ -66,8 +66,8 @@ public sealed class ProjectAccessService
     /// <summary>
     /// Loads a live project the caller may configure.
     /// </summary>
-    /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Caller, project, and membership.</returns>
     public async Task<ProjectAccessContext> RequireConfigureAsync(Guid projectId, CancellationToken cancellationToken)
     {
@@ -83,8 +83,8 @@ public sealed class ProjectAccessService
     /// <summary>
     /// Loads a live project the caller may update.
     /// </summary>
-    /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Caller, project, and membership.</returns>
     public async Task<ProjectAccessContext> RequireUpdateAsync(Guid projectId, CancellationToken cancellationToken)
     {
@@ -100,8 +100,8 @@ public sealed class ProjectAccessService
     /// <summary>
     /// Loads a live project the caller owns.
     /// </summary>
-    /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Caller, project, and membership.</returns>
     public async Task<ProjectAccessContext> RequireOwnerAsync(Guid projectId, CancellationToken cancellationToken)
     {
@@ -117,8 +117,8 @@ public sealed class ProjectAccessService
     /// <summary>
     /// Loads a project, including a soft-deleted one, that the caller may restore.
     /// </summary>
-    /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Caller, project, and optional membership.</returns>
     public async Task<ProjectAccessContext> RequireRestorableProjectAsync(
         Guid projectId,
@@ -161,7 +161,7 @@ public sealed class ProjectAccessService
 /// <summary>
 /// Caller, project, and optional membership for an authorized project operation.
 /// </summary>
-/// <param name="Actor">Authenticated actor.</param>
-/// <param name="Project">Target project.</param>
-/// <param name="Membership">Actor membership, if any.</param>
+/// <param name="Actor"><see cref="User"/>.</param>
+/// <param name="Project"><see cref="Project"/>.</param>
+/// <param name="Membership"><see cref="ProjectMember"/>.</param>
 public sealed record ProjectAccessContext(User Actor, Project Project, ProjectMember? Membership);

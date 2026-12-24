@@ -18,8 +18,8 @@ public sealed class EventsController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="EventsController"/> class.
     /// </summary>
-    /// <param name="ingest">Ingest service.</param>
-    /// <param name="query">Query service.</param>
+    /// <param name="ingest"><see cref="EventIngestService"/>.</param>
+    /// <param name="query"><see cref="EventQueryService"/>.</param>
     public EventsController(EventIngestService ingest, EventQueryService query)
     {
         _ingest = ingest;
@@ -29,8 +29,8 @@ public sealed class EventsController : ControllerBase
     /// <summary>
     /// Accepts an event from Tasks.Api. Requires a service JWT with audience <c>tasks-listener</c>.
     /// </summary>
-    /// <param name="envelope">Event envelope.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="envelope"><see cref="TaskEventEnvelope"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Accepted when stored or already present.</returns>
     [HttpPost]
     [Authorize(AuthenticationSchemes = "Service")]
@@ -44,8 +44,8 @@ public sealed class EventsController : ControllerBase
     /// <summary>
     /// Lists events of tasks the caller may access.
     /// </summary>
-    /// <param name="request">Pagination.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="EventListRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Paginated events.</returns>
     [HttpGet]
     [Authorize(AuthenticationSchemes = "User")]
@@ -62,7 +62,7 @@ public sealed class EventsController : ControllerBase
     /// Returns one event when the caller may access its task.
     /// </summary>
     /// <param name="id">Event identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The stored event.</returns>
     [HttpGet("{id:guid}")]
     [Authorize(AuthenticationSchemes = "User")]

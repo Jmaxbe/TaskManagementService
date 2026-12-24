@@ -18,10 +18,10 @@ public sealed class EventIngestService
     /// <summary>
     /// Initializes a new instance of the <see cref="EventIngestService"/> class.
     /// </summary>
-    /// <param name="events">Event repository.</param>
-    /// <param name="unitOfWork">Unit of work.</param>
-    /// <param name="clock">Clock.</param>
-    /// <param name="logger">Logger.</param>
+    /// <param name="events"><see cref="IStoredEventRepository"/>.</param>
+    /// <param name="unitOfWork"><see cref="IUnitOfWork"/>.</param>
+    /// <param name="clock"><see cref="IClock"/>.</param>
+    /// <param name="logger"><see cref="EventIngestService"/>.</param>
     public EventIngestService(
         IStoredEventRepository events,
         IUnitOfWork unitOfWork,
@@ -37,8 +37,8 @@ public sealed class EventIngestService
     /// <summary>
     /// Stores an event unless the identifier was already persisted.
     /// </summary>
-    /// <param name="envelope">Incoming event envelope.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="envelope"><see cref="TaskEventEnvelope"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Whether the event was a duplicate.</returns>
     public async Task<IngestEventResult> IngestAsync(TaskEventEnvelope envelope, CancellationToken cancellationToken)
     {

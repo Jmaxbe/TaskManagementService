@@ -25,10 +25,10 @@ public sealed class HttpListenerClient
     /// <summary>
     /// Initializes a new instance of the <see cref="HttpListenerClient"/> class.
     /// </summary>
-    /// <param name="httpClientFactory">HTTP client factory.</param>
-    /// <param name="tokens">Service token issuer.</param>
-    /// <param name="options">Delivery options.</param>
-    /// <param name="logger">Logger.</param>
+    /// <param name="httpClientFactory"><see cref="IHttpClientFactory"/>.</param>
+    /// <param name="tokens"><see cref="ServiceTokenIssuer"/>.</param>
+    /// <param name="options"><see cref="EventDeliveryOptions"/>.</param>
+    /// <param name="logger"><see cref="HttpListenerClient"/>.</param>
     public HttpListenerClient(
         IHttpClientFactory httpClientFactory,
         ServiceTokenIssuer tokens,
@@ -46,7 +46,7 @@ public sealed class HttpListenerClient
     /// Posts an event envelope to the HTTP listener.
     /// </summary>
     /// <param name="payloadJson">Serialized event envelope.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Delivery classification.</returns>
     public async Task<HttpDeliveryKind> SendAsync(string payloadJson, CancellationToken cancellationToken)
     {

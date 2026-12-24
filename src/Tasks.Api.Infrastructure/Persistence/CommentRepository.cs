@@ -14,7 +14,7 @@ public sealed class CommentRepository : ICommentRepository
     /// <summary>
     /// Initializes a new instance of the <see cref="CommentRepository"/> class.
     /// </summary>
-    /// <param name="dbContext">Database context.</param>
+    /// <param name="dbContext"><see cref="TasksDbContext"/>.</param>
     public CommentRepository(TasksDbContext dbContext)
     {
         _dbContext = dbContext;

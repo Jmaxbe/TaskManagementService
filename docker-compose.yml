@@ -138,6 +138,8 @@ services:
       SystemAdmin__Password: ${SystemAdmin__Password:-Admin1234}
       SystemAdmin__LastName: ${SystemAdmin__LastName:-Admin}
       SystemAdmin__FirstName: ${SystemAdmin__FirstName:-System}
+      DemoSeed__Enabled: ${DemoSeed__Enabled:-true}
+      DemoSeed__Password: ${DemoSeed__Password:-Demo1234}
       Smtp__Host: mailpit
       Smtp__Port: 1025
       Smtp__UseSsl: "false"

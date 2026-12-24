@@ -10,7 +10,7 @@ public interface ITokenService
     /// <summary>
     /// Creates a signed access token for the user.
     /// </summary>
-    /// <param name="user">Authenticated user.</param>
+    /// <param name="user"><see cref="User"/>.</param>
     /// <returns>Access token and lifetime in seconds.</returns>
     AccessTokenResult CreateAccessToken(User user);
 

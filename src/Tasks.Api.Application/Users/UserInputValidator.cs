@@ -55,7 +55,7 @@ public static class UserInputValidator
     /// <summary>
     /// Validates a required name part.
     /// </summary>
-    /// <param name="request">Field name and value.</param>
+    /// <param name="request"><see cref="NameFieldRequest"/>.</param>
     /// <returns>Trimmed name.</returns>
     public static string RequireName(NameFieldRequest request)
     {

@@ -10,7 +10,7 @@ public static class TaskWorkflow
     /// <summary>
     /// Determines whether a transition from the current status to the target is allowed.
     /// </summary>
-    /// <param name="request">Type workflow and status identifiers.</param>
+    /// <param name="request"><see cref="TaskTransitionCheck"/>.</param>
     /// <returns><see langword="true"/> when the transition exists.</returns>
     public static bool IsTransitionAllowed(TaskTransitionCheck request)
     {
@@ -28,7 +28,7 @@ public static class TaskWorkflow
     /// <summary>
     /// Returns statuses reachable from the current status.
     /// </summary>
-    /// <param name="request">Type workflow and current status.</param>
+    /// <param name="request"><see cref="TaskNextStatusQuery"/>.</param>
     /// <returns>Allowed next statuses ordered by display order.</returns>
     public static IReadOnlyList<TaskTypeStatus> AllowedNextStatuses(TaskNextStatusQuery request)
     {
@@ -49,7 +49,7 @@ public static class TaskWorkflow
     /// <summary>
     /// Finds the initial status of a type.
     /// </summary>
-    /// <param name="statuses">Type statuses.</param>
+    /// <param name="statuses"><see cref="TaskTypeStatus"/>.</param>
     /// <returns>The initial status.</returns>
     public static TaskTypeStatus RequireInitialStatus(IEnumerable<TaskTypeStatus> statuses)
     {
@@ -61,7 +61,7 @@ public static class TaskWorkflow
     /// <summary>
     /// Maps a status onto another type by name, used when a task type changes.
     /// </summary>
-    /// <param name="request">Current status name and target type statuses.</param>
+    /// <param name="request"><see cref="TaskStatusNameQuery"/>.</param>
     /// <returns>The matching status, or <see langword="null"/>.</returns>
     public static TaskTypeStatus? FindStatusByName(TaskStatusNameQuery request)
     {
@@ -76,9 +76,9 @@ public static class TaskWorkflow
 /// <summary>
 /// Transition check against a type workflow.
 /// </summary>
-/// <param name="Transitions">Allowed transitions.</param>
-/// <param name="FromStatusId">Current status identifier.</param>
-/// <param name="ToStatusId">Requested status identifier.</param>
+/// <param name="Transitions"><see cref="TaskTypeTransition"/>.</param>
+/// <param name="FromStatusId"><see cref="Guid"/>.</param>
+/// <param name="ToStatusId"><see cref="Guid"/>.</param>
 public sealed record TaskTransitionCheck(
     IReadOnlyCollection<TaskTypeTransition> Transitions,
     Guid FromStatusId,
@@ -87,9 +87,9 @@ public sealed record TaskTransitionCheck(
 /// <summary>
 /// Query for statuses reachable from the current status.
 /// </summary>
-/// <param name="Statuses">Type statuses.</param>
-/// <param name="Transitions">Allowed transitions.</param>
-/// <param name="FromStatusId">Current status identifier.</param>
+/// <param name="Statuses"><see cref="TaskTypeStatus"/>.</param>
+/// <param name="Transitions"><see cref="TaskTypeTransition"/>.</param>
+/// <param name="FromStatusId"><see cref="Guid"/>.</param>
 public sealed record TaskNextStatusQuery(
     IReadOnlyCollection<TaskTypeStatus> Statuses,
     IReadOnlyCollection<TaskTypeTransition> Transitions,
@@ -98,6 +98,6 @@ public sealed record TaskNextStatusQuery(
 /// <summary>
 /// Status lookup by name on a type.
 /// </summary>
-/// <param name="Statuses">Target type statuses.</param>
+/// <param name="Statuses"><see cref="TaskTypeStatus"/>.</param>
 /// <param name="StatusName">Status name to match.</param>
 public sealed record TaskStatusNameQuery(IReadOnlyCollection<TaskTypeStatus> Statuses, string StatusName);

@@ -14,7 +14,7 @@ public sealed class InviteEmailComposer
     /// <summary>
     /// Initializes a new instance of the <see cref="InviteEmailComposer"/> class.
     /// </summary>
-    /// <param name="options">Login URL options.</param>
+    /// <param name="options"><see cref="InviteEmailOptions"/>.</param>
     public InviteEmailComposer(InviteEmailOptions options)
     {
         _options = options;
@@ -23,7 +23,7 @@ public sealed class InviteEmailComposer
     /// <summary>
     /// Composes the invitation message. The temporary password is included only in the email body.
     /// </summary>
-    /// <param name="request">User and temporary password.</param>
+    /// <param name="request"><see cref="InviteEmailRequest"/>.</param>
     /// <returns>Email message.</returns>
     public EmailMessage Compose(InviteEmailRequest request)
     {
@@ -50,7 +50,7 @@ public sealed class InviteEmailComposer
 /// <summary>
 /// Invitation email input. The temporary password must not be logged.
 /// </summary>
-/// <param name="User">Invited user.</param>
+/// <param name="User"><see cref="User"/>.</param>
 /// <param name="TemporaryPassword">Temporary password.</param>
 public sealed record InviteEmailRequest(User User, string TemporaryPassword);
 

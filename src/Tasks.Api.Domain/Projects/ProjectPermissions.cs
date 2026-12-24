@@ -10,7 +10,7 @@ public static class ProjectPermissions
     /// <summary>
     /// Determines whether the actor may create a project.
     /// </summary>
-    /// <param name="actor">Authenticated actor.</param>
+    /// <param name="actor"><see cref="User"/>.</param>
     /// <returns><see langword="true"/> for an active system administrator or a user with <c>CanCreateProjects</c>.</returns>
     public static bool CanCreateProject(User actor)
     {
@@ -21,7 +21,7 @@ public static class ProjectPermissions
     /// <summary>
     /// Determines whether the actor may list every live project.
     /// </summary>
-    /// <param name="actor">Authenticated actor.</param>
+    /// <param name="actor"><see cref="User"/>.</param>
     /// <returns><see langword="true"/> for an active system administrator.</returns>
     public static bool CanListAllProjects(User actor)
     {
@@ -32,7 +32,7 @@ public static class ProjectPermissions
     /// <summary>
     /// Determines whether the actor may view a live project.
     /// </summary>
-    /// <param name="request">Actor and membership.</param>
+    /// <param name="request"><see cref="ProjectAccessCheck"/>.</param>
     /// <returns><see langword="true"/> when the actor is a member or a system administrator.</returns>
     public static bool CanViewProject(ProjectAccessCheck request)
     {
@@ -44,7 +44,7 @@ public static class ProjectPermissions
     /// <summary>
     /// Determines whether the actor may update project details.
     /// </summary>
-    /// <param name="membership">Actor membership, if any.</param>
+    /// <param name="membership"><see cref="ProjectMember"/>.</param>
     /// <returns><see langword="true"/> for owner or admin.</returns>
     public static bool CanUpdateProject(ProjectMember? membership)
     {
@@ -54,7 +54,7 @@ public static class ProjectPermissions
     /// <summary>
     /// Determines whether the actor may manage members, types, statuses, and transitions.
     /// </summary>
-    /// <param name="membership">Actor membership, if any.</param>
+    /// <param name="membership"><see cref="ProjectMember"/>.</param>
     /// <returns><see langword="true"/> for owner or admin.</returns>
     public static bool CanConfigureProject(ProjectMember? membership)
     {
@@ -64,7 +64,7 @@ public static class ProjectPermissions
     /// <summary>
     /// Determines whether the actor may soft-delete the project.
     /// </summary>
-    /// <param name="membership">Actor membership, if any.</param>
+    /// <param name="membership"><see cref="ProjectMember"/>.</param>
     /// <returns><see langword="true"/> only for the owner.</returns>
     public static bool CanDeleteProject(ProjectMember? membership)
     {
@@ -74,7 +74,7 @@ public static class ProjectPermissions
     /// <summary>
     /// Determines whether the actor may restore a soft-deleted project.
     /// </summary>
-    /// <param name="request">Actor and membership.</param>
+    /// <param name="request"><see cref="ProjectAccessCheck"/>.</param>
     /// <returns><see langword="true"/> for the owner or a system administrator.</returns>
     public static bool CanRestoreProject(ProjectAccessCheck request)
     {
@@ -87,7 +87,7 @@ public static class ProjectPermissions
     /// <summary>
     /// Determines whether the actor may transfer ownership.
     /// </summary>
-    /// <param name="membership">Actor membership, if any.</param>
+    /// <param name="membership"><see cref="ProjectMember"/>.</param>
     /// <returns><see langword="true"/> only for the owner.</returns>
     public static bool CanTransferOwnership(ProjectMember? membership)
     {
@@ -97,7 +97,7 @@ public static class ProjectPermissions
     /// <summary>
     /// Determines whether a role may be assigned through member APIs.
     /// </summary>
-    /// <param name="role">Requested role.</param>
+    /// <param name="role"><see cref="ProjectRole"/>.</param>
     /// <returns><see langword="true"/> for admin, member, or viewer.</returns>
     public static bool IsAssignableMemberRole(ProjectRole role)
     {
@@ -113,6 +113,6 @@ public static class ProjectPermissions
 /// <summary>
 /// Actor and optional membership used for project permission checks.
 /// </summary>
-/// <param name="Actor">Authenticated actor.</param>
-/// <param name="Membership">Membership in the target project, if any.</param>
+/// <param name="Actor"><see cref="User"/>.</param>
+/// <param name="Membership"><see cref="ProjectMember"/>.</param>
 public sealed record ProjectAccessCheck(User Actor, ProjectMember? Membership);

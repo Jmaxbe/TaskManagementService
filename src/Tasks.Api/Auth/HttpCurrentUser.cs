@@ -14,7 +14,7 @@ public sealed class HttpCurrentUser : ICurrentUser
     /// <summary>
     /// Initializes a new instance of the <see cref="HttpCurrentUser"/> class.
     /// </summary>
-    /// <param name="httpContextAccessor">HTTP context accessor.</param>
+    /// <param name="httpContextAccessor"><see cref="IHttpContextAccessor"/>.</param>
     public HttpCurrentUser(IHttpContextAccessor httpContextAccessor)
     {
         _httpContextAccessor = httpContextAccessor;

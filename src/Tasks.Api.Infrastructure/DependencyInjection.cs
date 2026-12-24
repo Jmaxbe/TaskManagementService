@@ -23,8 +23,8 @@ public static class DependencyInjection
     /// <summary>
     /// Adds infrastructure-layer services for the Tasks API.
     /// </summary>
-    /// <param name="services">Service collection.</param>
-    /// <param name="configuration">Application configuration.</param>
+    /// <param name="services"><see cref="IServiceCollection"/>.</param>
+    /// <param name="configuration"><see cref="IConfiguration"/>.</param>
     /// <returns>The same service collection for chaining.</returns>
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
@@ -43,6 +43,7 @@ public static class DependencyInjection
         var avatarMaxBytes = configuration.GetValue("AvatarStorage:MaxBytes", AvatarUploadOptions.DefaultMaxBytes);
         services.AddSingleton(new AvatarUploadOptions { MaxBytes = Math.Max(1, avatarMaxBytes) });
         services.Configure<SystemAdminOptions>(configuration.GetSection(SystemAdminOptions.SectionName));
+        services.Configure<DemoSeedOptions>(configuration.GetSection(DemoSeedOptions.SectionName));
         services.Configure<InviteEmailOptions>(configuration.GetSection(InviteEmailOptions.SectionName));
         services.Configure<EventDeliveryOptions>(configuration.GetSection(EventDeliveryOptions.SectionName));
         services.Configure<RabbitMqOptions>(configuration.GetSection(RabbitMqOptions.SectionName));
@@ -65,6 +66,7 @@ public static class DependencyInjection
         services.AddSingleton<IIdenticonGenerator, IdenticonGenerator>();
         services.AddSingleton<IAvatarUrlBuilder, RelativeAvatarUrlBuilder>();
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<DemoDataSeeder>();
         services.AddScoped<DatabaseInitializer>();
 
         services.AddSingleton<ServiceTokenIssuer>();

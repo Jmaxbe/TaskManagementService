@@ -47,7 +47,7 @@ public static class PostgresUniqueViolationMapper
     /// <summary>
     /// Attempts to map a database update failure to a conflict exception.
     /// </summary>
-    /// <param name="exception">EF Core update failure.</param>
+    /// <param name="exception"><see cref="DbUpdateException"/>.</param>
     /// <returns>A conflict exception when the failure is a unique violation; otherwise <see langword="null"/>.</returns>
     public static ConflictAppException? TryMap(DbUpdateException exception)
     {

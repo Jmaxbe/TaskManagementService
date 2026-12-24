@@ -11,7 +11,7 @@ public abstract class AppException : Exception
     /// <param name="statusCode">HTTP status code.</param>
     /// <param name="code">Stable machine-readable error code.</param>
     /// <param name="message">Human-readable message.</param>
-    /// <param name="innerException">Optional underlying exception.</param>
+    /// <param name="innerException"><see cref="Exception"/>.</param>
     protected AppException(int statusCode, string code, string message, Exception? innerException = null)
         : base(message, innerException)
     {

@@ -13,8 +13,8 @@ public static class TaskMappings
     /// <summary>
     /// Maps a user to a task person response.
     /// </summary>
-    /// <param name="user">User entity.</param>
-    /// <param name="avatarUrls">Avatar URL builder.</param>
+    /// <param name="user"><see cref="User"/>.</param>
+    /// <param name="avatarUrls"><see cref="IAvatarUrlBuilder"/>.</param>
     /// <returns>Person response.</returns>
     public static TaskPersonResponse ToPerson(User user, IAvatarUrlBuilder avatarUrls)
     {
@@ -26,7 +26,7 @@ public static class TaskMappings
     /// <summary>
     /// Maps a type status to the API response.
     /// </summary>
-    /// <param name="status">Status entity.</param>
+    /// <param name="status"><see cref="TaskTypeStatus"/>.</param>
     /// <returns>Status response.</returns>
     public static TaskStatusResponse ToStatus(TaskTypeStatus status)
     {
@@ -37,8 +37,8 @@ public static class TaskMappings
     /// <summary>
     /// Maps a compact list item.
     /// </summary>
-    /// <param name="source">Task, status, and display user.</param>
-    /// <param name="avatarUrls">Avatar URL builder.</param>
+    /// <param name="source"><see cref="TaskListItemMap"/>.</param>
+    /// <param name="avatarUrls"><see cref="IAvatarUrlBuilder"/>.</param>
     /// <returns>List item.</returns>
     public static TaskListItemResponse ToListItem(TaskListItemMap source, IAvatarUrlBuilder avatarUrls)
     {
@@ -58,7 +58,7 @@ public static class TaskMappings
     /// <summary>
     /// Selects the display user for a compact list item.
     /// </summary>
-    /// <param name="task">Task entity.</param>
+    /// <param name="task"><see cref="TaskItem"/>.</param>
     /// <returns>Assignee identifier when set; otherwise reporter identifier.</returns>
     public static Guid DisplayUserId(TaskItem task)
     {
@@ -69,7 +69,7 @@ public static class TaskMappings
     /// <summary>
     /// Maps a comment.
     /// </summary>
-    /// <param name="source">Comment, author, and avatar URL builder.</param>
+    /// <param name="source"><see cref="CommentMap"/>.</param>
     /// <returns>Comment response.</returns>
     public static CommentResponse ToComment(CommentMap source)
     {
@@ -90,15 +90,15 @@ public static class TaskMappings
 /// <summary>
 /// Task, status, and display user used for list mapping.
 /// </summary>
-/// <param name="Task">Task entity.</param>
-/// <param name="Status">Current status.</param>
-/// <param name="DisplayUser">Display user.</param>
+/// <param name="Task"><see cref="TaskItem"/>.</param>
+/// <param name="Status"><see cref="TaskTypeStatus"/>.</param>
+/// <param name="DisplayUser"><see cref="User"/>.</param>
 public sealed record TaskListItemMap(TaskItem Task, TaskTypeStatus Status, User DisplayUser);
 
 /// <summary>
 /// Comment, author, and avatar URL builder used for comment mapping.
 /// </summary>
-/// <param name="Comment">Comment entity.</param>
-/// <param name="Author">Author user.</param>
-/// <param name="AvatarUrls">Avatar URL builder.</param>
+/// <param name="Comment"><see cref="Comment"/>.</param>
+/// <param name="Author"><see cref="User"/>.</param>
+/// <param name="AvatarUrls"><see cref="IAvatarUrlBuilder"/>.</param>
 public sealed record CommentMap(Comment Comment, User Author, IAvatarUrlBuilder AvatarUrls);

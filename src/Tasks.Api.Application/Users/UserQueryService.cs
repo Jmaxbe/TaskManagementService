@@ -27,9 +27,9 @@ public sealed class UserQueryService
     /// <summary>
     /// Initializes a new instance of the <see cref="UserQueryService"/> class.
     /// </summary>
-    /// <param name="users">User repository.</param>
-    /// <param name="avatarUrls">Avatar URL builder.</param>
-    /// <param name="access">Access gate.</param>
+    /// <param name="users"><see cref="IUserRepository"/>.</param>
+    /// <param name="avatarUrls"><see cref="IAvatarUrlBuilder"/>.</param>
+    /// <param name="access"><see cref="UserAccessService"/>.</param>
     public UserQueryService(IUserRepository users, IAvatarUrlBuilder avatarUrls, UserAccessService access)
     {
         _users = users;
@@ -41,7 +41,7 @@ public sealed class UserQueryService
     /// Finds an active user by exact email.
     /// </summary>
     /// <param name="email">Email query.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Matching user.</returns>
     public async Task<UserLookupResponse> GetByEmailAsync(string? email, CancellationToken cancellationToken)
     {
@@ -60,9 +60,9 @@ public sealed class UserQueryService
     /// Suggests active users by email or name.
     /// </summary>
     /// <param name="query">Search term.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>At most 10 matches.</returns>
-    public async Task<IReadOnlyList<UserSuggestItemResponse>> SuggestAsync(string? query, CancellationToken cancellationToken)
+    public async Task<IEnumerable<UserSuggestItemResponse>> SuggestAsync(string? query, CancellationToken cancellationToken)
     {
         await EnsureAuthenticatedAsync(cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(query) || query.Trim().Length < MinimumSuggestLength)

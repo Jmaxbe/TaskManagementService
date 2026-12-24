@@ -29,7 +29,7 @@ public sealed record UpdateUserRequest(
 /// <summary>
 /// Admin view of a user.
 /// </summary>
-/// <param name="Id">User identifier.</param>
+/// <param name="Id"><see cref="Guid"/>.</param>
 /// <param name="Email">Email address.</param>
 /// <param name="LastName">Last name.</param>
 /// <param name="FirstName">First name.</param>
@@ -39,8 +39,8 @@ public sealed record UpdateUserRequest(
 /// <param name="CanCreateProjects">Whether the user may create projects.</param>
 /// <param name="IsSystemAdmin">Whether the user is a system administrator.</param>
 /// <param name="IsActive">Whether the account is active.</param>
-/// <param name="CreatedAt">UTC creation timestamp.</param>
-/// <param name="UpdatedAt">UTC last-update timestamp.</param>
+/// <param name="CreatedAt"><see cref="DateTimeOffset"/>.</param>
+/// <param name="UpdatedAt"><see cref="DateTimeOffset"/>.</param>
 public sealed record AdminUserResponse(
     Guid Id,
     string Email,
@@ -58,7 +58,7 @@ public sealed record AdminUserResponse(
 /// <summary>
 /// User lookup by email.
 /// </summary>
-/// <param name="Id">User identifier.</param>
+/// <param name="Id"><see cref="Guid"/>.</param>
 /// <param name="Email">Email address.</param>
 /// <param name="DisplayName">Formatted display name.</param>
 /// <param name="AvatarUrl">Avatar URL.</param>
@@ -71,7 +71,7 @@ public sealed record UserLookupResponse(
 /// <summary>
 /// Autocomplete item.
 /// </summary>
-/// <param name="Id">User identifier.</param>
+/// <param name="Id"><see cref="Guid"/>.</param>
 /// <param name="Email">Email address.</param>
 /// <param name="DisplayName">Formatted display name.</param>
 /// <param name="AvatarUrl">Avatar URL.</param>

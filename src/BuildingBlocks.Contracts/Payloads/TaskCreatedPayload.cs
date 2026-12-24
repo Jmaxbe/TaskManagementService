@@ -5,12 +5,12 @@ namespace BuildingBlocks.Contracts.Payloads;
 /// </summary>
 /// <param name="Title">Task title.</param>
 /// <param name="Description">Task description.</param>
-/// <param name="TypeId">Task type identifier.</param>
-/// <param name="StatusId">Initial status identifier.</param>
-/// <param name="ReporterId">User who created the task.</param>
-/// <param name="AssigneeId">Optional assignee identifier.</param>
-/// <param name="CoAuthorIds">Coauthor user identifiers.</param>
-/// <param name="WatcherIds">Watcher user identifiers.</param>
+/// <param name="TypeId"><see cref="Guid"/>.</param>
+/// <param name="StatusId"><see cref="Guid"/>.</param>
+/// <param name="ReporterId"><see cref="Guid"/>.</param>
+/// <param name="AssigneeId"><see cref="Guid"/>.</param>
+/// <param name="CoAuthorIds"><see cref="Guid"/>.</param>
+/// <param name="WatcherIds"><see cref="Guid"/>.</param>
 public sealed record TaskCreatedPayload(
     string Title,
     string? Description,

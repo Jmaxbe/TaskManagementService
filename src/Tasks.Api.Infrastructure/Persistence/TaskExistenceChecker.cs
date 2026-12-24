@@ -13,7 +13,7 @@ public sealed class TaskExistenceChecker : ITaskExistenceChecker
     /// <summary>
     /// Initializes a new instance of the <see cref="TaskExistenceChecker"/> class.
     /// </summary>
-    /// <param name="dbContext">Database context.</param>
+    /// <param name="dbContext"><see cref="TasksDbContext"/>.</param>
     public TaskExistenceChecker(TasksDbContext dbContext)
     {
         _dbContext = dbContext;

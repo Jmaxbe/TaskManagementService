@@ -8,8 +8,8 @@ public interface ITaskDomainEventSink
     /// <summary>
     /// Records a domain event in the current unit of work so it is committed with the task change.
     /// </summary>
-    /// <param name="domainEvent">Event to record.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="domainEvent"><see cref="TaskDomainEvent"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the event is accepted.</returns>
     Task RecordAsync(TaskDomainEvent domainEvent, CancellationToken cancellationToken);
 }
@@ -17,11 +17,11 @@ public interface ITaskDomainEventSink
 /// <summary>
 /// Domain event produced by a task or comment change.
 /// </summary>
-/// <param name="EventId">Unique event identifier.</param>
-/// <param name="OccurredAt">UTC timestamp.</param>
-/// <param name="ActorUserId">Actor who caused the change.</param>
-/// <param name="ProjectId">Project identifier.</param>
-/// <param name="TaskId">Task identifier.</param>
+/// <param name="EventId"><see cref="Guid"/>.</param>
+/// <param name="OccurredAt"><see cref="DateTimeOffset"/>.</param>
+/// <param name="ActorUserId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="TaskId"><see cref="Guid"/>.</param>
 /// <param name="EventType">Event type name matching the shared contract.</param>
 /// <param name="Payload">Event payload object.</param>
 public sealed record TaskDomainEvent(

@@ -36,10 +36,10 @@ public sealed class TaskTypeService
     /// <summary>
     /// Lists types of a visible live project.
     /// </summary>
-    /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Types with workflow.</returns>
-    public async Task<IReadOnlyList<TaskTypeResponse>> ListAsync(Guid projectId, CancellationToken cancellationToken)
+    public async Task<IEnumerable<TaskTypeResponse>> ListAsync(Guid projectId, CancellationToken cancellationToken)
     {
         await _access.RequireVisibleLiveProjectAsync(projectId, cancellationToken).ConfigureAwait(false);
         var types = await _types.ListByProjectAsync(projectId, cancellationToken).ConfigureAwait(false);
@@ -49,8 +49,8 @@ public sealed class TaskTypeService
     /// <summary>
     /// Returns a type of a visible live project.
     /// </summary>
-    /// <param name="key">Project and type identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="key"><see cref="TaskTypeRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The type with workflow.</returns>
     public async Task<TaskTypeResponse> GetAsync(TaskTypeRoute key, CancellationToken cancellationToken)
     {
@@ -63,8 +63,8 @@ public sealed class TaskTypeService
     /// <summary>
     /// Creates a type and copies the global default workflow into it.
     /// </summary>
-    /// <param name="command">Project identifier and body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="CreateTaskTypeCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created type.</returns>
     public async Task<TaskTypeResponse> CreateAsync(CreateTaskTypeCommand command, CancellationToken cancellationToken)
     {
@@ -89,8 +89,8 @@ public sealed class TaskTypeService
     /// <summary>
     /// Updates a type name, description, or active flag.
     /// </summary>
-    /// <param name="command">Type identifiers and body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="UpdateTaskTypeCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated type.</returns>
     public async Task<TaskTypeResponse> UpdateAsync(UpdateTaskTypeCommand command, CancellationToken cancellationToken)
     {
@@ -135,8 +135,8 @@ public sealed class TaskTypeService
     /// <summary>
     /// Deletes a type that has no live tasks.
     /// </summary>
-    /// <param name="key">Project and type identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="key"><see cref="TaskTypeRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the type is deleted.</returns>
     public async Task DeleteAsync(TaskTypeRoute key, CancellationToken cancellationToken)
     {
@@ -162,10 +162,10 @@ public sealed class TaskTypeService
     /// <summary>
     /// Lists statuses of a type.
     /// </summary>
-    /// <param name="key">Project and type identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="key"><see cref="TaskTypeRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Statuses ordered by display order.</returns>
-    public async Task<IReadOnlyList<TaskTypeStatusResponse>> ListStatusesAsync(
+    public async Task<IEnumerable<TaskTypeStatusResponse>> ListStatusesAsync(
         TaskTypeRoute key,
         CancellationToken cancellationToken)
     {
@@ -176,8 +176,8 @@ public sealed class TaskTypeService
     /// <summary>
     /// Adds a status to a type.
     /// </summary>
-    /// <param name="command">Type identifiers and body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="CreateTaskTypeStatusCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created status.</returns>
     public async Task<TaskTypeStatusResponse> CreateStatusAsync(
         CreateTaskTypeStatusCommand command,
@@ -229,8 +229,8 @@ public sealed class TaskTypeService
     /// <summary>
     /// Updates a status.
     /// </summary>
-    /// <param name="command">Status identifiers and body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="UpdateTaskTypeStatusCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated status.</returns>
     public async Task<TaskTypeStatusResponse> UpdateStatusAsync(
         UpdateTaskTypeStatusCommand command,
@@ -291,8 +291,8 @@ public sealed class TaskTypeService
     /// <summary>
     /// Deletes a status that has no live tasks.
     /// </summary>
-    /// <param name="key">Project, type, and status identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="key"><see cref="TaskTypeStatusRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the status is deleted.</returns>
     public async Task DeleteStatusAsync(TaskTypeStatusRoute key, CancellationToken cancellationToken)
     {
@@ -330,10 +330,10 @@ public sealed class TaskTypeService
     /// <summary>
     /// Lists transitions of a type.
     /// </summary>
-    /// <param name="key">Project and type identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="key"><see cref="TaskTypeRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Allowed transitions.</returns>
-    public async Task<IReadOnlyList<TaskTypeTransitionResponse>> ListTransitionsAsync(
+    public async Task<IEnumerable<TaskTypeTransitionResponse>> ListTransitionsAsync(
         TaskTypeRoute key,
         CancellationToken cancellationToken)
     {
@@ -344,10 +344,10 @@ public sealed class TaskTypeService
     /// <summary>
     /// Replaces the transition set of a type. Existing task statuses are left unchanged.
     /// </summary>
-    /// <param name="command">Type identifiers and replacement transitions.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="ReplaceTaskTypeTransitionsCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The stored transitions.</returns>
-    public async Task<IReadOnlyList<TaskTypeTransitionResponse>> ReplaceTransitionsAsync(
+    public async Task<IEnumerable<TaskTypeTransitionResponse>> ReplaceTransitionsAsync(
         ReplaceTaskTypeTransitionsCommand command,
         CancellationToken cancellationToken)
     {
@@ -473,30 +473,30 @@ public sealed class TaskTypeService
 /// <summary>
 /// Type-name uniqueness check within a project.
 /// </summary>
-/// <param name="ProjectId">Project identifier.</param>
+/// <param name="ProjectId"><see cref="Guid"/>.</param>
 /// <param name="Name">Candidate name.</param>
-/// <param name="ExcludeTypeId">Type to ignore on update.</param>
+/// <param name="ExcludeTypeId"><see cref="Guid"/>.</param>
 internal sealed record TypeNameCheck(Guid ProjectId, string Name, Guid? ExcludeTypeId);
 
 /// <summary>
 /// Status-name uniqueness check within a type.
 /// </summary>
-/// <param name="TaskType">Owning type.</param>
+/// <param name="TaskType"><see cref="TaskType"/>.</param>
 /// <param name="Name">Candidate status name.</param>
-/// <param name="ExcludeStatusId">Status to ignore on update.</param>
+/// <param name="ExcludeStatusId"><see cref="Guid"/>.</param>
 internal sealed record StatusNameCheck(TaskType TaskType, string Name, Guid? ExcludeStatusId);
 
 /// <summary>
 /// Initial-status flag change.
 /// </summary>
-/// <param name="TaskType">Owning type.</param>
-/// <param name="Status">Status being updated.</param>
+/// <param name="TaskType"><see cref="TaskType"/>.</param>
+/// <param name="Status"><see cref="TaskTypeStatus"/>.</param>
 /// <param name="IsInitial">Requested initial flag.</param>
 internal sealed record InitialStatusChange(TaskType TaskType, TaskTypeStatus Status, bool IsInitial);
 
 /// <summary>
 /// Type and project timestamps to refresh after a workflow change.
 /// </summary>
-/// <param name="TaskType">Updated type.</param>
-/// <param name="Project">Owning project.</param>
+/// <param name="TaskType"><see cref="TaskType"/>.</param>
+/// <param name="Project"><see cref="Project"/>.</param>
 internal sealed record WorkflowTouch(TaskType TaskType, Project Project);

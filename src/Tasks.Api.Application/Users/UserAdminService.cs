@@ -46,8 +46,8 @@ public sealed class UserAdminService
     /// <summary>
     /// Creates a user, emails a temporary password, and does not return the password.
     /// </summary>
-    /// <param name="request">New user data.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="CreateUserRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created user.</returns>
     public async Task<AdminUserResponse> CreateAsync(CreateUserRequest request, CancellationToken cancellationToken)
     {
@@ -109,9 +109,9 @@ public sealed class UserAdminService
     /// <summary>
     /// Lists all users.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Admin user list.</returns>
-    public async Task<IReadOnlyList<AdminUserResponse>> ListAsync(CancellationToken cancellationToken)
+    public async Task<IEnumerable<AdminUserResponse>> ListAsync(CancellationToken cancellationToken)
     {
         await _access.EnsureSystemAdminAsync(cancellationToken).ConfigureAwait(false);
         var users = await _users.ListAsync(cancellationToken).ConfigureAwait(false);
@@ -121,8 +121,8 @@ public sealed class UserAdminService
     /// <summary>
     /// Returns one user by identifier.
     /// </summary>
-    /// <param name="userId">User identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="userId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The admin user payload.</returns>
     public async Task<AdminUserResponse> GetAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -135,8 +135,8 @@ public sealed class UserAdminService
     /// <summary>
     /// Updates email, project-creation flag, or active state.
     /// </summary>
-    /// <param name="request">Target user and patch.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="UpdateUserCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated user.</returns>
     public async Task<AdminUserResponse> UpdateAsync(UpdateUserCommand request, CancellationToken cancellationToken)
     {
@@ -205,8 +205,8 @@ public sealed class UserAdminService
     /// <summary>
     /// Issues a new temporary password and emails it. The previous temporary password stops working.
     /// </summary>
-    /// <param name="userId">Target user identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="userId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the invite is resent.</returns>
     public async Task ResendInviteAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -322,8 +322,8 @@ public sealed class UserAdminService
 /// <summary>
 /// Admin update command combining the route id and patch body.
 /// </summary>
-/// <param name="UserId">Target user identifier.</param>
-/// <param name="Patch">Patch body.</param>
+/// <param name="UserId"><see cref="Guid"/>.</param>
+/// <param name="Patch"><see cref="UpdateUserRequest"/>.</param>
 public sealed record UpdateUserCommand(Guid UserId, UpdateUserRequest Patch);
 
 internal sealed record DeactivateUserCheck(User Actor, User Target);

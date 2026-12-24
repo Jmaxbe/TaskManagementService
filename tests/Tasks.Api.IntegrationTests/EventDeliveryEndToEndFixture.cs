@@ -1,6 +1,5 @@
-extern alias ListenerHttpHost;
 extern alias ListenerConsumerHost;
-
+extern alias ListenerHttpHost;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;

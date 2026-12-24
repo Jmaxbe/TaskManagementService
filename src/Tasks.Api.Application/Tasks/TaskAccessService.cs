@@ -20,9 +20,9 @@ public sealed class TaskAccessService
     /// <summary>
     /// Initializes a new instance of the <see cref="TaskAccessService"/> class.
     /// </summary>
-    /// <param name="users">Authenticated-user gate.</param>
-    /// <param name="projects">Project repository.</param>
-    /// <param name="tasks">Task repository.</param>
+    /// <param name="users"><see cref="UserAccessService"/>.</param>
+    /// <param name="projects"><see cref="IProjectRepository"/>.</param>
+    /// <param name="tasks"><see cref="ITaskRepository"/>.</param>
     public TaskAccessService(UserAccessService users, IProjectRepository projects, ITaskRepository tasks)
     {
         _users = users;
@@ -33,7 +33,7 @@ public sealed class TaskAccessService
     /// <summary>
     /// Ensures the caller is an active user who has changed the password.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The authenticated user.</returns>
     public Task<User> RequireUserAsync(CancellationToken cancellationToken)
     {
@@ -43,8 +43,8 @@ public sealed class TaskAccessService
     /// <summary>
     /// Loads a live task the caller may see. Missing, deleted, hidden, or invisible tasks return 404.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Task access context.</returns>
     public async Task<TaskAccessContext> RequireVisibleLiveTaskAsync(Guid taskId, CancellationToken cancellationToken)
     {
@@ -61,8 +61,8 @@ public sealed class TaskAccessService
     /// <summary>
     /// Loads a task, including a soft-deleted one, that the caller may restore or inspect for restore.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Task access context.</returns>
     public async Task<TaskAccessContext> RequireRestorableTaskAsync(Guid taskId, CancellationToken cancellationToken)
     {
@@ -91,8 +91,8 @@ public sealed class TaskAccessService
     /// <summary>
     /// Loads a task for idempotent create replay, including a soft-deleted task.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Task access context.</returns>
     public Task<TaskAccessContext> RequireReplayTaskAsync(Guid taskId, CancellationToken cancellationToken)
     {
@@ -102,8 +102,8 @@ public sealed class TaskAccessService
     /// <summary>
     /// Determines whether the caller may currently access a task, including a soft-deleted task they can restore.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns><see langword="true"/> when the task is visible to the caller.</returns>
     public async Task<bool> CanAccessTaskAsync(Guid taskId, CancellationToken cancellationToken)
     {
@@ -129,8 +129,8 @@ public sealed class TaskAccessService
     /// <summary>
     /// Filters task identifiers to those the caller may currently access.
     /// </summary>
-    /// <param name="taskIds">Task identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="taskIds"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Visible task identifiers.</returns>
     public async Task<IReadOnlyList<Guid>> FilterVisibleTaskIdsAsync(
         IReadOnlyList<Guid> taskIds,
@@ -177,8 +177,8 @@ public sealed class TaskAccessService
     /// <summary>
     /// Loads a live project the caller may create a task in.
     /// </summary>
-    /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Caller, project, and optional membership.</returns>
     public async Task<ProjectAccessContext> RequireCreateAsync(Guid projectId, CancellationToken cancellationToken)
     {
@@ -236,7 +236,7 @@ public sealed class TaskAccessService
 /// <summary>
 /// Whether a deleted task may be loaded.
 /// </summary>
-/// <param name="TaskId">Task identifier.</param>
+/// <param name="TaskId"><see cref="Guid"/>.</param>
 /// <param name="IncludeDeleted">Whether soft-deleted tasks are loaded.</param>
 /// <param name="RequireLiveProject">Whether a soft-deleted project hides the task.</param>
 internal sealed record TaskLoadRequest(Guid TaskId, bool IncludeDeleted, bool RequireLiveProject);
@@ -244,10 +244,10 @@ internal sealed record TaskLoadRequest(Guid TaskId, bool IncludeDeleted, bool Re
 /// <summary>
 /// Caller, project, membership, and task for an authorized task operation.
 /// </summary>
-/// <param name="Actor">Authenticated actor.</param>
-/// <param name="Project">Owning project.</param>
-/// <param name="Membership">Actor membership, if any.</param>
-/// <param name="Task">Target task.</param>
+/// <param name="Actor"><see cref="User"/>.</param>
+/// <param name="Project"><see cref="Project"/>.</param>
+/// <param name="Membership"><see cref="ProjectMember"/>.</param>
+/// <param name="Task"><see cref="TaskItem"/>.</param>
 public sealed record TaskAccessContext(User Actor, Project Project, ProjectMember? Membership, TaskItem Task)
 {
     /// <summary>

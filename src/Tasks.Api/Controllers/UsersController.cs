@@ -19,8 +19,8 @@ public sealed class UsersController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="UsersController"/> class.
     /// </summary>
-    /// <param name="users">User query service.</param>
-    /// <param name="avatars">Avatar service.</param>
+    /// <param name="users"><see cref="UserQueryService"/>.</param>
+    /// <param name="avatars"><see cref="AvatarService"/>.</param>
     public UsersController(UserQueryService users, AvatarService avatars)
     {
         _users = users;
@@ -31,7 +31,7 @@ public sealed class UsersController : ControllerBase
     /// Finds an active user by email.
     /// </summary>
     /// <param name="email">Exact email address.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Matching user.</returns>
     [HttpGet]
     [ProducesResponseType(typeof(UserLookupResponse), StatusCodes.Status200OK)]
@@ -47,11 +47,11 @@ public sealed class UsersController : ControllerBase
     /// Suggests active users by email or name.
     /// </summary>
     /// <param name="q">Search term of at least two characters.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>At most 10 matches.</returns>
     [HttpGet("suggest")]
-    [ProducesResponseType(typeof(IReadOnlyList<UserSuggestItemResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<UserSuggestItemResponse>>> Suggest(
+    [ProducesResponseType(typeof(IEnumerable<UserSuggestItemResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<UserSuggestItemResponse>>> Suggest(
         [FromQuery] string? q,
         CancellationToken cancellationToken)
     {
@@ -63,7 +63,7 @@ public sealed class UsersController : ControllerBase
     /// Streams the user's custom avatar or generated identicon.
     /// </summary>
     /// <param name="id">User identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Image bytes.</returns>
     [HttpGet("{id:guid}/avatar")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -77,8 +77,8 @@ public sealed class UsersController : ControllerBase
     /// Uploads a custom avatar for the owner or, when the caller is <c>SystemAdmin</c>, another user.
     /// </summary>
     /// <param name="id">Target user identifier.</param>
-    /// <param name="file">JPEG, PNG, or WebP file up to 2 MB.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="file"><see cref="IFormFile"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpPut("{id:guid}/avatar")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -103,7 +103,7 @@ public sealed class UsersController : ControllerBase
     /// Restores the identicon for the owner or, when the caller is <c>SystemAdmin</c>, another user.
     /// </summary>
     /// <param name="id">Target user identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpDelete("{id:guid}/avatar")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

@@ -22,14 +22,14 @@ public sealed class ProjectMemberService
     /// <summary>
     /// Initializes a new instance of the <see cref="ProjectMemberService"/> class.
     /// </summary>
-    /// <param name="projects">Project repository.</param>
-    /// <param name="users">User repository.</param>
-    /// <param name="tasks">Task repository.</param>
-    /// <param name="avatarUrls">Avatar URL builder.</param>
-    /// <param name="events">Domain event sink.</param>
-    /// <param name="unitOfWork">Unit of work.</param>
-    /// <param name="clock">Clock.</param>
-    /// <param name="access">Project access service.</param>
+    /// <param name="projects"><see cref="IProjectRepository"/>.</param>
+    /// <param name="users"><see cref="IUserRepository"/>.</param>
+    /// <param name="tasks"><see cref="ITaskRepository"/>.</param>
+    /// <param name="avatarUrls"><see cref="IAvatarUrlBuilder"/>.</param>
+    /// <param name="events"><see cref="ITaskDomainEventSink"/>.</param>
+    /// <param name="unitOfWork"><see cref="IUnitOfWork"/>.</param>
+    /// <param name="clock"><see cref="IClock"/>.</param>
+    /// <param name="access"><see cref="ProjectAccessService"/>.</param>
     public ProjectMemberService(
         IProjectRepository projects,
         IUserRepository users,
@@ -53,10 +53,10 @@ public sealed class ProjectMemberService
     /// <summary>
     /// Lists members of a visible live project.
     /// </summary>
-    /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Members with avatar URLs.</returns>
-    public async Task<IReadOnlyList<ProjectMemberResponse>> ListAsync(Guid projectId, CancellationToken cancellationToken)
+    public async Task<IEnumerable<ProjectMemberResponse>> ListAsync(Guid projectId, CancellationToken cancellationToken)
     {
         await _access.RequireVisibleLiveProjectAsync(projectId, cancellationToken).ConfigureAwait(false);
         var members = await _projects.ListMembersAsync(projectId, cancellationToken).ConfigureAwait(false);
@@ -74,8 +74,8 @@ public sealed class ProjectMemberService
     /// <summary>
     /// Adds a member with role Admin, Member, or Viewer.
     /// </summary>
-    /// <param name="command">Project identifier and body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="AddProjectMemberCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The added member.</returns>
     public async Task<ProjectMemberResponse> AddAsync(AddProjectMemberCommand command, CancellationToken cancellationToken)
     {
@@ -113,8 +113,8 @@ public sealed class ProjectMemberService
     /// <summary>
     /// Changes a member role to Admin, Member, or Viewer. The owner role cannot be changed here.
     /// </summary>
-    /// <param name="command">Project, user, and body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="UpdateProjectMemberRoleCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated member.</returns>
     public async Task<ProjectMemberResponse> UpdateRoleAsync(
         UpdateProjectMemberRoleCommand command,
@@ -146,8 +146,8 @@ public sealed class ProjectMemberService
     /// Removes a member and clears that user from assignee, coauthor, and watcher on all project tasks.
     /// The owner cannot be removed.
     /// </summary>
-    /// <param name="command">Project and user identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="RemoveProjectMemberCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the member is removed.</returns>
     public async Task RemoveAsync(RemoveProjectMemberCommand command, CancellationToken cancellationToken)
     {
@@ -180,8 +180,8 @@ public sealed class ProjectMemberService
     /// <summary>
     /// Transfers ownership to an existing member. The previous owner becomes an admin.
     /// </summary>
-    /// <param name="command">Project identifier and new owner.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="TransferProjectOwnershipCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The new owner membership.</returns>
     public async Task<ProjectMemberResponse> TransferOwnershipAsync(
         TransferProjectOwnershipCommand command,

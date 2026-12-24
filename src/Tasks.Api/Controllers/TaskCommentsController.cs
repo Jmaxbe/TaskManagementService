@@ -17,7 +17,7 @@ public sealed class TaskCommentsController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="TaskCommentsController"/> class.
     /// </summary>
-    /// <param name="comments">Comment service.</param>
+    /// <param name="comments"><see cref="CommentService"/>.</param>
     public TaskCommentsController(CommentService comments)
     {
         _comments = comments;
@@ -26,9 +26,9 @@ public sealed class TaskCommentsController : ControllerBase
     /// <summary>
     /// Lists live comments of a visible task.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="request">Pagination query.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="request"><see cref="CommentListRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Paginated comments.</returns>
     [HttpGet]
     [ProducesResponseType(typeof(CommentListResponse), StatusCodes.Status200OK)]
@@ -45,9 +45,9 @@ public sealed class TaskCommentsController : ControllerBase
     /// <summary>
     /// Adds a comment. Anyone who can see the task may comment.
     /// </summary>
-    /// <param name="taskId">Task identifier.</param>
-    /// <param name="request">Create body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="request"><see cref="CreateCommentRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created comment.</returns>
     [HttpPost]
     [ProducesResponseType(typeof(CommentResponse), StatusCodes.Status201Created)]
@@ -64,9 +64,9 @@ public sealed class TaskCommentsController : ControllerBase
     /// <summary>
     /// Updates a comment. Only the author may edit.
     /// </summary>
-    /// <param name="route">Task and comment identifiers.</param>
-    /// <param name="request">Update body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="CommentRoute"/>.</param>
+    /// <param name="request"><see cref="UpdateCommentRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated comment.</returns>
     [HttpPatch("{commentId:guid}")]
     [ProducesResponseType(typeof(CommentResponse), StatusCodes.Status200OK)]
@@ -83,8 +83,8 @@ public sealed class TaskCommentsController : ControllerBase
     /// <summary>
     /// Soft-deletes a comment.
     /// </summary>
-    /// <param name="route">Task and comment identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="CommentRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpDelete("{commentId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

@@ -15,7 +15,7 @@ public static class DependencyInjection
     /// <summary>
     /// Adds application-layer services for the Tasks API.
     /// </summary>
-    /// <param name="services">Service collection.</param>
+    /// <param name="services"><see cref="IServiceCollection"/>.</param>
     /// <returns>The same service collection for chaining.</returns>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {

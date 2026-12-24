@@ -14,7 +14,7 @@ public sealed class RefreshTokenRepository : IRefreshTokenRepository
     /// <summary>
     /// Initializes a new instance of the <see cref="RefreshTokenRepository"/> class.
     /// </summary>
-    /// <param name="dbContext">Database context.</param>
+    /// <param name="dbContext"><see cref="TasksDbContext"/>.</param>
     public RefreshTokenRepository(TasksDbContext dbContext)
     {
         _dbContext = dbContext;

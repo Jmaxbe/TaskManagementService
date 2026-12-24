@@ -11,7 +11,7 @@ public sealed class ListenerHttpDbContext : DbContext
     /// <summary>
     /// Initializes a new instance of the <see cref="ListenerHttpDbContext"/> class.
     /// </summary>
-    /// <param name="options">Context options.</param>
+    /// <param name="options"><see cref="ListenerHttpDbContext"/>.</param>
     public ListenerHttpDbContext(DbContextOptions<ListenerHttpDbContext> options)
         : base(options)
     {

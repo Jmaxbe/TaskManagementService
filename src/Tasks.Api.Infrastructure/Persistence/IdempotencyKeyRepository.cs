@@ -14,7 +14,7 @@ public sealed class IdempotencyKeyRepository : IIdempotencyKeyRepository
     /// <summary>
     /// Initializes a new instance of the <see cref="IdempotencyKeyRepository"/> class.
     /// </summary>
-    /// <param name="dbContext">Database context.</param>
+    /// <param name="dbContext"><see cref="TasksDbContext"/>.</param>
     public IdempotencyKeyRepository(TasksDbContext dbContext)
     {
         _dbContext = dbContext;

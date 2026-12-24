@@ -11,7 +11,7 @@ public sealed class ListenerConsumerDbContext : DbContext
     /// <summary>
     /// Initializes a new instance of the <see cref="ListenerConsumerDbContext"/> class.
     /// </summary>
-    /// <param name="options">Context options.</param>
+    /// <param name="options"><see cref="ListenerConsumerDbContext"/>.</param>
     public ListenerConsumerDbContext(DbContextOptions<ListenerConsumerDbContext> options)
         : base(options)
     {

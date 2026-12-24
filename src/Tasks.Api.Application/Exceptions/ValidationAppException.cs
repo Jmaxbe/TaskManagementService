@@ -9,7 +9,7 @@ public sealed class ValidationAppException : AppException
     /// Initializes a new instance of the <see cref="ValidationAppException"/> class.
     /// </summary>
     /// <param name="message">Summary message.</param>
-    /// <param name="errors">Field errors keyed by field name.</param>
+    /// <param name="errors">Field errors..</param>
     public ValidationAppException(string message, IReadOnlyDictionary<string, string[]> errors)
         : base(400, "validation_error", message)
     {

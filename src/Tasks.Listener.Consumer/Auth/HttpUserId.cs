@@ -11,7 +11,7 @@ public static class HttpUserId
     /// <summary>
     /// Gets the authenticated user identifier, or <see langword="null"/> when the request is anonymous.
     /// </summary>
-    /// <param name="httpContext">Current HTTP context.</param>
+    /// <param name="httpContext"><see cref="HttpContext"/>.</param>
     /// <returns>User identifier string, or <see langword="null"/>.</returns>
     public static string? From(HttpContext httpContext)
     {

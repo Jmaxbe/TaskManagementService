@@ -21,11 +21,11 @@ public sealed class SyncOutboxProcessor
     /// <summary>
     /// Initializes a new instance of the <see cref="SyncOutboxProcessor"/> class.
     /// </summary>
-    /// <param name="dbContext">Tasks database context.</param>
-    /// <param name="client">HTTP listener client.</param>
-    /// <param name="clock">Clock.</param>
-    /// <param name="options">Delivery options.</param>
-    /// <param name="logger">Logger.</param>
+    /// <param name="dbContext"><see cref="TasksDbContext"/>.</param>
+    /// <param name="client"><see cref="HttpListenerClient"/>.</param>
+    /// <param name="clock"><see cref="IClock"/>.</param>
+    /// <param name="options"><see cref="EventDeliveryOptions"/>.</param>
+    /// <param name="logger"><see cref="SyncOutboxProcessor"/>.</param>
     public SyncOutboxProcessor(
         TasksDbContext dbContext,
         HttpListenerClient client,
@@ -44,7 +44,7 @@ public sealed class SyncOutboxProcessor
     /// <summary>
     /// Processes one batch of pending HTTP outbox rows.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the batch finishes.</returns>
     public async Task ProcessBatchAsync(CancellationToken cancellationToken)
     {
