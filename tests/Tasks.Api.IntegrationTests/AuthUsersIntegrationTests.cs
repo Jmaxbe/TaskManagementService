@@ -201,6 +201,43 @@ public sealed class AuthUsersIntegrationTests
     }
 
     /// <summary>
+    /// SystemAdmin can change a user email. Login uses the new email, the old email fails, and a duplicate email returns 409.
+    /// </summary>
+    [Fact]
+    public async Task PatchEmail_UpdatesLoginAndRejectsDuplicate()
+    {
+        using var adminClient = _factory.CreateClient();
+        using var userClient = _factory.CreateClient();
+        using var otherClient = _factory.CreateClient();
+        var user = await ApiTestHelpers.CreateReadyUserAsync(
+            new CreateReadyUserRequest(_factory.Emails, adminClient, userClient, "Changed12"));
+        var other = await ApiTestHelpers.CreateReadyUserAsync(
+            new CreateReadyUserRequest(_factory.Emails, adminClient, otherClient, "Changed12"));
+
+        var newEmail = $"renamed-{Guid.NewGuid():N}@example.com";
+        using var patch = await adminClient.PatchAsJsonAsync(
+            $"/api/v1/admin/users/{user.Id}",
+            new { email = newEmail });
+        Assert.Equal(HttpStatusCode.OK, patch.StatusCode);
+        var patched = await patch.Content.ReadFromJsonAsync<AdminUserDto>(JsonOptions);
+        Assert.NotNull(patched);
+        Assert.Equal(newEmail, patched.Email);
+
+        using var oldLogin = await userClient.PostAsJsonAsync(
+            "/api/v1/auth/login",
+            new { email = user.Email, password = "Changed12" });
+        Assert.Equal(HttpStatusCode.Unauthorized, oldLogin.StatusCode);
+
+        var newLogin = await ApiTestHelpers.LoginAsync(userClient, newEmail, "Changed12");
+        Assert.False(string.IsNullOrWhiteSpace(newLogin.AccessToken));
+
+        using var duplicate = await adminClient.PatchAsJsonAsync(
+            $"/api/v1/admin/users/{other.Id}",
+            new { email = newEmail });
+        Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
+    }
+
+    /// <summary>
     /// SMTP failure prevents user creation and returns 503.
     /// </summary>
     [Fact]

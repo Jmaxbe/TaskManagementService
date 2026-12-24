@@ -59,6 +59,34 @@ public sealed class AuthSecurityIntegrationTests
     }
 
     /// <summary>
+    /// Resend after the user already changed the password issues a new temporary password and restores the password-change gate.
+    /// </summary>
+    [Fact]
+    public async Task ResendInvite_AfterPasswordChange_RequiresPasswordChangeAgain()
+    {
+        using var adminClient = _factory.CreateClient();
+        using var userClient = _factory.CreateClient();
+        var user = await ApiTestHelpers.CreateReadyUserAsync(
+            new CreateReadyUserRequest(_factory.Emails, adminClient, userClient, "Changed12"));
+
+        using var resendResponse = await adminClient.PostAsync($"/api/v1/admin/users/{user.Id}/resend-invite", null);
+        Assert.Equal(HttpStatusCode.NoContent, resendResponse.StatusCode);
+        var temporaryPassword = _factory.Emails.GetTemporaryPassword(user.Email);
+
+        using var oldLogin = await userClient.PostAsJsonAsync(
+            "/api/v1/auth/login",
+            new { email = user.Email, password = "Changed12" });
+        Assert.Equal(HttpStatusCode.Unauthorized, oldLogin.StatusCode);
+
+        var firstLogin = await ApiTestHelpers.LoginAsync(userClient, user.Email, temporaryPassword);
+        ApiTestHelpers.UseBearer(userClient, firstLogin.AccessToken);
+        using var blocked = await userClient.GetAsync("/api/v1/projects");
+        Assert.Equal(HttpStatusCode.Forbidden, blocked.StatusCode);
+        var body = await blocked.Content.ReadAsStringAsync();
+        Assert.Contains("password_change_required", body, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// Logout revokes the refresh token.
     /// </summary>
     [Fact]

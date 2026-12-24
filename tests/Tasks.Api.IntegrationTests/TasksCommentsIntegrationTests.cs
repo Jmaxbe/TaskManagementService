@@ -477,6 +477,83 @@ public sealed class TasksCommentsIntegrationTests
     }
 
     /// <summary>
+    /// Deactivating a type blocks creating or moving tasks onto it.
+    /// </summary>
+    [Fact]
+    public async Task DeactivateType_BlocksCreateAndMove()
+    {
+        var env = await CreateProjectEnvironmentAsync();
+        using var createType = await env.OwnerClient.PostAsJsonAsync(
+            $"/api/v1/projects/{env.ProjectId}/types",
+            new { name = "Bug" });
+        Assert.Equal(HttpStatusCode.Created, createType.StatusCode);
+        var bugType = await createType.Content.ReadFromJsonAsync<TaskWorkflowTypeDto>(JsonOptions);
+        Assert.NotNull(bugType);
+
+        using var createdResponse = await PostTaskAsync(
+            env.OwnerClient,
+            new { projectId = env.ProjectId, typeId = env.TypeId, title = "Move later" },
+            "deactivate-move");
+        var created = await createdResponse.Content.ReadFromJsonAsync<TaskDetailDto>(JsonOptions);
+        Assert.NotNull(created);
+
+        using var deactivate = await env.OwnerClient.PutAsJsonAsync(
+            $"/api/v1/projects/{env.ProjectId}/types/{bugType.Id}",
+            new { isActive = false });
+        Assert.Equal(HttpStatusCode.OK, deactivate.StatusCode);
+        var deactivated = await deactivate.Content.ReadFromJsonAsync<TaskWorkflowTypeDto>(JsonOptions);
+        Assert.NotNull(deactivated);
+        Assert.False(deactivated.IsActive);
+
+        using var createOnInactive = await PostTaskAsync(
+            env.OwnerClient,
+            new { projectId = env.ProjectId, typeId = bugType.Id, title = "Inactive type" },
+            "deactivate-create");
+        Assert.Equal(HttpStatusCode.Conflict, createOnInactive.StatusCode);
+
+        using var moveToInactive = await env.OwnerClient.PatchAsJsonAsync(
+            $"/api/v1/tasks/{created.Id}",
+            new { typeId = bugType.Id });
+        Assert.Equal(HttpStatusCode.Conflict, moveToInactive.StatusCode);
+    }
+
+    /// <summary>
+    /// The comment author can delete their own comment, and the deleted comment is hidden afterwards.
+    /// </summary>
+    [Fact]
+    public async Task AuthorDeleteComment_HidesSoftDeletedComment()
+    {
+        var env = await CreateProjectEnvironmentAsync();
+        using var createdResponse = await PostTaskAsync(
+            env.OwnerClient,
+            new { projectId = env.ProjectId, typeId = env.TypeId, title = "Commented" },
+            "author-comment");
+        var created = await createdResponse.Content.ReadFromJsonAsync<TaskDetailDto>(JsonOptions);
+        Assert.NotNull(created);
+
+        using var commentResponse = await env.MemberClient.PostAsJsonAsync(
+            $"/api/v1/tasks/{created.Id}/comments",
+            new { body = "Author comment" });
+        Assert.Equal(HttpStatusCode.Created, commentResponse.StatusCode);
+        var comment = await commentResponse.Content.ReadFromJsonAsync<CommentDto>(JsonOptions);
+        Assert.NotNull(comment);
+
+        using var deleteComment = await env.MemberClient.DeleteAsync(
+            $"/api/v1/tasks/{created.Id}/comments/{comment.Id}");
+        Assert.Equal(HttpStatusCode.NoContent, deleteComment.StatusCode);
+
+        using var commentsList = await env.OwnerClient.GetAsync($"/api/v1/tasks/{created.Id}/comments");
+        var comments = await commentsList.Content.ReadFromJsonAsync<CommentListDto>(JsonOptions);
+        Assert.NotNull(comments);
+        Assert.DoesNotContain(comments.Items, item => item.Id == comment.Id);
+
+        using var cardResponse = await env.OwnerClient.GetAsync($"/api/v1/tasks/{created.Id}");
+        var card = await cardResponse.Content.ReadFromJsonAsync<TaskDetailDto>(JsonOptions);
+        Assert.NotNull(card);
+        Assert.DoesNotContain(card.Comments.Items, item => item.Id == comment.Id);
+    }
+
+    /// <summary>
     /// A reporter removed from the project can still GET the live task.
     /// </summary>
     [Fact]
