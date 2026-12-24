@@ -608,7 +608,7 @@ public sealed class TaskService
             throw new NotFoundAppException("Task type was not found.");
         }
 
-        var userIds = taskList.Select(TaskMappings.DisplayUserId).Distinct().ToList();
+        var userIds = taskList.Select(TaskMappings.DisplayUserId).Distinct();
         var users = (await _users.ListByIdsAsync(userIds, cancellationToken))
             .ToDictionary(user => user.Id);
         var items = new List<TaskListItemResponse>();
@@ -739,8 +739,8 @@ public sealed class TaskService
             typeId = task.TypeId,
             previousAssigneeId = previousAssignee,
             assigneeId = task.AssigneeId,
-            coAuthorIds = task.CoAuthors.Select(item => item.UserId).ToList(),
-            watcherIds = task.Watchers.Select(item => item.UserId).ToList(),
+            coAuthorIds = task.CoAuthors.Select(item => item.UserId),
+            watcherIds = task.Watchers.Select(item => item.UserId),
         };
     }
 }

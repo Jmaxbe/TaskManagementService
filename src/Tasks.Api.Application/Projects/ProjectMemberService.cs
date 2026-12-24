@@ -248,8 +248,8 @@ public sealed class ProjectMemberService
                     typeId = task.TypeId,
                     previousAssigneeId = notice.Cleared.PreviousAssigneeId,
                     assigneeId = task.AssigneeId,
-                    coAuthorIds = task.CoAuthors.Select(item => item.UserId).ToList(),
-                    watcherIds = task.Watchers.Select(item => item.UserId).ToList(),
+                    coAuthorIds = task.CoAuthors.Select(item => item.UserId),
+                    watcherIds = task.Watchers.Select(item => item.UserId),
                 }),
             cancellationToken);
 
