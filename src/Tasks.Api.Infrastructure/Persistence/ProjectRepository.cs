@@ -27,38 +27,38 @@ public sealed class ProjectRepository : IProjectRepository
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Project>> ListByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken)
+    public async Task<IEnumerable<Project>> ListByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(ids);
-        if (ids.Count == 0)
+        var idSet = ids as ICollection<Guid> ?? ids.ToList();
+        if (idSet.Count == 0)
         {
             return [];
         }
 
         return await _dbContext.Projects
             .AsNoTracking()
-            .Where(project => ids.Contains(project.Id))
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .Where(project => idSet.Contains(project.Id))
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<ProjectMember>> ListMembersForUserAsync(
+    public async Task<IEnumerable<ProjectMember>> ListMembersForUserAsync(
         UserProjectMembershipQuery query,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(query.ProjectIds);
-        if (query.ProjectIds.Count == 0)
+        var projectIds = query.ProjectIds as ICollection<Guid> ?? query.ProjectIds.ToList();
+        if (projectIds.Count == 0)
         {
             return [];
         }
 
         return await _dbContext.ProjectMembers
             .AsNoTracking()
-            .Where(member => member.UserId == query.UserId && query.ProjectIds.Contains(member.ProjectId))
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .Where(member => member.UserId == query.UserId && projectIds.Contains(member.ProjectId))
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -71,7 +71,7 @@ public sealed class ProjectRepository : IProjectRepository
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Project>> ListLiveAsync(Guid? memberUserId, CancellationToken cancellationToken)
+    public async Task<IEnumerable<Project>> ListLiveAsync(Guid? memberUserId, CancellationToken cancellationToken)
     {
         var query = _dbContext.Projects.AsNoTracking().Where(project => project.DeletedAt == null);
         if (memberUserId is not null)
@@ -81,15 +81,14 @@ public sealed class ProjectRepository : IProjectRepository
 
         return await query
             .OrderBy(project => project.Name)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task AddAsync(Project project, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(project);
-        await _dbContext.Projects.AddAsync(project, cancellationToken).ConfigureAwait(false);
+        await _dbContext.Projects.AddAsync(project, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -102,22 +101,21 @@ public sealed class ProjectRepository : IProjectRepository
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<ProjectMember>> ListMembersAsync(Guid projectId, CancellationToken cancellationToken)
+    public async Task<IEnumerable<ProjectMember>> ListMembersAsync(Guid projectId, CancellationToken cancellationToken)
     {
         return await _dbContext.ProjectMembers
             .AsNoTracking()
             .Where(member => member.ProjectId == projectId)
             .OrderBy(member => member.Role)
             .ThenBy(member => member.CreatedAt)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task AddMemberAsync(ProjectMember member, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(member);
-        await _dbContext.ProjectMembers.AddAsync(member, cancellationToken).ConfigureAwait(false);
+        await _dbContext.ProjectMembers.AddAsync(member, cancellationToken);
     }
 
     /// <inheritdoc />

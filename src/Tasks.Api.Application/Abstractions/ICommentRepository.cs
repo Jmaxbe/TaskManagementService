@@ -53,4 +53,4 @@ public sealed record CommentListQuery(Guid TaskId, int Page, int PageSize);
 /// </summary>
 /// <param name="Items"><see cref="Comment"/>.</param>
 /// <param name="TotalCount">Total live comments.</param>
-public sealed record CommentListPage(IReadOnlyList<Comment> Items, int TotalCount);
+public sealed record CommentListPage(IEnumerable<Comment> Items, int TotalCount);

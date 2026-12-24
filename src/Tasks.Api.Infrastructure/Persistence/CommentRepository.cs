@@ -31,14 +31,13 @@ public sealed class CommentRepository : ICommentRepository
     {
         ArgumentNullException.ThrowIfNull(query);
         var live = _dbContext.Comments.AsNoTracking().Where(comment => comment.TaskId == query.TaskId && comment.DeletedAt == null);
-        var total = await live.CountAsync(cancellationToken).ConfigureAwait(false);
+        var total = await live.CountAsync(cancellationToken);
         var items = await live
             .OrderBy(comment => comment.CreatedAt)
             .ThenBy(comment => comment.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
         return new CommentListPage(items, total);
     }
 
@@ -54,6 +53,6 @@ public sealed class CommentRepository : ICommentRepository
     public async Task AddAsync(Comment comment, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(comment);
-        await _dbContext.Comments.AddAsync(comment, cancellationToken).ConfigureAwait(false);
+        await _dbContext.Comments.AddAsync(comment, cancellationToken);
     }
 }

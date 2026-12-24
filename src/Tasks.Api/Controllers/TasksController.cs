@@ -39,7 +39,7 @@ public sealed class TasksController : ControllerBase
         [FromQuery] TaskListRequest request,
         CancellationToken cancellationToken)
     {
-        var list = await _tasks.ListAsync(request, cancellationToken).ConfigureAwait(false);
+        var list = await _tasks.ListAsync(request, cancellationToken);
         return Ok(list);
     }
 
@@ -54,7 +54,7 @@ public sealed class TasksController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Visibility(Guid id, CancellationToken cancellationToken)
     {
-        var visible = await _access.CanAccessTaskAsync(id, cancellationToken).ConfigureAwait(false);
+        var visible = await _access.CanAccessTaskAsync(id, cancellationToken);
         return visible ? NoContent() : NotFound();
     }
 
@@ -79,7 +79,7 @@ public sealed class TasksController : ControllerBase
                 $"At most {TaskVisibilityRules.MaxBatchSize} task identifiers are allowed.");
         }
 
-        var visible = await _access.FilterVisibleTaskIdsAsync(ids, cancellationToken).ConfigureAwait(false);
+        var visible = await _access.FilterVisibleTaskIdsAsync(ids, cancellationToken);
         return Ok(new TaskVisibilityResponse(visible));
     }
 
@@ -93,7 +93,7 @@ public sealed class TasksController : ControllerBase
     [ProducesResponseType(typeof(TaskDetailResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<TaskDetailResponse>> Get(Guid id, CancellationToken cancellationToken)
     {
-        var task = await _tasks.GetAsync(id, cancellationToken).ConfigureAwait(false);
+        var task = await _tasks.GetAsync(id, cancellationToken);
         return Ok(task);
     }
 
@@ -112,8 +112,7 @@ public sealed class TasksController : ControllerBase
         [FromHeader(Name = IdempotencyRules.HeaderName)] string? idempotencyKey,
         CancellationToken cancellationToken)
     {
-        var created = await _tasks.CreateAsync(new CreateTaskCommand(request, idempotencyKey), cancellationToken)
-            .ConfigureAwait(false);
+        var created = await _tasks.CreateAsync(new CreateTaskCommand(request, idempotencyKey), cancellationToken);
         if (created.Replayed)
         {
             return Ok(created.Task);
@@ -136,8 +135,7 @@ public sealed class TasksController : ControllerBase
         [FromBody] UpdateTaskRequest request,
         CancellationToken cancellationToken)
     {
-        var updated = await _tasks.UpdateAsync(new UpdateTaskCommand(id, request), cancellationToken)
-            .ConfigureAwait(false);
+        var updated = await _tasks.UpdateAsync(new UpdateTaskCommand(id, request), cancellationToken);
         return Ok(updated);
     }
 
@@ -155,8 +153,7 @@ public sealed class TasksController : ControllerBase
         [FromBody] ChangeTaskStatusRequest request,
         CancellationToken cancellationToken)
     {
-        var updated = await _tasks.ChangeStatusAsync(new ChangeTaskStatusCommand(id, request), cancellationToken)
-            .ConfigureAwait(false);
+        var updated = await _tasks.ChangeStatusAsync(new ChangeTaskStatusCommand(id, request), cancellationToken);
         return Ok(updated);
     }
 
@@ -170,7 +167,7 @@ public sealed class TasksController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        await _tasks.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
+        await _tasks.DeleteAsync(id, cancellationToken);
         return NoContent();
     }
 
@@ -184,7 +181,7 @@ public sealed class TasksController : ControllerBase
     [ProducesResponseType(typeof(TaskDetailResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<TaskDetailResponse>> Restore(Guid id, CancellationToken cancellationToken)
     {
-        var restored = await _tasks.RestoreAsync(id, cancellationToken).ConfigureAwait(false);
+        var restored = await _tasks.RestoreAsync(id, cancellationToken);
         return Ok(restored);
     }
 
@@ -198,7 +195,7 @@ public sealed class TasksController : ControllerBase
     [ProducesResponseType(typeof(TaskDetailResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<TaskDetailResponse>> AssignMe(Guid id, CancellationToken cancellationToken)
     {
-        var assigned = await _tasks.AssignMeAsync(id, cancellationToken).ConfigureAwait(false);
+        var assigned = await _tasks.AssignMeAsync(id, cancellationToken);
         return Ok(assigned);
     }
 }

@@ -74,9 +74,9 @@ public sealed class EventDeliveryEndToEndFixture : IAsyncLifetime
     /// <inheritdoc />
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync().ConfigureAwait(false);
-        await _rabbit.StartAsync().ConfigureAwait(false);
-        await CreateListenerDatabasesAsync().ConfigureAwait(false);
+        await _postgres.StartAsync();
+        await _rabbit.StartAsync();
+        await CreateListenerDatabasesAsync();
 
         var tasksConnection = _postgres.GetConnectionString();
         TasksConnectionString = tasksConnection;
@@ -100,21 +100,21 @@ public sealed class EventDeliveryEndToEndFixture : IAsyncLifetime
     {
         if (ConsumerListener is not null)
         {
-            await ConsumerListener.DisposeAsync().ConfigureAwait(false);
+            await ConsumerListener.DisposeAsync();
         }
 
         if (HttpListener is not null)
         {
-            await HttpListener.DisposeAsync().ConfigureAwait(false);
+            await HttpListener.DisposeAsync();
         }
 
         if (Api is not null)
         {
-            await Api.DisposeAsync().ConfigureAwait(false);
+            await Api.DisposeAsync();
         }
 
-        await _rabbit.DisposeAsync().ConfigureAwait(false);
-        await _postgres.DisposeAsync().ConfigureAwait(false);
+        await _rabbit.DisposeAsync();
+        await _postgres.DisposeAsync();
         if (Directory.Exists(_avatarRoot))
         {
             Directory.Delete(_avatarRoot, recursive: true);
@@ -124,16 +124,16 @@ public sealed class EventDeliveryEndToEndFixture : IAsyncLifetime
     private async Task CreateListenerDatabasesAsync()
     {
         await using var connection = new NpgsqlConnection(_postgres.GetConnectionString());
-        await connection.OpenAsync().ConfigureAwait(false);
+        await connection.OpenAsync();
         await using (var http = connection.CreateCommand())
         {
             http.CommandText = "CREATE DATABASE listener_http";
-            await http.ExecuteNonQueryAsync().ConfigureAwait(false);
+            await http.ExecuteNonQueryAsync();
         }
 
         await using var consumer = connection.CreateCommand();
         consumer.CommandText = "CREATE DATABASE listener_consumer";
-        await consumer.ExecuteNonQueryAsync().ConfigureAwait(false);
+        await consumer.ExecuteNonQueryAsync();
     }
 
     private static string ReplaceDatabase(string connectionString, string database)

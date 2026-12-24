@@ -37,7 +37,7 @@ public interface ITaskTypeRepository
     /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Types ordered by name.</returns>
-    Task<IReadOnlyList<TaskType>> ListByProjectAsync(Guid projectId, CancellationToken cancellationToken);
+    Task<IEnumerable<TaskType>> ListByProjectAsync(Guid projectId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Loads types by identifier, including statuses and transitions.
@@ -45,7 +45,7 @@ public interface ITaskTypeRepository
     /// <param name="typeIds">Task type identifiers.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Matching types.</returns>
-    Task<IReadOnlyList<TaskType>> ListByIdsAsync(IReadOnlyCollection<Guid> typeIds, CancellationToken cancellationToken);
+    Task<IEnumerable<TaskType>> ListByIdsAsync(IEnumerable<Guid> typeIds, CancellationToken cancellationToken);
 
     /// <summary>
     /// Adds a type with its statuses and transitions.

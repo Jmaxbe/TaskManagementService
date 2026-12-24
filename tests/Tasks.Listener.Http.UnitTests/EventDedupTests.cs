@@ -90,9 +90,9 @@ public sealed class EventDedupTests
             return Task.CompletedTask;
         }
 
-        public Task<IReadOnlyList<Guid>> ListDistinctTaskIdsAsync(CancellationToken cancellationToken)
+        public Task<IEnumerable<Guid>> ListDistinctTaskIdsAsync(CancellationToken cancellationToken)
         {
-            return Task.FromResult<IReadOnlyList<Guid>>(Items.Select(item => item.TaskId).Distinct().ToList());
+            return Task.FromResult<IEnumerable<Guid>>(Items.Select(item => item.TaskId).Distinct().ToList());
         }
 
         public Task<StoredEventPage> ListVisiblePageAsync(VisibleEventPageQuery query, CancellationToken cancellationToken)

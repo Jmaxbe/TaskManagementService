@@ -19,5 +19,5 @@ public interface ITaskVisibilityClient
     /// <param name="taskIds">Task identifiers.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Visible task identifiers.</returns>
-    Task<IReadOnlySet<Guid>> FilterVisibleAsync(IReadOnlyList<Guid> taskIds, CancellationToken cancellationToken);
+    Task<IEnumerable<Guid>> FilterVisibleAsync(IEnumerable<Guid> taskIds, CancellationToken cancellationToken);
 }

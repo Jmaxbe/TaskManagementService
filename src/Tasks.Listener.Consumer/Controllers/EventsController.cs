@@ -35,7 +35,7 @@ public sealed class EventsController : ControllerBase
         [FromQuery] EventListRequest request,
         CancellationToken cancellationToken)
     {
-        var list = await _query.ListAsync(request, cancellationToken).ConfigureAwait(false);
+        var list = await _query.ListAsync(request, cancellationToken);
         return Ok(list);
     }
 
@@ -49,7 +49,7 @@ public sealed class EventsController : ControllerBase
     [ProducesResponseType(typeof(EventResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<EventResponse>> Get(Guid id, CancellationToken cancellationToken)
     {
-        var stored = await _query.GetAsync(id, cancellationToken).ConfigureAwait(false);
+        var stored = await _query.GetAsync(id, cancellationToken);
         return Ok(stored);
     }
 }

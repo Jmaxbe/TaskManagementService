@@ -52,14 +52,14 @@ public sealed class UserAdminService
     public async Task<AdminUserResponse> CreateAsync(CreateUserRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        await _access.EnsureSystemAdminAsync(cancellationToken).ConfigureAwait(false);
+        await _access.EnsureSystemAdminAsync(cancellationToken);
 
         var email = UserInputValidator.RequireEmail(request.Email);
         var lastName = UserInputValidator.RequireName(new NameFieldRequest("lastName", "Last name", request.LastName));
         var firstName = UserInputValidator.RequireName(new NameFieldRequest("firstName", "First name", request.FirstName));
         var middleName = UserInputValidator.OptionalMiddleName(request.MiddleName);
 
-        var existing = await _users.GetByEmailAsync(email, cancellationToken).ConfigureAwait(false);
+        var existing = await _users.GetByEmailAsync(email, cancellationToken);
         if (existing is not null)
         {
             throw new ConflictAppException("A user with this email already exists.");
@@ -87,19 +87,18 @@ public sealed class UserAdminService
         await _unitOfWork.ExecuteInTransactionAsync(
             async ct =>
             {
-                await _users.AddAsync(user, ct).ConfigureAwait(false);
-                await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                await _users.AddAsync(user, ct);
+                await _unitOfWork.SaveChangesAsync(ct);
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
         try
         {
-            await SendInviteAsync(new InviteEmailRequest(user, temporaryPassword), cancellationToken)
-                .ConfigureAwait(false);
+            await SendInviteAsync(new InviteEmailRequest(user, temporaryPassword), cancellationToken);
         }
         catch (Exception)
         {
-            await CompensateFailedInviteAsync(user).ConfigureAwait(false);
+            await CompensateFailedInviteAsync(user);
             throw;
         }
 
@@ -113,9 +112,9 @@ public sealed class UserAdminService
     /// <returns>Admin user list.</returns>
     public async Task<IEnumerable<AdminUserResponse>> ListAsync(CancellationToken cancellationToken)
     {
-        await _access.EnsureSystemAdminAsync(cancellationToken).ConfigureAwait(false);
-        var users = await _users.ListAsync(cancellationToken).ConfigureAwait(false);
-        return users.Select(UserMappings.ToAdminUser).ToList();
+        await _access.EnsureSystemAdminAsync(cancellationToken);
+        var users = await _users.ListAsync(cancellationToken);
+        return users.Select(UserMappings.ToAdminUser);
     }
 
     /// <summary>
@@ -126,8 +125,8 @@ public sealed class UserAdminService
     /// <returns>The admin user payload.</returns>
     public async Task<AdminUserResponse> GetAsync(Guid userId, CancellationToken cancellationToken)
     {
-        await _access.EnsureSystemAdminAsync(cancellationToken).ConfigureAwait(false);
-        var user = await _users.GetByIdAsync(userId, cancellationToken).ConfigureAwait(false)
+        await _access.EnsureSystemAdminAsync(cancellationToken);
+        var user = await _users.GetByIdAsync(userId, cancellationToken)
             ?? throw new NotFoundAppException("User was not found.");
         return UserMappings.ToAdminUser(user);
     }
@@ -141,9 +140,9 @@ public sealed class UserAdminService
     public async Task<AdminUserResponse> UpdateAsync(UpdateUserCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var actor = await _access.EnsureSystemAdminAsync(cancellationToken).ConfigureAwait(false);
+        var actor = await _access.EnsureSystemAdminAsync(cancellationToken);
 
-        var user = await _users.GetByIdAsync(request.UserId, cancellationToken).ConfigureAwait(false)
+        var user = await _users.GetByIdAsync(request.UserId, cancellationToken)
             ?? throw new NotFoundAppException("User was not found.");
 
         var patch = request.Patch ?? throw new ValidationAppException("body", "Request body is required.");
@@ -155,7 +154,7 @@ public sealed class UserAdminService
         if (patch.Email is not null)
         {
             var email = UserInputValidator.RequireEmail(patch.Email);
-            var existing = await _users.GetByEmailAsync(email, cancellationToken).ConfigureAwait(false);
+            var existing = await _users.GetByEmailAsync(email, cancellationToken);
             if (existing is not null && existing.Id != user.Id)
             {
                 throw new ConflictAppException("A user with this email already exists.");
@@ -178,8 +177,7 @@ public sealed class UserAdminService
             }
             else
             {
-                await EnsureCanDeactivateAsync(new DeactivateUserCheck(actor, user), cancellationToken)
-                    .ConfigureAwait(false);
+                await EnsureCanDeactivateAsync(new DeactivateUserCheck(actor, user), cancellationToken);
                 user.IsActive = false;
                 revokeTokens = true;
             }
@@ -193,12 +191,12 @@ public sealed class UserAdminService
                 {
                     await _refreshTokens.RevokeAllForUserAsync(
                         new RevokeUserTokensRequest(user.Id, user.UpdatedAt),
-                        ct).ConfigureAwait(false);
+                        ct);
                 }
 
-                await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                await _unitOfWork.SaveChangesAsync(ct);
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         return UserMappings.ToAdminUser(user);
     }
 
@@ -210,8 +208,8 @@ public sealed class UserAdminService
     /// <returns>A task that completes when the invite is resent.</returns>
     public async Task ResendInviteAsync(Guid userId, CancellationToken cancellationToken)
     {
-        await _access.EnsureSystemAdminAsync(cancellationToken).ConfigureAwait(false);
-        var user = await _users.GetByIdAsync(userId, cancellationToken).ConfigureAwait(false)
+        await _access.EnsureSystemAdminAsync(cancellationToken);
+        var user = await _users.GetByIdAsync(userId, cancellationToken)
             ?? throw new NotFoundAppException("User was not found.");
 
         if (!user.IsActive)
@@ -231,21 +229,19 @@ public sealed class UserAdminService
                 user.UpdatedAt = _clock.UtcNow;
                 await _refreshTokens.RevokeAllForUserAsync(
                     new RevokeUserTokensRequest(user.Id, user.UpdatedAt),
-                    ct).ConfigureAwait(false);
-                await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                    ct);
+                await _unitOfWork.SaveChangesAsync(ct);
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
         try
         {
-            await SendInviteAsync(new InviteEmailRequest(user, temporaryPassword), cancellationToken)
-                .ConfigureAwait(false);
+            await SendInviteAsync(new InviteEmailRequest(user, temporaryPassword), cancellationToken);
         }
         catch (Exception)
         {
             await RestoreInviteStateAsync(
-                new InviteStateRestore(user, previousHash, previousMustChange, previousUpdatedAt))
-                .ConfigureAwait(false);
+                new InviteStateRestore(user, previousHash, previousMustChange, previousUpdatedAt));
             throw;
         }
     }
@@ -259,7 +255,7 @@ public sealed class UserAdminService
 
         if (check.Target.IsSystemAdmin && check.Target.IsActive)
         {
-            var activeAdmins = await _users.CountActiveSystemAdminsAsync(cancellationToken).ConfigureAwait(false);
+            var activeAdmins = await _users.CountActiveSystemAdminsAsync(cancellationToken);
             if (activeAdmins <= 1)
             {
                 throw new ConflictAppException("Cannot deactivate the last active system administrator.");
@@ -272,16 +268,16 @@ public sealed class UserAdminService
         await _unitOfWork.ExecuteInTransactionAsync(
             async ct =>
             {
-                var stored = await _users.GetByIdAsync(user.Id, ct).ConfigureAwait(false);
+                var stored = await _users.GetByIdAsync(user.Id, ct);
                 if (stored is null)
                 {
                     return;
                 }
 
                 _users.Remove(stored);
-                await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                await _unitOfWork.SaveChangesAsync(ct);
             },
-            CancellationToken.None).ConfigureAwait(false);
+            CancellationToken.None);
     }
 
     private async Task RestoreInviteStateAsync(InviteStateRestore restore)
@@ -292,9 +288,9 @@ public sealed class UserAdminService
                 restore.User.PasswordHash = restore.PasswordHash;
                 restore.User.MustChangePassword = restore.MustChangePassword;
                 restore.User.UpdatedAt = restore.UpdatedAt;
-                await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                await _unitOfWork.SaveChangesAsync(ct);
             },
-            CancellationToken.None).ConfigureAwait(false);
+            CancellationToken.None);
     }
 
     private async Task SendInviteAsync(InviteEmailRequest request, CancellationToken cancellationToken)
@@ -302,7 +298,7 @@ public sealed class UserAdminService
         try
         {
             var message = _inviteEmail.Compose(request);
-            await _emailSender.SendAsync(message, cancellationToken).ConfigureAwait(false);
+            await _emailSender.SendAsync(message, cancellationToken);
         }
         catch (OperationCanceledException)
         {

@@ -178,22 +178,16 @@ public static class TaskInputValidator
     /// </summary>
     /// <param name="ids">Raw identifiers.</param>
     /// <returns>Distinct identifiers.</returns>
-    public static IReadOnlyList<Guid> DistinctIds(IEnumerable<Guid>? ids)
+    public static IEnumerable<Guid> DistinctIds(IEnumerable<Guid>? ids)
     {
         if (ids is null)
         {
             return [];
         }
 
-        var materialized = ids as IReadOnlyList<Guid> ?? ids.ToList();
-        if (materialized.Count == 0)
-        {
-            return [];
-        }
-
         var seen = new HashSet<Guid>();
         var result = new List<Guid>();
-        foreach (var id in materialized)
+        foreach (var id in ids)
         {
             if (id == Guid.Empty)
             {
@@ -227,20 +221,14 @@ public static class TaskInputValidator
         return trimmed;
     }
 
-    private static IReadOnlyList<Guid> CanonicalIds(IEnumerable<Guid>? ids)
+    private static IEnumerable<Guid> CanonicalIds(IEnumerable<Guid>? ids)
     {
         if (ids is null)
         {
             return [];
         }
 
-        var materialized = ids as IReadOnlyList<Guid> ?? ids.ToList();
-        if (materialized.Count == 0)
-        {
-            return [];
-        }
-
-        return materialized.Where(id => id != Guid.Empty).Distinct().OrderBy(id => id).ToList();
+        return ids.Where(id => id != Guid.Empty).Distinct().OrderBy(id => id);
     }
 }
 
@@ -294,5 +282,5 @@ public sealed record CreateTaskFingerprint(
     string Title,
     string? Description,
     Guid? AssigneeId,
-    IReadOnlyList<Guid> CoAuthorIds,
-    IReadOnlyList<Guid> WatcherIds);
+    IEnumerable<Guid> CoAuthorIds,
+    IEnumerable<Guid> WatcherIds);

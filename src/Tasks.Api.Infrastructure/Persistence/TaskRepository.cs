@@ -31,25 +31,25 @@ public sealed class TaskRepository : ITaskRepository
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<TaskItem>> ListByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken)
+    public async Task<IEnumerable<TaskItem>> ListByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(ids);
-        if (ids.Count == 0)
+        var idSet = ids as ICollection<Guid> ?? ids.ToList();
+        if (idSet.Count == 0)
         {
             return [];
         }
 
         return await QueryForList()
-            .Where(task => ids.Contains(task.Id))
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .Where(task => idSet.Contains(task.Id))
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task AddAsync(TaskItem task, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(task);
-        await _dbContext.Tasks.AddAsync(task, cancellationToken).ConfigureAwait(false);
+        await _dbContext.Tasks.AddAsync(task, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -93,17 +93,16 @@ public sealed class TaskRepository : ITaskRepository
     {
         ArgumentNullException.ThrowIfNull(query);
         var filtered = ApplyFilters(VisibleLiveTasks(query), query);
-        var total = await filtered.CountAsync(cancellationToken).ConfigureAwait(false);
+        var total = await filtered.CountAsync(cancellationToken);
         var items = await ApplySort(filtered, query)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
         return new TaskListPage(items, total);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<ClearedMemberTask>> ClearMemberAssignmentsAsync(
+    public async Task<IEnumerable<ClearedMemberTask>> ClearMemberAssignmentsAsync(
         ProjectMemberKey key,
         CancellationToken cancellationToken)
     {
@@ -113,8 +112,7 @@ public sealed class TaskRepository : ITaskRepository
                 && (task.AssigneeId == key.UserId
                     || task.CoAuthors.Any(item => item.UserId == key.UserId)
                     || task.Watchers.Any(item => item.UserId == key.UserId)))
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
         var cleared = new List<ClearedMemberTask>(tasks.Count);
         foreach (var task in tasks)
         {
@@ -145,7 +143,7 @@ public sealed class TaskRepository : ITaskRepository
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<TaskListGroup>> ListGroupedAsync(
+    public async Task<IEnumerable<TaskListGroup>> ListGroupedAsync(
         TaskListQuery query,
         CancellationToken cancellationToken)
     {
@@ -156,8 +154,7 @@ public sealed class TaskRepository : ITaskRepository
         }
 
         var filtered = ApplyFilters(VisibleLiveTasks(query), query);
-        var counts = await GroupCountsAsync(new TaskGroupKeyQuery(filtered, query.GroupBy), cancellationToken)
-            .ConfigureAwait(false);
+        var counts = await GroupCountsAsync(new TaskGroupKeyQuery(filtered, query.GroupBy), cancellationToken);
         var groups = new List<TaskListGroup>();
         foreach (var group in counts)
         {
@@ -165,8 +162,7 @@ public sealed class TaskRepository : ITaskRepository
             var items = await ApplySort(groupQuery, query)
                 .Skip((query.Page - 1) * query.PageSize)
                 .Take(query.PageSize)
-                .ToListAsync(cancellationToken)
-                .ConfigureAwait(false);
+                .ToListAsync(cancellationToken);
             groups.Add(new TaskListGroup(group.Key, group.TotalCount, items));
         }
 
@@ -300,7 +296,7 @@ public sealed class TaskRepository : ITaskRepository
         return ordered.Select(item => item.task);
     }
 
-    private static async Task<IReadOnlyList<TaskGroupCount>> GroupCountsAsync(
+    private static async Task<IEnumerable<TaskGroupCount>> GroupCountsAsync(
         TaskGroupKeyQuery query,
         CancellationToken cancellationToken)
     {
@@ -309,8 +305,7 @@ public sealed class TaskRepository : ITaskRepository
             var rows = await query.Source
                 .GroupBy(task => task.AssigneeId)
                 .Select(group => new { group.Key, Count = group.Count() })
-                .ToListAsync(cancellationToken)
-                .ConfigureAwait(false);
+                .ToListAsync(cancellationToken);
             return rows
                 .Select(row => new TaskGroupCount(row.Key is null ? UnassignedGroupKey : row.Key.Value.ToString(), row.Count))
                 .OrderBy(row => row.Key, StringComparer.Ordinal)
@@ -322,8 +317,7 @@ public sealed class TaskRepository : ITaskRepository
             var rows = await query.Source
                 .GroupBy(task => task.StatusId)
                 .Select(group => new { group.Key, Count = group.Count() })
-                .ToListAsync(cancellationToken)
-                .ConfigureAwait(false);
+                .ToListAsync(cancellationToken);
             return rows
                 .Select(row => new TaskGroupCount(row.Key.ToString(), row.Count))
                 .OrderBy(row => row.Key, StringComparer.Ordinal)
@@ -335,8 +329,7 @@ public sealed class TaskRepository : ITaskRepository
             var rows = await query.Source
                 .GroupBy(task => task.TypeId)
                 .Select(group => new { group.Key, Count = group.Count() })
-                .ToListAsync(cancellationToken)
-                .ConfigureAwait(false);
+                .ToListAsync(cancellationToken);
             return rows
                 .Select(row => new TaskGroupCount(row.Key.ToString(), row.Count))
                 .OrderBy(row => row.Key, StringComparer.Ordinal)
@@ -346,8 +339,7 @@ public sealed class TaskRepository : ITaskRepository
         var projects = await query.Source
             .GroupBy(task => task.ProjectId)
             .Select(group => new { group.Key, Count = group.Count() })
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
         return projects
             .Select(row => new TaskGroupCount(row.Key.ToString(), row.Count))
             .OrderBy(row => row.Key, StringComparer.Ordinal)

@@ -32,7 +32,7 @@ public sealed class UserIdEnrichmentMiddleware
             ?? context.User.FindFirstValue(JwtRegisteredClaimNames.Sub);
         using (LogContext.PushProperty("UserId", userId))
         {
-            await _next(context).ConfigureAwait(false);
+            await _next(context);
         }
     }
 }

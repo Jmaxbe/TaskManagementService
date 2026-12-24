@@ -61,7 +61,7 @@ public sealed class AuthService
             throw new ValidationAppException("password", "Password is required.");
         }
 
-        var user = await _users.GetByEmailAsync(email, cancellationToken).ConfigureAwait(false);
+        var user = await _users.GetByEmailAsync(email, cancellationToken);
         if (user is null || !user.IsActive)
         {
             throw new UnauthorizedAppException("Invalid email or password.");
@@ -74,8 +74,8 @@ public sealed class AuthService
         }
 
         var issued = CreateTokenPair(user);
-        await _refreshTokens.AddAsync(issued.Refresh, cancellationToken).ConfigureAwait(false);
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _refreshTokens.AddAsync(issued.Refresh, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return issued.Response;
     }
 
@@ -94,7 +94,7 @@ public sealed class AuthService
         }
 
         var hash = _tokenHasher.Hash(request.RefreshToken);
-        var stored = await _refreshTokens.GetByHashAsync(hash, cancellationToken).ConfigureAwait(false);
+        var stored = await _refreshTokens.GetByHashAsync(hash, cancellationToken);
         var now = _clock.UtcNow;
         if (stored is null || !stored.IsActive(now) || !stored.User.IsActive)
         {
@@ -108,17 +108,17 @@ public sealed class AuthService
                 var issued = CreateTokenPair(stored.User);
                 var revoked = await _refreshTokens.TryRevokeActiveAsync(
                     new RevokeActiveTokenRequest(stored.Id, now, issued.Refresh.Id),
-                    ct).ConfigureAwait(false);
+                    ct);
                 if (!revoked)
                 {
                     throw new UnauthorizedAppException("Refresh token is invalid.");
                 }
 
-                await _refreshTokens.AddAsync(issued.Refresh, ct).ConfigureAwait(false);
-                await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                await _refreshTokens.AddAsync(issued.Refresh, ct);
+                await _unitOfWork.SaveChangesAsync(ct);
                 tokens = issued.Response;
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
         return tokens ?? throw new UnauthorizedAppException("Refresh token is invalid.");
     }
@@ -140,7 +140,7 @@ public sealed class AuthService
         var hash = _tokenHasher.Hash(request.RefreshToken);
         await _refreshTokens.RevokeByHashIfActiveAsync(
             new RevokeTokenByHashRequest(hash, _clock.UtcNow),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
     }
 
     /// <summary>
@@ -150,7 +150,7 @@ public sealed class AuthService
     /// <returns>Current-user profile.</returns>
     public async Task<CurrentUserResponse> GetMeAsync(CancellationToken cancellationToken)
     {
-        var user = await RequireCurrentUserAsync(cancellationToken).ConfigureAwait(false);
+        var user = await RequireCurrentUserAsync(cancellationToken);
         return UserMappings.ToCurrentUser(user, _avatarUrls);
     }
 
@@ -163,7 +163,7 @@ public sealed class AuthService
     public async Task ChangePasswordAsync(ChangePasswordRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var user = await RequireCurrentUserAsync(cancellationToken).ConfigureAwait(false);
+        var user = await RequireCurrentUserAsync(cancellationToken);
         if (string.IsNullOrEmpty(request.CurrentPassword))
         {
             throw new ValidationAppException("currentPassword", "Current password is required.");
@@ -175,7 +175,7 @@ public sealed class AuthService
         }
 
         var errors = PasswordRules.Validate(request.NewPassword, user.Email);
-        if (errors.Count > 0)
+        if (errors.Any())
         {
             throw new ValidationAppException(
                 "One or more validation errors occurred.",
@@ -190,10 +190,10 @@ public sealed class AuthService
             {
                 await _refreshTokens.RevokeAllForUserAsync(
                     new RevokeUserTokensRequest(user.Id, user.UpdatedAt),
-                    ct).ConfigureAwait(false);
-                await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                    ct);
+                await _unitOfWork.SaveChangesAsync(ct);
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
     }
 
     private async Task<User> RequireCurrentUserAsync(CancellationToken cancellationToken)
@@ -203,7 +203,7 @@ public sealed class AuthService
             throw new UnauthorizedAppException();
         }
 
-        var user = await _users.GetByIdAsync(_currentUser.UserId, cancellationToken).ConfigureAwait(false);
+        var user = await _users.GetByIdAsync(_currentUser.UserId, cancellationToken);
         if (user is null || !user.IsActive)
         {
             throw new UnauthorizedAppException();

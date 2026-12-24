@@ -21,7 +21,7 @@ public interface IProjectRepository
     /// <param name="ids">Project identifiers.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Matching projects.</returns>
-    Task<IReadOnlyList<Project>> ListByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
+    Task<IEnumerable<Project>> ListByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken);
 
     /// <summary>
     /// Loads memberships of one user in the given projects.
@@ -29,7 +29,7 @@ public interface IProjectRepository
     /// <param name="query"><see cref="UserProjectMembershipQuery"/>.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Matching memberships.</returns>
-    Task<IReadOnlyList<ProjectMember>> ListMembersForUserAsync(
+    Task<IEnumerable<ProjectMember>> ListMembersForUserAsync(
         UserProjectMembershipQuery query,
         CancellationToken cancellationToken);
 
@@ -47,7 +47,7 @@ public interface IProjectRepository
     /// <param name="memberUserId">Optional member filter. <see langword="null"/> returns every live project.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Live projects ordered by name.</returns>
-    Task<IReadOnlyList<Project>> ListLiveAsync(Guid? memberUserId, CancellationToken cancellationToken);
+    Task<IEnumerable<Project>> ListLiveAsync(Guid? memberUserId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Adds a project.
@@ -71,7 +71,7 @@ public interface IProjectRepository
     /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Memberships.</returns>
-    Task<IReadOnlyList<ProjectMember>> ListMembersAsync(Guid projectId, CancellationToken cancellationToken);
+    Task<IEnumerable<ProjectMember>> ListMembersAsync(Guid projectId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Adds a membership.
@@ -100,4 +100,4 @@ public sealed record ProjectMemberKey(Guid ProjectId, Guid UserId);
 /// </summary>
 /// <param name="UserId">User identifier.</param>
 /// <param name="ProjectIds">Project identifiers.</param>
-public sealed record UserProjectMembershipQuery(Guid UserId, IReadOnlyList<Guid> ProjectIds);
+public sealed record UserProjectMembershipQuery(Guid UserId, IEnumerable<Guid> ProjectIds);

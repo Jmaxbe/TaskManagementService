@@ -16,7 +16,7 @@ public static class PasswordRules
     /// <param name="password">Candidate password.</param>
     /// <param name="email">Account email used for the equality check.</param>
     /// <returns>Validation errors; empty when the password is acceptable.</returns>
-    public static IReadOnlyList<string> Validate(string? password, string? email)
+    public static IEnumerable<string> Validate(string? password, string? email)
     {
         var errors = new List<string>();
         if (string.IsNullOrEmpty(password))
@@ -55,5 +55,5 @@ public static class PasswordRules
     /// <param name="password">Candidate password.</param>
     /// <param name="email">Account email used for the equality check.</param>
     /// <returns><see langword="true"/> when the password is acceptable.</returns>
-    public static bool IsValid(string? password, string? email) => Validate(password, email).Count == 0;
+    public static bool IsValid(string? password, string? email) => !Validate(password, email).Any();
 }

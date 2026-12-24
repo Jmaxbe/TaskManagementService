@@ -36,8 +36,8 @@ public sealed class LocalAvatarStorage : IAvatarStorage
         var fullPath = Resolve(request.Path);
         var contentPath = fullPath + ".bin";
         var metaPath = fullPath + ".content-type";
-        await File.WriteAllBytesAsync(contentPath, request.Content, cancellationToken).ConfigureAwait(false);
-        await File.WriteAllTextAsync(metaPath, request.ContentType, cancellationToken).ConfigureAwait(false);
+        await File.WriteAllBytesAsync(contentPath, request.Content, cancellationToken);
+        await File.WriteAllTextAsync(metaPath, request.ContentType, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -51,10 +51,10 @@ public sealed class LocalAvatarStorage : IAvatarStorage
             return null;
         }
 
-        var content = await File.ReadAllBytesAsync(contentPath, cancellationToken).ConfigureAwait(false);
+        var content = await File.ReadAllBytesAsync(contentPath, cancellationToken);
         var metaPath = fullPath + ".content-type";
         var contentType = File.Exists(metaPath)
-            ? (await File.ReadAllTextAsync(metaPath, cancellationToken).ConfigureAwait(false)).Trim()
+            ? (await File.ReadAllTextAsync(metaPath, cancellationToken)).Trim()
             : "application/octet-stream";
         return new AvatarReadResult(content, contentType);
     }

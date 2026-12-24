@@ -49,8 +49,8 @@ public sealed class AvatarService
     public async Task UploadMineAsync(UploadAvatarRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var actor = await RequireActorAsync(cancellationToken).ConfigureAwait(false);
-        await ReplaceAvatarAsync(actor.Id, request, cancellationToken).ConfigureAwait(false);
+        var actor = await RequireActorAsync(cancellationToken);
+        await ReplaceAvatarAsync(actor.Id, request, cancellationToken);
     }
 
     /// <summary>
@@ -60,8 +60,8 @@ public sealed class AvatarService
     /// <returns>A task that completes when the custom avatar is removed.</returns>
     public async Task DeleteMineAsync(CancellationToken cancellationToken)
     {
-        var actor = await RequireActorAsync(cancellationToken).ConfigureAwait(false);
-        await ClearAvatarAsync(actor.Id, cancellationToken).ConfigureAwait(false);
+        var actor = await RequireActorAsync(cancellationToken);
+        await ClearAvatarAsync(actor.Id, cancellationToken);
     }
 
     /// <summary>
@@ -73,13 +73,13 @@ public sealed class AvatarService
     public async Task UploadForUserAsync(UploadUserAvatarCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var actor = await RequireActorAsync(cancellationToken).ConfigureAwait(false);
+        var actor = await RequireActorAsync(cancellationToken);
         if (!UserPermissions.CanChangeAvatar(actor, request.UserId))
         {
             throw new ForbiddenAppException();
         }
 
-        await ReplaceAvatarAsync(request.UserId, request.File, cancellationToken).ConfigureAwait(false);
+        await ReplaceAvatarAsync(request.UserId, request.File, cancellationToken);
     }
 
     /// <summary>
@@ -90,13 +90,13 @@ public sealed class AvatarService
     /// <returns>A task that completes when the custom avatar is removed.</returns>
     public async Task DeleteForUserAsync(Guid userId, CancellationToken cancellationToken)
     {
-        var actor = await RequireActorAsync(cancellationToken).ConfigureAwait(false);
+        var actor = await RequireActorAsync(cancellationToken);
         if (!UserPermissions.CanChangeAvatar(actor, userId))
         {
             throw new ForbiddenAppException();
         }
 
-        await ClearAvatarAsync(userId, cancellationToken).ConfigureAwait(false);
+        await ClearAvatarAsync(userId, cancellationToken);
     }
 
     /// <summary>
@@ -107,8 +107,8 @@ public sealed class AvatarService
     /// <returns>Avatar bytes and content type.</returns>
     public async Task<AvatarContentResponse> GetAsync(Guid userId, CancellationToken cancellationToken)
     {
-        await RequireActorAsync(cancellationToken).ConfigureAwait(false);
-        var user = await _users.GetByIdAsync(userId, cancellationToken).ConfigureAwait(false);
+        await RequireActorAsync(cancellationToken);
+        var user = await _users.GetByIdAsync(userId, cancellationToken);
         if (user is null)
         {
             throw new NotFoundAppException("User was not found.");
@@ -116,7 +116,7 @@ public sealed class AvatarService
 
         if (user.IsActive && user.HasCustomAvatar && !string.IsNullOrWhiteSpace(user.AvatarPath))
         {
-            var stored = await _storage.OpenReadAsync(user.AvatarPath, cancellationToken).ConfigureAwait(false);
+            var stored = await _storage.OpenReadAsync(user.AvatarPath, cancellationToken);
             if (stored is not null)
             {
                 return new AvatarContentResponse(stored.Content, stored.ContentType);
@@ -130,12 +130,12 @@ public sealed class AvatarService
     {
         return await _access.EnsureAccessAsync(
             new HttpRequestPath("GET", "/api/v1/users/avatar"),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
     }
 
     private async Task ReplaceAvatarAsync(Guid userId, UploadAvatarRequest request, CancellationToken cancellationToken)
     {
-        var user = await _users.GetByIdAsync(userId, cancellationToken).ConfigureAwait(false)
+        var user = await _users.GetByIdAsync(userId, cancellationToken)
             ?? throw new NotFoundAppException("User was not found.");
         if (!user.IsActive)
         {
@@ -146,34 +146,33 @@ public sealed class AvatarService
         var path = $"{user.Id:N}{kind.Extension}";
         var previousPath = user.HasCustomAvatar ? user.AvatarPath : null;
 
-        await _storage.SaveAsync(new AvatarSaveRequest(path, request.Content, kind.ContentType), cancellationToken)
-            .ConfigureAwait(false);
+        await _storage.SaveAsync(new AvatarSaveRequest(path, request.Content, kind.ContentType), cancellationToken);
         user.HasCustomAvatar = true;
         user.AvatarPath = path;
         user.UpdatedAt = _clock.UtcNow;
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         if (!string.IsNullOrWhiteSpace(previousPath)
             && !string.Equals(previousPath, path, StringComparison.Ordinal))
         {
-            await _storage.DeleteAsync(previousPath, cancellationToken).ConfigureAwait(false);
+            await _storage.DeleteAsync(previousPath, cancellationToken);
         }
     }
 
     private async Task ClearAvatarAsync(Guid userId, CancellationToken cancellationToken)
     {
-        var user = await _users.GetByIdAsync(userId, cancellationToken).ConfigureAwait(false)
+        var user = await _users.GetByIdAsync(userId, cancellationToken)
             ?? throw new NotFoundAppException("User was not found.");
 
         var previousPath = user.HasCustomAvatar ? user.AvatarPath : null;
         user.HasCustomAvatar = false;
         user.AvatarPath = null;
         user.UpdatedAt = _clock.UtcNow;
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         if (!string.IsNullOrWhiteSpace(previousPath))
         {
-            await _storage.DeleteAsync(previousPath, cancellationToken).ConfigureAwait(false);
+            await _storage.DeleteAsync(previousPath, cancellationToken);
         }
     }
 }

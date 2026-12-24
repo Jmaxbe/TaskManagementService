@@ -35,7 +35,7 @@ public sealed class ProjectMembersController : ControllerBase
         [FromRoute] ProjectRoute route,
         CancellationToken cancellationToken)
     {
-        var members = await _members.ListAsync(route.ProjectId, cancellationToken).ConfigureAwait(false);
+        var members = await _members.ListAsync(route.ProjectId, cancellationToken);
         return Ok(members);
     }
 
@@ -53,8 +53,7 @@ public sealed class ProjectMembersController : ControllerBase
         [FromBody] AddProjectMemberRequest request,
         CancellationToken cancellationToken)
     {
-        var created = await _members.AddAsync(new AddProjectMemberCommand(route.ProjectId, request), cancellationToken)
-            .ConfigureAwait(false);
+        var created = await _members.AddAsync(new AddProjectMemberCommand(route.ProjectId, request), cancellationToken);
         return Created($"/api/v1/projects/{route.ProjectId}/members/{created.UserId}", created);
     }
 
@@ -74,7 +73,7 @@ public sealed class ProjectMembersController : ControllerBase
     {
         var updated = await _members.UpdateRoleAsync(
             new UpdateProjectMemberRoleCommand(route, request),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         return Ok(updated);
     }
 
@@ -88,7 +87,7 @@ public sealed class ProjectMembersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Remove([FromRoute] ProjectMemberRoute route, CancellationToken cancellationToken)
     {
-        await _members.RemoveAsync(new RemoveProjectMemberCommand(route), cancellationToken).ConfigureAwait(false);
+        await _members.RemoveAsync(new RemoveProjectMemberCommand(route), cancellationToken);
         return NoContent();
     }
 }

@@ -62,7 +62,7 @@ public sealed class DemoDataSeeder
 
         if (await _dbContext.Projects.AnyAsync(
                 project => project.NameNormalized == ProjectNameRules.Normalize(ProjectName),
-                cancellationToken).ConfigureAwait(false))
+                cancellationToken))
         {
             return;
         }
@@ -111,9 +111,9 @@ public sealed class DemoDataSeeder
         };
         _dbContext.Comments.Add(comment);
 
-        await RecordCreatedAsync(ivan.Id, project.Id, intake, now, cancellationToken).ConfigureAwait(false);
-        await RecordCreatedAsync(ivan.Id, project.Id, scanners, now.AddMinutes(5), cancellationToken).ConfigureAwait(false);
-        await RecordCreatedAsync(maria.Id, project.Id, defect, now.AddMinutes(10), cancellationToken).ConfigureAwait(false);
+        await RecordCreatedAsync(ivan.Id, project.Id, intake, now, cancellationToken);
+        await RecordCreatedAsync(ivan.Id, project.Id, scanners, now.AddMinutes(5), cancellationToken);
+        await RecordCreatedAsync(maria.Id, project.Id, defect, now.AddMinutes(10), cancellationToken);
         await _events.RecordAsync(
             new TaskDomainEvent(
                 Guid.NewGuid(),
@@ -123,9 +123,9 @@ public sealed class DemoDataSeeder
                 scanners.Id,
                 "CommentAdded",
                 new { commentId = comment.Id, body = comment.Body }),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
-        await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _dbContext.SaveChangesAsync(cancellationToken);
         _logger.LogInformation("Seeded demo project {ProjectName}", ProjectName);
     }
 

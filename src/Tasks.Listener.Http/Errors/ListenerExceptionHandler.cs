@@ -52,6 +52,6 @@ public sealed class ListenerExceptionHandler : IExceptionHandler
                 HttpContext = httpContext,
                 ProblemDetails = problem,
                 Exception = exception,
-            }).ConfigureAwait(false);
+            });
     }
 }

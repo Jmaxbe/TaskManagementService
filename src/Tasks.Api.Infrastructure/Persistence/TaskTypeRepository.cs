@@ -47,39 +47,38 @@ public sealed class TaskTypeRepository : ITaskTypeRepository
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<TaskType>> ListByProjectAsync(Guid projectId, CancellationToken cancellationToken)
+    public async Task<IEnumerable<TaskType>> ListByProjectAsync(Guid projectId, CancellationToken cancellationToken)
     {
         return await QueryWithWorkflow()
             .AsNoTracking()
             .Where(type => type.ProjectId == projectId)
             .OrderBy(type => type.Name)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<TaskType>> ListByIdsAsync(
-        IReadOnlyCollection<Guid> typeIds,
+    public async Task<IEnumerable<TaskType>> ListByIdsAsync(
+        IEnumerable<Guid> typeIds,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(typeIds);
-        if (typeIds.Count == 0)
+        var idSet = typeIds as ICollection<Guid> ?? typeIds.ToList();
+        if (idSet.Count == 0)
         {
             return [];
         }
 
         return await QueryWithWorkflow()
             .AsNoTracking()
-            .Where(type => typeIds.Contains(type.Id))
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .Where(type => idSet.Contains(type.Id))
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task AddAsync(TaskType taskType, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(taskType);
-        await _dbContext.TaskTypes.AddAsync(taskType, cancellationToken).ConfigureAwait(false);
+        await _dbContext.TaskTypes.AddAsync(taskType, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -93,7 +92,7 @@ public sealed class TaskTypeRepository : ITaskTypeRepository
     public async Task AddStatusAsync(TaskTypeStatus status, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(status);
-        await _dbContext.TaskTypeStatuses.AddAsync(status, cancellationToken).ConfigureAwait(false);
+        await _dbContext.TaskTypeStatuses.AddAsync(status, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -107,7 +106,7 @@ public sealed class TaskTypeRepository : ITaskTypeRepository
     public async Task AddTransitionAsync(TaskTypeTransition transition, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(transition);
-        await _dbContext.TaskTypeTransitions.AddAsync(transition, cancellationToken).ConfigureAwait(false);
+        await _dbContext.TaskTypeTransitions.AddAsync(transition, cancellationToken);
     }
 
     /// <inheritdoc />

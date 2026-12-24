@@ -33,14 +33,14 @@ public sealed class HttpListenerWebApplicationFactory : WebApplicationFactory<Pr
     /// <inheritdoc />
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync().ConfigureAwait(false);
+        await _postgres.StartAsync();
     }
 
     /// <inheritdoc />
     public new async Task DisposeAsync()
     {
-        await base.DisposeAsync().ConfigureAwait(false);
-        await _postgres.DisposeAsync().ConfigureAwait(false);
+        await base.DisposeAsync();
+        await _postgres.DisposeAsync();
     }
 
     /// <inheritdoc />
@@ -92,11 +92,11 @@ public sealed class StubTaskVisibilityClient : ITaskVisibilityClient
     }
 
     /// <inheritdoc />
-    public Task<IReadOnlySet<Guid>> FilterVisibleAsync(IReadOnlyList<Guid> taskIds, CancellationToken cancellationToken)
+    public Task<IEnumerable<Guid>> FilterVisibleAsync(IEnumerable<Guid> taskIds, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(taskIds);
         _ = cancellationToken;
-        IReadOnlySet<Guid> visible = VisibleTaskIds.Count == 0
+        IEnumerable<Guid> visible = VisibleTaskIds.Count == 0
             ? taskIds.ToHashSet()
             : taskIds.Where(VisibleTaskIds.Contains).ToHashSet();
         return Task.FromResult(visible);

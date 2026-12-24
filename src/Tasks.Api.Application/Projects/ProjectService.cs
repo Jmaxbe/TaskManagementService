@@ -42,15 +42,14 @@ public sealed class ProjectService
     public async Task<ProjectResponse> CreateAsync(CreateProjectRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var actor = await _access.RequireUserAsync(cancellationToken).ConfigureAwait(false);
+        var actor = await _access.RequireUserAsync(cancellationToken);
         if (!ProjectPermissions.CanCreateProject(actor))
         {
             throw new ForbiddenAppException();
         }
 
         var name = ProjectInputValidator.RequireProjectName(request.Name);
-        await EnsureLiveNameAvailableAsync(new LiveNameCheck(name, ExcludeProjectId: null), cancellationToken)
-            .ConfigureAwait(false);
+        await EnsureLiveNameAvailableAsync(new LiveNameCheck(name, ExcludeProjectId: null), cancellationToken);
 
         var now = _clock.UtcNow;
         var project = new Project
@@ -74,12 +73,12 @@ public sealed class ProjectService
         await _unitOfWork.ExecuteInTransactionAsync(
             async ct =>
             {
-                await _projects.AddAsync(project, ct).ConfigureAwait(false);
-                await _projects.AddMemberAsync(owner, ct).ConfigureAwait(false);
-                await _types.AddAsync(defaultType, ct).ConfigureAwait(false);
-                await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+                await _projects.AddAsync(project, ct);
+                await _projects.AddMemberAsync(owner, ct);
+                await _types.AddAsync(defaultType, ct);
+                await _unitOfWork.SaveChangesAsync(ct);
             },
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
 
         return ProjectMappings.ToProject(project);
     }
@@ -91,10 +90,10 @@ public sealed class ProjectService
     /// <returns>Member projects, or all live projects for a system administrator.</returns>
     public async Task<IEnumerable<ProjectResponse>> ListAsync(CancellationToken cancellationToken)
     {
-        var actor = await _access.RequireUserAsync(cancellationToken).ConfigureAwait(false);
+        var actor = await _access.RequireUserAsync(cancellationToken);
         Guid? memberFilter = ProjectPermissions.CanListAllProjects(actor) ? null : actor.Id;
-        var projects = await _projects.ListLiveAsync(memberFilter, cancellationToken).ConfigureAwait(false);
-        return projects.Select(ProjectMappings.ToProject).ToList();
+        var projects = await _projects.ListLiveAsync(memberFilter, cancellationToken);
+        return projects.Select(ProjectMappings.ToProject);
     }
 
     /// <summary>
@@ -105,7 +104,7 @@ public sealed class ProjectService
     /// <returns>The project.</returns>
     public async Task<ProjectResponse> GetAsync(Guid projectId, CancellationToken cancellationToken)
     {
-        var context = await _access.RequireVisibleLiveProjectAsync(projectId, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireVisibleLiveProjectAsync(projectId, cancellationToken);
         return ProjectMappings.ToProject(context.Project);
     }
 
@@ -119,15 +118,14 @@ public sealed class ProjectService
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Body);
-        var context = await _access.RequireUpdateAsync(command.ProjectId, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireUpdateAsync(command.ProjectId, cancellationToken);
         var name = ProjectInputValidator.RequireProjectName(command.Body.Name);
-        await EnsureLiveNameAvailableAsync(new LiveNameCheck(name, context.Project.Id), cancellationToken)
-            .ConfigureAwait(false);
+        await EnsureLiveNameAvailableAsync(new LiveNameCheck(name, context.Project.Id), cancellationToken);
 
         context.Project.Name = name;
         context.Project.NameNormalized = ProjectNameRules.Normalize(name);
         context.Project.UpdatedAt = _clock.UtcNow;
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ProjectMappings.ToProject(context.Project);
     }
 
@@ -139,11 +137,11 @@ public sealed class ProjectService
     /// <returns>A task that completes when the project is hidden.</returns>
     public async Task DeleteAsync(Guid projectId, CancellationToken cancellationToken)
     {
-        var context = await _access.RequireOwnerAsync(projectId, cancellationToken).ConfigureAwait(false);
+        var context = await _access.RequireOwnerAsync(projectId, cancellationToken);
         var now = _clock.UtcNow;
         context.Project.DeletedAt = now;
         context.Project.UpdatedAt = now;
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 
     /// <summary>
@@ -154,13 +152,12 @@ public sealed class ProjectService
     /// <returns>The restored project.</returns>
     public async Task<ProjectResponse> RestoreAsync(Guid projectId, CancellationToken cancellationToken)
     {
-        var context = await _access.RequireRestorableProjectAsync(projectId, cancellationToken).ConfigureAwait(false);
-        await EnsureLiveNameAvailableAsync(new LiveNameCheck(context.Project.Name, context.Project.Id), cancellationToken)
-            .ConfigureAwait(false);
+        var context = await _access.RequireRestorableProjectAsync(projectId, cancellationToken);
+        await EnsureLiveNameAvailableAsync(new LiveNameCheck(context.Project.Name, context.Project.Id), cancellationToken);
 
         context.Project.DeletedAt = null;
         context.Project.UpdatedAt = _clock.UtcNow;
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ProjectMappings.ToProject(context.Project);
     }
 
@@ -196,7 +193,7 @@ public sealed class ProjectService
     {
         var existing = await _projects.GetLiveByNormalizedNameAsync(
             ProjectNameRules.Normalize(check.Name),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (existing is not null && existing.Id != check.ExcludeProjectId)
         {
             throw new ConflictAppException("A live project with this name already exists.");

@@ -48,8 +48,7 @@ public sealed class TaskAccessService
     /// <returns>Task access context.</returns>
     public async Task<TaskAccessContext> RequireVisibleLiveTaskAsync(Guid taskId, CancellationToken cancellationToken)
     {
-        var context = await LoadTaskAsync(new TaskLoadRequest(taskId, IncludeDeleted: false, RequireLiveProject: true), cancellationToken)
-            .ConfigureAwait(false);
+        var context = await LoadTaskAsync(new TaskLoadRequest(taskId, IncludeDeleted: false, RequireLiveProject: true), cancellationToken);
         if (!TaskPermissions.CanView(context.ToCheck()))
         {
             throw new NotFoundAppException("Task was not found.");
@@ -66,8 +65,7 @@ public sealed class TaskAccessService
     /// <returns>Task access context.</returns>
     public async Task<TaskAccessContext> RequireRestorableTaskAsync(Guid taskId, CancellationToken cancellationToken)
     {
-        var context = await LoadTaskAsync(new TaskLoadRequest(taskId, IncludeDeleted: true, RequireLiveProject: true), cancellationToken)
-            .ConfigureAwait(false);
+        var context = await LoadTaskAsync(new TaskLoadRequest(taskId, IncludeDeleted: true, RequireLiveProject: true), cancellationToken);
         var canSeeDeleted = TaskPermissions.CanView(context.ToCheck())
             || TaskPermissions.CanDeleteOrRestore(context.ToCheck());
         if (!canSeeDeleted)
@@ -111,8 +109,7 @@ public sealed class TaskAccessService
         {
             var context = await LoadTaskAsync(
                     new TaskLoadRequest(taskId, IncludeDeleted: true, RequireLiveProject: true),
-                    cancellationToken)
-                .ConfigureAwait(false);
+                    cancellationToken);
             if (TaskPermissions.CanView(context.ToCheck()))
             {
                 return true;
@@ -132,26 +129,26 @@ public sealed class TaskAccessService
     /// <param name="taskIds">Task identifiers.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Visible task identifiers.</returns>
-    public async Task<IReadOnlyList<Guid>> FilterVisibleTaskIdsAsync(
-        IReadOnlyList<Guid> taskIds,
+    public async Task<IEnumerable<Guid>> FilterVisibleTaskIdsAsync(
+        IEnumerable<Guid> taskIds,
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(taskIds);
-        var actor = await RequireUserAsync(cancellationToken).ConfigureAwait(false);
+        var actor = await RequireUserAsync(cancellationToken);
         var distinct = taskIds.Distinct().ToList();
         if (distinct.Count == 0)
         {
             return [];
         }
 
-        var tasks = await _tasks.ListByIdsAsync(distinct, cancellationToken).ConfigureAwait(false);
+        var tasks = await _tasks.ListByIdsAsync(distinct, cancellationToken);
         var projectIds = tasks.Select(task => task.ProjectId).Distinct().ToList();
-        var projects = (await _projects.ListByIdsAsync(projectIds, cancellationToken).ConfigureAwait(false))
+        var projects = (await _projects.ListByIdsAsync(projectIds, cancellationToken))
             .ToDictionary(project => project.Id);
         var memberships = (await _projects.ListMembersForUserAsync(
                 new UserProjectMembershipQuery(actor.Id, projectIds),
                 cancellationToken)
-            .ConfigureAwait(false))
+            )
             .ToDictionary(member => member.ProjectId);
 
         var visible = new List<Guid>();
@@ -182,8 +179,8 @@ public sealed class TaskAccessService
     /// <returns>Caller, project, and optional membership.</returns>
     public async Task<ProjectAccessContext> RequireCreateAsync(Guid projectId, CancellationToken cancellationToken)
     {
-        var actor = await RequireUserAsync(cancellationToken).ConfigureAwait(false);
-        var project = await _projects.GetByIdAsync(projectId, cancellationToken).ConfigureAwait(false);
+        var actor = await RequireUserAsync(cancellationToken);
+        var project = await _projects.GetByIdAsync(projectId, cancellationToken);
         if (project is null || project.IsDeleted)
         {
             throw new NotFoundAppException("Project was not found.");
@@ -191,7 +188,7 @@ public sealed class TaskAccessService
 
         var membership = await _projects.GetMemberAsync(
             new ProjectMemberKey(project.Id, actor.Id),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         if (!ProjectPermissions.CanViewProject(new ProjectAccessCheck(actor, membership))
             && !actor.IsSystemAdmin)
         {
@@ -208,8 +205,8 @@ public sealed class TaskAccessService
 
     private async Task<TaskAccessContext> LoadTaskAsync(TaskLoadRequest request, CancellationToken cancellationToken)
     {
-        var actor = await RequireUserAsync(cancellationToken).ConfigureAwait(false);
-        var task = await _tasks.GetByIdAsync(request.TaskId, cancellationToken).ConfigureAwait(false);
+        var actor = await RequireUserAsync(cancellationToken);
+        var task = await _tasks.GetByIdAsync(request.TaskId, cancellationToken);
         if (task is null)
         {
             throw new NotFoundAppException("Task was not found.");
@@ -220,7 +217,7 @@ public sealed class TaskAccessService
             throw new NotFoundAppException("Task was not found.");
         }
 
-        var project = await _projects.GetByIdAsync(task.ProjectId, cancellationToken).ConfigureAwait(false);
+        var project = await _projects.GetByIdAsync(task.ProjectId, cancellationToken);
         if (project is null || (request.RequireLiveProject && project.IsDeleted))
         {
             throw new NotFoundAppException("Task was not found.");
@@ -228,7 +225,7 @@ public sealed class TaskAccessService
 
         var membership = await _projects.GetMemberAsync(
             new ProjectMemberKey(project.Id, actor.Id),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         return new TaskAccessContext(actor, project, membership, task);
     }
 }
@@ -260,7 +257,7 @@ public sealed record TaskAccessContext(User Actor, Project Project, ProjectMembe
             Actor,
             Membership,
             Task,
-            Task.CoAuthors.Select(item => item.UserId).ToList(),
-            Task.Watchers.Select(item => item.UserId).ToList());
+            Task.CoAuthors.Select(item => item.UserId),
+            Task.Watchers.Select(item => item.UserId));
     }
 }

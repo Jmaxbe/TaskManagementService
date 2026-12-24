@@ -53,12 +53,11 @@ public sealed class SyncOutboxProcessor
             .Where(message => message.Status == OutboxStatus.Pending && message.NextAttemptAt <= now)
             .OrderBy(message => message.CreatedAt)
             .Take(_options.BatchSize)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
 
         for (var index = 0; index < batch.Count; index++)
         {
-            var circuitOpen = await DeliverAsync(batch[index], cancellationToken).ConfigureAwait(false);
+            var circuitOpen = await DeliverAsync(batch[index], cancellationToken);
             if (!circuitOpen)
             {
                 continue;
@@ -70,13 +69,13 @@ public sealed class SyncOutboxProcessor
 
         if (batch.Count > 0)
         {
-            await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await _dbContext.SaveChangesAsync(cancellationToken);
         }
     }
 
     private async Task<bool> DeliverAsync(SyncOutboxMessage message, CancellationToken cancellationToken)
     {
-        var kind = await _client.SendAsync(message.PayloadJson, cancellationToken).ConfigureAwait(false);
+        var kind = await _client.SendAsync(message.PayloadJson, cancellationToken);
         if (kind == HttpDeliveryKind.Success)
         {
             message.Status = OutboxStatus.Processed;

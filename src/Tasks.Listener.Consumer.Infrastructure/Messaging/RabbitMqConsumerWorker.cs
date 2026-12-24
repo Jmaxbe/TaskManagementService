@@ -50,7 +50,7 @@ public sealed class RabbitMqConsumerWorker : BackgroundService
             try
             {
                 StartConsuming(stoppingToken);
-                await Task.Delay(Timeout.Infinite, stoppingToken).ConfigureAwait(false);
+                await Task.Delay(Timeout.Infinite, stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -62,7 +62,7 @@ public sealed class RabbitMqConsumerWorker : BackgroundService
                 DisposeBroker();
                 try
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken).ConfigureAwait(false);
+                    await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
@@ -101,7 +101,7 @@ public sealed class RabbitMqConsumerWorker : BackgroundService
         var consumer = new AsyncEventingBasicConsumer(_channel);
         consumer.Received += async (_, args) =>
         {
-            await HandleAsync(args, stoppingToken).ConfigureAwait(false);
+            await HandleAsync(args, stoppingToken);
         };
         _channel.BasicConsume(_options.Queue, autoAck: false, consumer);
         _logger.LogInformation("RabbitMQ consumer started on queue {Queue}", _options.Queue);
@@ -136,7 +136,7 @@ public sealed class RabbitMqConsumerWorker : BackgroundService
         {
             using var scope = _scopeFactory.CreateScope();
             var ingest = scope.ServiceProvider.GetRequiredService<EventIngestService>();
-            await ingest.IngestAsync(envelope, stoppingToken).ConfigureAwait(false);
+            await ingest.IngestAsync(envelope, stoppingToken);
             _retryAttempts.TryRemove(envelope.EventId, out _);
             channel.BasicAck(args.DeliveryTag, multiple: false);
         }
@@ -153,7 +153,7 @@ public sealed class RabbitMqConsumerWorker : BackgroundService
             var delay = ComputeRetryDelay(attempt);
             try
             {
-                await Task.Delay(delay, stoppingToken).ConfigureAwait(false);
+                await Task.Delay(delay, stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

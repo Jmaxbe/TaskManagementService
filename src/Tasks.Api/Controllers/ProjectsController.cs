@@ -38,7 +38,7 @@ public sealed class ProjectsController : ControllerBase
         [FromBody] CreateProjectRequest request,
         CancellationToken cancellationToken)
     {
-        var created = await _projects.CreateAsync(request, cancellationToken).ConfigureAwait(false);
+        var created = await _projects.CreateAsync(request, cancellationToken);
         return Created($"/api/v1/projects/{created.Id}", created);
     }
 
@@ -51,7 +51,7 @@ public sealed class ProjectsController : ControllerBase
     [ProducesResponseType(typeof(IEnumerable<ProjectResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<ProjectResponse>>> List(CancellationToken cancellationToken)
     {
-        var projects = await _projects.ListAsync(cancellationToken).ConfigureAwait(false);
+        var projects = await _projects.ListAsync(cancellationToken);
         return Ok(projects);
     }
 
@@ -65,7 +65,7 @@ public sealed class ProjectsController : ControllerBase
     [ProducesResponseType(typeof(ProjectResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<ProjectResponse>> Get(Guid id, CancellationToken cancellationToken)
     {
-        var project = await _projects.GetAsync(id, cancellationToken).ConfigureAwait(false);
+        var project = await _projects.GetAsync(id, cancellationToken);
         return Ok(project);
     }
 
@@ -83,8 +83,7 @@ public sealed class ProjectsController : ControllerBase
         [FromBody] UpdateProjectRequest request,
         CancellationToken cancellationToken)
     {
-        var updated = await _projects.UpdateAsync(new UpdateProjectCommand(id, request), cancellationToken)
-            .ConfigureAwait(false);
+        var updated = await _projects.UpdateAsync(new UpdateProjectCommand(id, request), cancellationToken);
         return Ok(updated);
     }
 
@@ -98,7 +97,7 @@ public sealed class ProjectsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
-        await _projects.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
+        await _projects.DeleteAsync(id, cancellationToken);
         return NoContent();
     }
 
@@ -112,7 +111,7 @@ public sealed class ProjectsController : ControllerBase
     [ProducesResponseType(typeof(ProjectResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<ProjectResponse>> Restore(Guid id, CancellationToken cancellationToken)
     {
-        var restored = await _projects.RestoreAsync(id, cancellationToken).ConfigureAwait(false);
+        var restored = await _projects.RestoreAsync(id, cancellationToken);
         return Ok(restored);
     }
 
@@ -132,7 +131,7 @@ public sealed class ProjectsController : ControllerBase
     {
         var owner = await _members.TransferOwnershipAsync(
             new TransferProjectOwnershipCommand(id, request),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         return Ok(owner);
     }
 }

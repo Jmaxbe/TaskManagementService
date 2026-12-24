@@ -51,8 +51,8 @@ public sealed class DualChannelRabbitDownFixture : IAsyncLifetime
     /// <inheritdoc />
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync().ConfigureAwait(false);
-        await CreateListenerDatabaseAsync().ConfigureAwait(false);
+        await _postgres.StartAsync();
+        await CreateListenerDatabaseAsync();
         TasksConnectionString = _postgres.GetConnectionString();
         HttpListenerConnectionString = ReplaceDatabase(TasksConnectionString, "listener_http");
         Api = new DualChannelApiFactory(TasksConnectionString, _avatarRoot, _listenerHandler);
@@ -68,15 +68,15 @@ public sealed class DualChannelRabbitDownFixture : IAsyncLifetime
     {
         if (HttpListener is not null)
         {
-            await HttpListener.DisposeAsync().ConfigureAwait(false);
+            await HttpListener.DisposeAsync();
         }
 
         if (Api is not null)
         {
-            await Api.DisposeAsync().ConfigureAwait(false);
+            await Api.DisposeAsync();
         }
 
-        await _postgres.DisposeAsync().ConfigureAwait(false);
+        await _postgres.DisposeAsync();
         if (Directory.Exists(_avatarRoot))
         {
             Directory.Delete(_avatarRoot, recursive: true);
@@ -86,10 +86,10 @@ public sealed class DualChannelRabbitDownFixture : IAsyncLifetime
     private async Task CreateListenerDatabaseAsync()
     {
         await using var connection = new NpgsqlConnection(_postgres.GetConnectionString());
-        await connection.OpenAsync().ConfigureAwait(false);
+        await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = "CREATE DATABASE listener_http";
-        await command.ExecuteNonQueryAsync().ConfigureAwait(false);
+        await command.ExecuteNonQueryAsync();
     }
 
     private static string ReplaceDatabase(string connectionString, string database)

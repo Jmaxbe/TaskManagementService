@@ -35,16 +35,16 @@ public sealed class S3AvatarWebApplicationFactory : WebApplicationFactory<Progra
     /// <inheritdoc />
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync().ConfigureAwait(false);
-        await _minio.StartAsync().ConfigureAwait(false);
+        await _postgres.StartAsync();
+        await _minio.StartAsync();
     }
 
     /// <inheritdoc />
     public new async Task DisposeAsync()
     {
-        await base.DisposeAsync().ConfigureAwait(false);
-        await _minio.DisposeAsync().ConfigureAwait(false);
-        await _postgres.DisposeAsync().ConfigureAwait(false);
+        await base.DisposeAsync();
+        await _minio.DisposeAsync();
+        await _postgres.DisposeAsync();
     }
 
     /// <inheritdoc />

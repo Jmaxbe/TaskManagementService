@@ -39,7 +39,7 @@ public sealed class AuthController : ControllerBase
         [FromBody] LoginRequest request,
         CancellationToken cancellationToken)
     {
-        var tokens = await _auth.LoginAsync(request, cancellationToken).ConfigureAwait(false);
+        var tokens = await _auth.LoginAsync(request, cancellationToken);
         return Ok(tokens);
     }
 
@@ -56,7 +56,7 @@ public sealed class AuthController : ControllerBase
         [FromBody] RefreshRequest request,
         CancellationToken cancellationToken)
     {
-        var tokens = await _auth.RefreshAsync(request, cancellationToken).ConfigureAwait(false);
+        var tokens = await _auth.RefreshAsync(request, cancellationToken);
         return Ok(tokens);
     }
 
@@ -71,7 +71,7 @@ public sealed class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Logout([FromBody] LogoutRequest request, CancellationToken cancellationToken)
     {
-        await _auth.LogoutAsync(request, cancellationToken).ConfigureAwait(false);
+        await _auth.LogoutAsync(request, cancellationToken);
         return NoContent();
     }
 
@@ -85,7 +85,7 @@ public sealed class AuthController : ControllerBase
     [ProducesResponseType(typeof(CurrentUserResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<CurrentUserResponse>> Me(CancellationToken cancellationToken)
     {
-        var me = await _auth.GetMeAsync(cancellationToken).ConfigureAwait(false);
+        var me = await _auth.GetMeAsync(cancellationToken);
         return Ok(me);
     }
 
@@ -102,7 +102,7 @@ public sealed class AuthController : ControllerBase
         [FromBody] ChangePasswordRequest request,
         CancellationToken cancellationToken)
     {
-        await _auth.ChangePasswordAsync(request, cancellationToken).ConfigureAwait(false);
+        await _auth.ChangePasswordAsync(request, cancellationToken);
         return NoContent();
     }
 
@@ -122,13 +122,13 @@ public sealed class AuthController : ControllerBase
         {
             await using var stream = file.OpenReadStream();
             using var buffer = new MemoryStream();
-            await stream.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
+            await stream.CopyToAsync(buffer, cancellationToken);
             content = buffer.ToArray();
         }
 
         await _avatars.UploadMineAsync(
             new UploadAvatarRequest(content, file?.ContentType, file?.FileName),
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken);
         return NoContent();
     }
 
@@ -142,7 +142,7 @@ public sealed class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteAvatar(CancellationToken cancellationToken)
     {
-        await _avatars.DeleteMineAsync(cancellationToken).ConfigureAwait(false);
+        await _avatars.DeleteMineAsync(cancellationToken);
         return NoContent();
     }
 }

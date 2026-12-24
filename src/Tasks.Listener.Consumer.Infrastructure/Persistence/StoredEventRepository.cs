@@ -36,18 +36,17 @@ public sealed class StoredEventRepository : IStoredEventRepository
     public async Task AddAsync(StoredEvent storedEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(storedEvent);
-        await _dbContext.Events.AddAsync(storedEvent, cancellationToken).ConfigureAwait(false);
+        await _dbContext.Events.AddAsync(storedEvent, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Guid>> ListDistinctTaskIdsAsync(CancellationToken cancellationToken)
+    public async Task<IEnumerable<Guid>> ListDistinctTaskIdsAsync(CancellationToken cancellationToken)
     {
         return await _dbContext.Events
             .AsNoTracking()
             .Select(item => item.TaskId)
             .Distinct()
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -56,20 +55,20 @@ public sealed class StoredEventRepository : IStoredEventRepository
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        if (query.TaskIds.Count == 0)
+        var taskIds = query.TaskIds as ICollection<Guid> ?? query.TaskIds.ToList();
+        if (taskIds.Count == 0)
         {
             return new StoredEventPage([], 0);
         }
 
-        var filtered = _dbContext.Events.AsNoTracking().Where(item => query.TaskIds.Contains(item.TaskId));
-        var total = await filtered.CountAsync(cancellationToken).ConfigureAwait(false);
+        var filtered = _dbContext.Events.AsNoTracking().Where(item => taskIds.Contains(item.TaskId));
+        var total = await filtered.CountAsync(cancellationToken);
         var items = await filtered
             .OrderByDescending(item => item.OccurredAt)
             .ThenByDescending(item => item.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
-            .ToListAsync(cancellationToken)
-            .ConfigureAwait(false);
+            .ToListAsync(cancellationToken);
         return new StoredEventPage(items, total);
     }
 }
