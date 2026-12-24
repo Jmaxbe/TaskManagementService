@@ -22,7 +22,7 @@ public sealed class RabbitMqPublisher : IDisposable
     /// Initializes a new instance of the <see cref="RabbitMqPublisher"/> class.
     /// </summary>
     /// <param name="options"><see cref="RabbitMqOptions"/>.</param>
-    /// <param name="logger"><see cref="RabbitMqPublisher"/>.</param>
+    /// <param name="logger"><see cref="ILogger{RabbitMqPublisher}"/>.</param>
     public RabbitMqPublisher(IOptions<RabbitMqOptions> options, ILogger<RabbitMqPublisher> logger)
     {
         ArgumentNullException.ThrowIfNull(options);

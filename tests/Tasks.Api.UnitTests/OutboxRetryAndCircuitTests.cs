@@ -135,4 +135,27 @@ public sealed class OutboxRetryAndCircuitTests
         Assert.Equal(10, message.AttemptCount);
         Assert.Equal(OutboxStatus.Failed, message.Status);
     }
+
+    /// <summary>
+    /// Verifies an open circuit postpones delivery without consuming a retry.
+    /// </summary>
+    [Fact]
+    public void Defer_DoesNotConsumeRetryBudget()
+    {
+        var logger = new Microsoft.Extensions.Logging.Abstractions.NullLogger<object>();
+        var message = new SyncOutboxMessage
+        {
+            EventId = Guid.NewGuid(),
+            Status = OutboxStatus.Pending,
+            AttemptCount = 4,
+        };
+        var nextAttemptAt = DateTimeOffset.Parse("2026-01-01T00:00:30Z");
+
+        OutboxAttempt.Defer(new OutboxDeferral(message, "HTTP listener circuit is open.", nextAttemptAt, logger, "SyncOutbox"));
+
+        Assert.Equal(4, message.AttemptCount);
+        Assert.Equal(OutboxStatus.Pending, message.Status);
+        Assert.Equal(nextAttemptAt, message.NextAttemptAt);
+        Assert.Equal("HTTP listener circuit is open.", message.LastError);
+    }
 }

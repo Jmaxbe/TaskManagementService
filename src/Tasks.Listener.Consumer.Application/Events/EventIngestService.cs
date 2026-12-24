@@ -21,7 +21,7 @@ public sealed class EventIngestService
     /// <param name="events"><see cref="IStoredEventRepository"/>.</param>
     /// <param name="unitOfWork"><see cref="IUnitOfWork"/>.</param>
     /// <param name="clock"><see cref="IClock"/>.</param>
-    /// <param name="logger"><see cref="EventIngestService"/>.</param>
+    /// <param name="logger"><see cref="ILogger{EventIngestService}"/>.</param>
     public EventIngestService(
         IStoredEventRepository events,
         IUnitOfWork unitOfWork,

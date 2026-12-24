@@ -28,7 +28,7 @@ public sealed class HttpListenerClient
     /// <param name="httpClientFactory"><see cref="IHttpClientFactory"/>.</param>
     /// <param name="tokens"><see cref="ServiceTokenIssuer"/>.</param>
     /// <param name="options"><see cref="EventDeliveryOptions"/>.</param>
-    /// <param name="logger"><see cref="HttpListenerClient"/>.</param>
+    /// <param name="logger"><see cref="ILogger{HttpListenerClient}"/>.</param>
     public HttpListenerClient(
         IHttpClientFactory httpClientFactory,
         ServiceTokenIssuer tokens,
@@ -74,7 +74,7 @@ public sealed class HttpListenerClient
         catch (BrokenCircuitException exception)
         {
             _logger.LogWarning(exception, "HTTP listener circuit is open");
-            return HttpDeliveryKind.TransientFailure;
+            return HttpDeliveryKind.CircuitOpen;
         }
         catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {

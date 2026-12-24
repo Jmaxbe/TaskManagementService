@@ -19,10 +19,45 @@ public sealed record OutboxFailure(
     string Channel);
 
 /// <summary>
+/// Deferred outbox delivery details.
+/// </summary>
+/// <param name="Message"><see cref="OutboxMessage"/>.</param>
+/// <param name="Error">Reason the row was postponed.</param>
+/// <param name="NextAttemptAt">UTC time of the next delivery try.</param>
+/// <param name="Logger"><see cref="ILogger"/>.</param>
+/// <param name="Channel">Channel name for logs.</param>
+public sealed record OutboxDeferral(
+    OutboxMessage Message,
+    string Error,
+    DateTimeOffset NextAttemptAt,
+    ILogger Logger,
+    string Channel);
+
+/// <summary>
 /// Applies retry or terminal failure to an outbox row.
 /// </summary>
 public static class OutboxAttempt
 {
+    /// <summary>
+    /// Postpones a pending row without counting a delivery attempt.
+    /// </summary>
+    /// <param name="deferral"><see cref="OutboxDeferral"/>.</param>
+    public static void Defer(OutboxDeferral deferral)
+    {
+        ArgumentNullException.ThrowIfNull(deferral);
+        ArgumentNullException.ThrowIfNull(deferral.Message);
+        ArgumentNullException.ThrowIfNull(deferral.Logger);
+        var message = deferral.Message;
+        message.LastError = Truncate(deferral.Error);
+        message.NextAttemptAt = deferral.NextAttemptAt;
+        deferral.Logger.LogWarning(
+            "{Channel} event {EventId} deferred until {NextAttemptAt}: {Error}",
+            deferral.Channel,
+            message.EventId,
+            message.NextAttemptAt,
+            message.LastError);
+    }
+
     /// <summary>
     /// Records a failed attempt and schedules retry or marks the row failed.
     /// </summary>

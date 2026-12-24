@@ -19,7 +19,7 @@ public sealed class SyncOutboxWorker : BackgroundService
     /// </summary>
     /// <param name="scopeFactory"><see cref="IServiceScopeFactory"/>.</param>
     /// <param name="options"><see cref="EventDeliveryOptions"/>.</param>
-    /// <param name="logger"><see cref="SyncOutboxWorker"/>.</param>
+    /// <param name="logger"><see cref="ILogger{SyncOutboxWorker}"/>.</param>
     public SyncOutboxWorker(
         IServiceScopeFactory scopeFactory,
         IOptions<EventDeliveryOptions> options,

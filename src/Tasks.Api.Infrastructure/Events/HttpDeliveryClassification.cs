@@ -13,6 +13,9 @@ public enum HttpDeliveryKind
 
     /// <summary>A 4xx contract error that is logged separately and does not trip the circuit.</summary>
     ContractError,
+
+    /// <summary>The circuit is open, so the call was not attempted.</summary>
+    CircuitOpen,
 }
 
 /// <summary>
