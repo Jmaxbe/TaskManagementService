@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Tasks.Listener.Http.Domain</RootNamespace>
+  </PropertyGroup>
+
+</Project>
