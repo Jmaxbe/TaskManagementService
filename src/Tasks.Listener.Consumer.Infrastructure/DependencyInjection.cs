@@ -31,6 +31,8 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException("ConnectionStrings:ListenerConsumer is required.");
 
         services.AddDbContext<ListenerConsumerDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddHealthChecks()
+            .AddDbContextCheck<ListenerConsumerDbContext>("database");
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<TasksApiOptions>(configuration.GetSection(TasksApiOptions.SectionName));
         services.Configure<RabbitMqOptions>(configuration.GetSection(RabbitMqOptions.SectionName));

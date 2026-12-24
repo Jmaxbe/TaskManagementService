@@ -35,6 +35,8 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException("ConnectionStrings:Tasks is required.");
 
         services.AddDbContext<TasksDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddHealthChecks()
+            .AddDbContextCheck<TasksDbContext>("database");
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<SmtpOptions>(configuration.GetSection(SmtpOptions.SectionName));
         services.Configure<AvatarStorageOptions>(configuration.GetSection(AvatarStorageOptions.SectionName));
@@ -62,12 +64,12 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, JwtTokenService>();
         services.AddSingleton<IIdenticonGenerator, IdenticonGenerator>();
         services.AddSingleton<IAvatarUrlBuilder, RelativeAvatarUrlBuilder>();
-        services.AddTransient<IEmailSender, SmtpEmailSender>();
+        services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddScoped<DatabaseInitializer>();
 
         services.AddSingleton<ServiceTokenIssuer>();
         services.AddSingleton<RabbitMqPublisher>();
-        services.AddScoped<HttpListenerClient>();
+        services.AddSingleton<HttpListenerClient>();
         services.AddScoped<SyncOutboxProcessor>();
         services.AddScoped<RabbitOutboxProcessor>();
         AddHttpListenerClient(services, configuration);

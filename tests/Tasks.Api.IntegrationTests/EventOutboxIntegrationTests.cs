@@ -31,7 +31,7 @@ public sealed class EventOutboxIntegrationTests
         var adminClient = _factory.CreateClient();
         var ownerClient = _factory.CreateClient();
         var owner = await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
 
         using var projectResponse = await ownerClient.PostAsJsonAsync(
             "/api/v1/projects",
@@ -112,6 +112,61 @@ public sealed class EventOutboxIntegrationTests
     }
 
     /// <summary>
+    /// Removing a project member writes TaskUpdated and TaskAssigned outbox rows for affected tasks.
+    /// </summary>
+    [Fact]
+    public async Task RemoveMember_WritesTaskUpdatedAndTaskAssignedOutboxRows()
+    {
+        var adminClient = _factory.CreateClient();
+        var ownerClient = _factory.CreateClient();
+        var memberClient = _factory.CreateClient();
+        await ApiTestHelpers.CreateReadyUserAsync(
+            new CreateReadyUserRequest(_factory.Emails, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
+        var member = await ApiTestHelpers.CreateReadyUserAsync(
+            new CreateReadyUserRequest(_factory.Emails, adminClient, memberClient, "Changed12"));
+
+        using var projectResponse = await ownerClient.PostAsJsonAsync(
+            "/api/v1/projects",
+            new { name = $"MemberOutbox-{Guid.NewGuid():N}" });
+        Assert.Equal(HttpStatusCode.Created, projectResponse.StatusCode);
+        var project = await projectResponse.Content.ReadFromJsonAsync<TaskProjectDto>(ApiTestHelpers.JsonOptions);
+        Assert.NotNull(project);
+
+        using var addMember = await ownerClient.PostAsJsonAsync(
+            $"/api/v1/projects/{project.Id}/members",
+            new { userId = member.Id, role = "Member" });
+        Assert.Equal(HttpStatusCode.Created, addMember.StatusCode);
+
+        using var typesResponse = await ownerClient.GetAsync($"/api/v1/projects/{project.Id}/types");
+        var types = await typesResponse.Content.ReadFromJsonAsync<List<TaskWorkflowTypeDto>>(ApiTestHelpers.JsonOptions);
+        Assert.NotNull(types);
+        var type = Assert.Single(types);
+
+        using var createRequest = new HttpRequestMessage(HttpMethod.Post, "/api/v1/tasks")
+        {
+            Content = JsonContent.Create(new
+            {
+                projectId = project.Id,
+                typeId = type.Id,
+                title = "Assigned to member",
+                assigneeId = member.Id,
+                watcherIds = new[] { member.Id },
+            }),
+        };
+        createRequest.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString("N"));
+        using var createdResponse = await ownerClient.SendAsync(createRequest);
+        Assert.Equal(HttpStatusCode.Created, createdResponse.StatusCode);
+        var created = await createdResponse.Content.ReadFromJsonAsync<TaskDetailDto>(ApiTestHelpers.JsonOptions);
+        Assert.NotNull(created);
+
+        using var removeMember = await ownerClient.DeleteAsync($"/api/v1/projects/{project.Id}/members/{member.Id}");
+        Assert.Equal(HttpStatusCode.NoContent, removeMember.StatusCode);
+
+        await AssertOutboxPairAsync(created.Id, "TaskUpdated");
+        await AssertOutboxPairAsync(created.Id, "TaskAssigned", minimumCount: 2);
+    }
+
+    /// <summary>
     /// Verifies visibility batch validation returns ProblemDetails.
     /// </summary>
     [Fact]
@@ -120,7 +175,7 @@ public sealed class EventOutboxIntegrationTests
         var adminClient = _factory.CreateClient();
         var ownerClient = _factory.CreateClient();
         await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
 
         var ids = Enumerable.Range(0, 101).Select(_ => Guid.NewGuid()).ToArray();
         using var response = await ownerClient.PostAsJsonAsync("/api/v1/tasks/visibility", new { taskIds = ids });

@@ -11,7 +11,6 @@ using Tasks.Listener.Http.Auth;
 using Tasks.Listener.Http.Errors;
 using Tasks.Listener.Http.Infrastructure;
 using Tasks.Listener.Http.Infrastructure.Identity;
-using Tasks.Listener.Http.Infrastructure.Persistence;
 using Tasks.Listener.Http.Infrastructure.Seeding;
 using Tasks.Listener.Http.Middleware;
 
@@ -88,8 +87,6 @@ try
     });
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(builder.Configuration);
-    builder.Services.AddHealthChecks()
-        .AddDbContextCheck<ListenerHttpDbContext>("database");
 
     var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
     if (string.IsNullOrWhiteSpace(jwt.SigningKey) || jwt.SigningKey.Length < 32)

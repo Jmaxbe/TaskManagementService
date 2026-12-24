@@ -67,7 +67,7 @@ internal static class ApiTestHelpers
         var created = JsonSerializer.Deserialize<AdminUserDto>(createBody, JsonOptions);
         Assert.NotNull(created);
 
-        var temporaryPassword = request.Factory.Emails.GetTemporaryPassword(email);
+        var temporaryPassword = request.Emails.GetTemporaryPassword(email);
         var firstLogin = await LoginAsync(request.UserClient, email, temporaryPassword);
         UseBearer(request.UserClient, firstLogin.AccessToken);
         using var changeResponse = await request.UserClient.PostAsJsonAsync(
@@ -117,13 +117,13 @@ public sealed record AdminUserDto(Guid Id, string Email, bool MustChangePassword
 /// <summary>
 /// Request to create a user that has already changed the temporary password.
 /// </summary>
-/// <param name="Factory">API factory.</param>
+/// <param name="Emails">Capturing email sender.</param>
 /// <param name="AdminClient">Admin HTTP client.</param>
 /// <param name="UserClient">User HTTP client.</param>
 /// <param name="NewPassword">Password to set after first login.</param>
 /// <param name="CanCreateProjects">Whether the created user may create projects.</param>
 public sealed record CreateReadyUserRequest(
-    TasksApiWebApplicationFactory Factory,
+    CapturingEmailSender Emails,
     HttpClient AdminClient,
     HttpClient UserClient,
     string NewPassword,

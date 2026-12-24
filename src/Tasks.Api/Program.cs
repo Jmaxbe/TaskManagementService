@@ -12,7 +12,6 @@ using Tasks.Api.Auth;
 using Tasks.Api.Errors;
 using Tasks.Api.Infrastructure;
 using Tasks.Api.Infrastructure.Identity;
-using Tasks.Api.Infrastructure.Persistence;
 using Tasks.Api.Infrastructure.Seeding;
 using Tasks.Api.Middleware;
 
@@ -96,8 +95,6 @@ try
 
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(builder.Configuration);
-    builder.Services.AddHealthChecks()
-        .AddDbContextCheck<TasksDbContext>("database");
 
     var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
     if (string.IsNullOrWhiteSpace(jwt.SigningKey) || jwt.SigningKey.Length < 32)

@@ -110,7 +110,7 @@ public sealed class AuthSecurityIntegrationTests
         using var adminClient = _factory.CreateClient();
         using var userClient = _factory.CreateClient();
         await ApiTestHelpers.CreateReadyUserAsync(
-            new CreateReadyUserRequest(_factory, adminClient, userClient, "Changed12"));
+            new CreateReadyUserRequest(_factory.Emails, adminClient, userClient, "Changed12"));
 
         using var listResponse = await userClient.GetAsync("/api/v1/admin/users");
         Assert.Equal(HttpStatusCode.Forbidden, listResponse.StatusCode);

@@ -30,6 +30,8 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException("ConnectionStrings:ListenerHttp is required.");
 
         services.AddDbContext<ListenerHttpDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddHealthChecks()
+            .AddDbContextCheck<ListenerHttpDbContext>("database");
         services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
         services.Configure<TasksApiOptions>(configuration.GetSection(TasksApiOptions.SectionName));
         services.AddScoped<IStoredEventRepository, StoredEventRepository>();

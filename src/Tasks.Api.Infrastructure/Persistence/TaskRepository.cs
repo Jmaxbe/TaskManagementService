@@ -101,7 +101,9 @@ public sealed class TaskRepository : ITaskRepository
     }
 
     /// <inheritdoc />
-    public async Task ClearMemberAssignmentsAsync(ProjectMemberKey key, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ClearedMemberTask>> ClearMemberAssignmentsAsync(
+        ProjectMemberKey key,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(key);
         var tasks = await QueryWithPeople()
@@ -111,8 +113,10 @@ public sealed class TaskRepository : ITaskRepository
                     || task.Watchers.Any(item => item.UserId == key.UserId)))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
+        var cleared = new List<ClearedMemberTask>(tasks.Count);
         foreach (var task in tasks)
         {
+            var previousAssignee = task.AssigneeId;
             if (task.AssigneeId == key.UserId)
             {
                 task.AssigneeId = null;
@@ -131,7 +135,11 @@ public sealed class TaskRepository : ITaskRepository
             {
                 task.Watchers.Remove(watcher);
             }
+
+            cleared.Add(new ClearedMemberTask(task, previousAssignee));
         }
+
+        return cleared;
     }
 
     /// <inheritdoc />

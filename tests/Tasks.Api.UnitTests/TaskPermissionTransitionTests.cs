@@ -64,6 +64,26 @@ public sealed class TaskPermissionTransitionTests
     }
 
     /// <summary>
+    /// A Viewer cannot take an unassigned task, including when they are a watcher.
+    /// A Member who can see the unassigned task may still take it.
+    /// </summary>
+    [Fact]
+    public void CanTake_AllowsMemberAndRejectsViewerWatcher()
+    {
+        var reporter = User();
+        var member = User();
+        var viewer = User();
+        var unassigned = Task(reporter.Id);
+        unassigned.Watchers.Add(new TaskWatcher { UserId = viewer.Id });
+        unassigned.Watchers.Add(new TaskWatcher { UserId = member.Id });
+
+        Assert.True(TaskPermissions.CanTake(Access(member, ProjectRole.Member, unassigned)));
+        Assert.False(TaskPermissions.CanTake(Access(viewer, ProjectRole.Viewer, unassigned)));
+        Assert.True(TaskPermissions.CanView(Access(viewer, ProjectRole.Viewer, unassigned)));
+        Assert.False(TaskPermissions.CanEdit(Access(viewer, ProjectRole.Viewer, unassigned)));
+    }
+
+    /// <summary>
     /// Default workflow allows New to InProgress and rejects New to Done.
     /// </summary>
     [Fact]
