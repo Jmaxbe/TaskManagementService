@@ -27,6 +27,39 @@ public sealed class ProjectRepository : IProjectRepository
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<Project>> ListByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        return await _dbContext.Projects
+            .Where(project => ids.Contains(project.Id))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<ProjectMember>> ListMembersForUserAsync(
+        UserProjectMembershipQuery query,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(query.ProjectIds);
+        if (query.ProjectIds.Count == 0)
+        {
+            return [];
+        }
+
+        return await _dbContext.ProjectMembers
+            .Where(member => member.UserId == query.UserId && query.ProjectIds.Contains(member.ProjectId))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
     public Task<Project?> GetLiveByNormalizedNameAsync(string nameNormalized, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(nameNormalized);

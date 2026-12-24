@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Tasks.Api.Application.Abstractions;
 using Tasks.Api.Application.Users;
 using Tasks.Api.Infrastructure.Avatars;
+using Tasks.Api.Infrastructure.Events;
 using Tasks.Api.Infrastructure.Identity;
 using Tasks.Api.Infrastructure.Mail;
 using Tasks.Api.Infrastructure.Persistence;
@@ -37,7 +39,9 @@ public static class DependencyInjection
         services.Configure<AvatarStorageOptions>(configuration.GetSection(AvatarStorageOptions.SectionName));
         services.Configure<SystemAdminOptions>(configuration.GetSection(SystemAdminOptions.SectionName));
         services.Configure<InviteEmailOptions>(configuration.GetSection(InviteEmailOptions.SectionName));
-        services.AddSingleton(sp => sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<InviteEmailOptions>>().Value);
+        services.Configure<EventDeliveryOptions>(configuration.GetSection(EventDeliveryOptions.SectionName));
+        services.Configure<RabbitMqOptions>(configuration.GetSection(RabbitMqOptions.SectionName));
+        services.AddSingleton(sp => sp.GetRequiredService<IOptions<InviteEmailOptions>>().Value);
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
@@ -47,7 +51,7 @@ public static class DependencyInjection
         services.AddScoped<ITaskRepository, TaskRepository>();
         services.AddScoped<ICommentRepository, CommentRepository>();
         services.AddScoped<IIdempotencyKeyRepository, IdempotencyKeyRepository>();
-        services.AddScoped<ITaskDomainEventSink, NoOpTaskDomainEventSink>();
+        services.AddScoped<ITaskDomainEventSink, OutboxTaskDomainEventSink>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
@@ -57,6 +61,21 @@ public static class DependencyInjection
         services.AddSingleton<IAvatarUrlBuilder, RelativeAvatarUrlBuilder>();
         services.AddTransient<IEmailSender, SmtpEmailSender>();
         services.AddScoped<DatabaseInitializer>();
+
+        services.AddSingleton<ServiceTokenIssuer>();
+        services.AddSingleton<RabbitMqPublisher>();
+        services.AddScoped<HttpListenerClient>();
+        services.AddScoped<SyncOutboxProcessor>();
+        services.AddScoped<RabbitOutboxProcessor>();
+        AddHttpListenerClient(services, configuration);
+
+        var delivery = configuration.GetSection(EventDeliveryOptions.SectionName).Get<EventDeliveryOptions>()
+            ?? new EventDeliveryOptions();
+        if (delivery.WorkersEnabled)
+        {
+            services.AddHostedService<SyncOutboxWorker>();
+            services.AddHostedService<RabbitOutboxWorker>();
+        }
 
         var provider = configuration.GetSection(AvatarStorageOptions.SectionName)["Provider"] ?? "Local";
         if (string.Equals(provider, "S3", StringComparison.OrdinalIgnoreCase))
@@ -69,5 +88,21 @@ public static class DependencyInjection
         }
 
         return services;
+    }
+
+    private static void AddHttpListenerClient(IServiceCollection services, IConfiguration configuration)
+    {
+        var delivery = configuration.GetSection(EventDeliveryOptions.SectionName).Get<EventDeliveryOptions>()
+            ?? new EventDeliveryOptions();
+        var failures = Math.Max(1, delivery.CircuitBreakerFailures);
+        var breakSeconds = Math.Max(1, delivery.CircuitBreakerBreakSeconds);
+        var timeoutSeconds = Math.Max(1, delivery.HttpTimeoutSeconds);
+
+        services.AddHttpClient(HttpListenerClient.HttpClientName, client =>
+            {
+                client.BaseAddress = new Uri(delivery.HttpListenerBaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(timeoutSeconds);
+            })
+            .AddPolicyHandler(HttpListenerCircuitPolicy.Create(failures, TimeSpan.FromSeconds(breakSeconds)));
     }
 }

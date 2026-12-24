@@ -1,0 +1,52 @@
+namespace Tasks.Api.Infrastructure.Events;
+
+/// <summary>
+/// RabbitMQ connection and topology configuration.
+/// </summary>
+public sealed class RabbitMqOptions
+{
+    /// <summary>
+    /// Configuration section name.
+    /// </summary>
+    public const string SectionName = "RabbitMq";
+
+    /// <summary>
+    /// Gets or sets the broker host.
+    /// </summary>
+    public string Host { get; set; } = "localhost";
+
+    /// <summary>
+    /// Gets or sets the broker port.
+    /// </summary>
+    public int Port { get; set; } = 5672;
+
+    /// <summary>
+    /// Gets or sets the user name.
+    /// </summary>
+    public string UserName { get; set; } = "guest";
+
+    /// <summary>
+    /// Gets or sets the password.
+    /// </summary>
+    public string Password { get; set; } = "guest";
+
+    /// <summary>
+    /// Gets or sets the virtual host.
+    /// </summary>
+    public string VirtualHost { get; set; } = "/";
+
+    /// <summary>
+    /// Gets or sets the topic exchange name.
+    /// </summary>
+    public string Exchange { get; set; } = "task.events";
+
+    /// <summary>
+    /// Gets or sets the consumer queue name.
+    /// </summary>
+    public string Queue { get; set; } = "listener.consumer.events";
+
+    /// <summary>
+    /// Gets or sets the routing key used when publishing.
+    /// </summary>
+    public string RoutingKey { get; set; } = "task.event";
+}

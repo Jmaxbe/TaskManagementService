@@ -16,6 +16,24 @@ public interface IProjectRepository
     Task<Project?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Loads projects by identifier, including soft-deleted rows.
+    /// </summary>
+    /// <param name="ids">Project identifiers.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Matching projects.</returns>
+    Task<IReadOnlyList<Project>> ListByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Loads memberships of one user in the given projects.
+    /// </summary>
+    /// <param name="query">User and project identifiers.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Matching memberships.</returns>
+    Task<IReadOnlyList<ProjectMember>> ListMembersForUserAsync(
+        UserProjectMembershipQuery query,
+        CancellationToken cancellationToken);
+
+    /// <summary>
     /// Loads a live project by case-insensitive name.
     /// </summary>
     /// <param name="nameNormalized">Normalized project name.</param>
@@ -76,3 +94,10 @@ public interface IProjectRepository
 /// <param name="ProjectId">Project identifier.</param>
 /// <param name="UserId">User identifier.</param>
 public sealed record ProjectMemberKey(Guid ProjectId, Guid UserId);
+
+/// <summary>
+/// User membership lookup across projects.
+/// </summary>
+/// <param name="UserId">User identifier.</param>
+/// <param name="ProjectIds">Project identifiers.</param>
+public sealed record UserProjectMembershipQuery(Guid UserId, IReadOnlyList<Guid> ProjectIds);

@@ -100,6 +100,81 @@ public sealed class TaskAccessService
     }
 
     /// <summary>
+    /// Determines whether the caller may currently access a task, including a soft-deleted task they can restore.
+    /// </summary>
+    /// <param name="taskId">Task identifier.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns><see langword="true"/> when the task is visible to the caller.</returns>
+    public async Task<bool> CanAccessTaskAsync(Guid taskId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var context = await LoadTaskAsync(
+                    new TaskLoadRequest(taskId, IncludeDeleted: true, RequireLiveProject: true),
+                    cancellationToken)
+                .ConfigureAwait(false);
+            if (TaskPermissions.CanView(context.ToCheck()))
+            {
+                return true;
+            }
+
+            return context.Task.IsDeleted && TaskPermissions.CanDeleteOrRestore(context.ToCheck());
+        }
+        catch (NotFoundAppException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Filters task identifiers to those the caller may currently access.
+    /// </summary>
+    /// <param name="taskIds">Task identifiers.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Visible task identifiers.</returns>
+    public async Task<IReadOnlyList<Guid>> FilterVisibleTaskIdsAsync(
+        IReadOnlyList<Guid> taskIds,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(taskIds);
+        var actor = await RequireUserAsync(cancellationToken).ConfigureAwait(false);
+        var distinct = taskIds.Distinct().ToList();
+        if (distinct.Count == 0)
+        {
+            return [];
+        }
+
+        var tasks = await _tasks.ListByIdsAsync(distinct, cancellationToken).ConfigureAwait(false);
+        var projectIds = tasks.Select(task => task.ProjectId).Distinct().ToList();
+        var projects = (await _projects.ListByIdsAsync(projectIds, cancellationToken).ConfigureAwait(false))
+            .ToDictionary(project => project.Id);
+        var memberships = (await _projects.ListMembersForUserAsync(
+                new UserProjectMembershipQuery(actor.Id, projectIds),
+                cancellationToken)
+            .ConfigureAwait(false))
+            .ToDictionary(member => member.ProjectId);
+
+        var visible = new List<Guid>();
+        foreach (var task in tasks)
+        {
+            if (!projects.TryGetValue(task.ProjectId, out var project) || project.IsDeleted)
+            {
+                continue;
+            }
+
+            memberships.TryGetValue(task.ProjectId, out var membership);
+            var context = new TaskAccessContext(actor, project, membership, task);
+            if (TaskPermissions.CanView(context.ToCheck())
+                || (task.IsDeleted && TaskPermissions.CanDeleteOrRestore(context.ToCheck())))
+            {
+                visible.Add(task.Id);
+            }
+        }
+
+        return visible;
+    }
+
+    /// <summary>
     /// Loads a live project the caller may create a task in.
     /// </summary>
     /// <param name="projectId">Project identifier.</param>
