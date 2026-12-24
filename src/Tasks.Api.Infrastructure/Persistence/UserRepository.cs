@@ -77,4 +77,21 @@ public sealed class UserRepository : IUserRepository
         ArgumentNullException.ThrowIfNull(user);
         await _dbContext.Users.AddAsync(user, cancellationToken).ConfigureAwait(false);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<User>> ListByIdsAsync(
+        IReadOnlyCollection<Guid> ids,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        return await _dbContext.Users
+            .Where(user => ids.Contains(user.Id))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
 }

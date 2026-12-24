@@ -61,7 +61,7 @@ internal static class ApiTestHelpers
         var email = $"user-{Guid.NewGuid():N}@example.com";
         using var createResponse = await request.AdminClient.PostAsJsonAsync(
             "/api/v1/admin/users",
-            new { email, lastName = "Testov", firstName = "Test", canCreateProjects = false });
+            new { email, lastName = "Testov", firstName = "Test", canCreateProjects = request.CanCreateProjects });
         var createBody = await createResponse.Content.ReadAsStringAsync();
         Assert.True(createResponse.IsSuccessStatusCode, createBody);
         var created = JsonSerializer.Deserialize<AdminUserDto>(createBody, JsonOptions);
@@ -121,11 +121,13 @@ public sealed record AdminUserDto(Guid Id, string Email, bool MustChangePassword
 /// <param name="AdminClient">Admin HTTP client.</param>
 /// <param name="UserClient">User HTTP client.</param>
 /// <param name="NewPassword">Password to set after first login.</param>
+/// <param name="CanCreateProjects">Whether the created user may create projects.</param>
 public sealed record CreateReadyUserRequest(
     TasksApiWebApplicationFactory Factory,
     HttpClient AdminClient,
     HttpClient UserClient,
-    string NewPassword);
+    string NewPassword,
+    bool CanCreateProjects = false);
 
 /// <summary>
 /// User that completed the first-login password change.

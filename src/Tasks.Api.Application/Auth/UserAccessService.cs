@@ -54,6 +54,32 @@ public sealed class UserAccessService
     }
 
     /// <summary>
+    /// Ensures the caller is an active user who has already changed the password.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The authenticated user.</returns>
+    public async Task<User> EnsureActiveUserAsync(CancellationToken cancellationToken)
+    {
+        if (!_currentUser.IsAuthenticated)
+        {
+            throw new UnauthorizedAppException();
+        }
+
+        var user = await _users.GetByIdAsync(_currentUser.UserId, cancellationToken).ConfigureAwait(false);
+        if (user is null || !user.IsActive)
+        {
+            throw new UnauthorizedAppException();
+        }
+
+        if (user.MustChangePassword)
+        {
+            throw new PasswordChangeRequiredException();
+        }
+
+        return user;
+    }
+
+    /// <summary>
     /// Ensures the caller is an active system administrator who has changed the password.
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>

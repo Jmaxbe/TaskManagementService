@@ -20,9 +20,22 @@ public sealed class EfUnitOfWork : IUnitOfWork
     }
 
     /// <inheritdoc />
-    public Task<int> SaveChangesAsync(CancellationToken cancellationToken)
+    public async Task<int> SaveChangesAsync(CancellationToken cancellationToken)
     {
-        return _dbContext.SaveChangesAsync(cancellationToken);
+        try
+        {
+            return await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (DbUpdateException exception)
+        {
+            var conflict = PostgresUniqueViolationMapper.TryMap(exception);
+            if (conflict is not null)
+            {
+                throw conflict;
+            }
+
+            throw;
+        }
     }
 
     /// <inheritdoc />

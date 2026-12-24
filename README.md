@@ -2,7 +2,7 @@
 
 Task Management Service on .NET 8. Full requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
-This repository currently contains the solution foundation plus the auth, users, and avatars slice for `Tasks.Api`.
+This repository currently contains the solution foundation plus the auth, users, avatars, and projects/workflow slice for `Tasks.Api`.
 
 ## Prerequisites
 
@@ -61,7 +61,7 @@ Development URLs:
 - Tasks.Listener.Http: [http://localhost:5081/swagger](http://localhost:5081/swagger) and [http://localhost:5081/health](http://localhost:5081/health)
 - Tasks.Listener.Consumer: [http://localhost:5082/swagger](http://localhost:5082/swagger) and [http://localhost:5082/health](http://localhost:5082/health)
 
-## Auth, admin, and avatars
+## Auth, admin, avatars, and projects
 
 On startup `Tasks.Api` applies EF Core migrations to database `tasks` and seeds `SystemAdmin` when missing. Set these environment variables before local run (placeholders are in `.env.example`):
 
@@ -83,4 +83,15 @@ Useful endpoints:
 
 Avatars default to a generated identicon. Custom uploads accept JPEG, PNG, or WebP up to 2 MB. `AvatarStorage:Provider` is `Local` (default) or `S3`. Local files go to `data/avatars`. S3/MinIO uses `AvatarStorage:S3` and creates the bucket at startup if it is missing.
 
-Projects, tasks, comments, and event delivery are not implemented yet.
+`SystemAdmin` or a user with `CanCreateProjects` can create a project with `POST /api/v1/projects`. The creator becomes `Owner`. Creating a project also creates the default type `Task` and copies the global workflow: statuses `New`, `InProgress`, `Done` and transitions `New ↔ InProgress ↔ Done` plus `Done → InProgress`. Project names are unique case-insensitively among live projects. `Owner` can soft-delete and restore a project.
+
+Useful project endpoints:
+
+- `POST/GET /api/v1/projects`, `GET/PUT/DELETE /api/v1/projects/{id}`, `POST /api/v1/projects/{id}/restore`
+- `POST /api/v1/projects/{id}/owner` transfers ownership to an existing member; the previous owner becomes `Admin`
+- `GET/POST /api/v1/projects/{id}/members`, `PATCH/DELETE /api/v1/projects/{id}/members/{userId}`
+- `GET/POST /api/v1/projects/{id}/types`, `GET/PUT/DELETE /api/v1/projects/{id}/types/{typeId}`
+- `GET/POST /api/v1/projects/{id}/types/{typeId}/statuses`, `PUT/DELETE .../statuses/{statusId}`
+- `GET/PUT /api/v1/projects/{id}/types/{typeId}/transitions`
+
+Tasks, comments, and event delivery are not implemented yet.

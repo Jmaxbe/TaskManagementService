@@ -53,4 +53,12 @@ public interface IUserRepository
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when the user is tracked.</returns>
     Task AddAsync(User user, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Loads users by identifier.
+    /// </summary>
+    /// <param name="ids">User identifiers.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Matching users.</returns>
+    Task<IReadOnlyList<User>> ListByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken);
 }

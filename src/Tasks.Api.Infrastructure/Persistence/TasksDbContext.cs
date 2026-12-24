@@ -27,6 +27,31 @@ public sealed class TasksDbContext : DbContext
     /// </summary>
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
+    /// <summary>
+    /// Gets the projects set.
+    /// </summary>
+    public DbSet<Project> Projects => Set<Project>();
+
+    /// <summary>
+    /// Gets the project members set.
+    /// </summary>
+    public DbSet<ProjectMember> ProjectMembers => Set<ProjectMember>();
+
+    /// <summary>
+    /// Gets the task types set.
+    /// </summary>
+    public DbSet<TaskType> TaskTypes => Set<TaskType>();
+
+    /// <summary>
+    /// Gets the task type statuses set.
+    /// </summary>
+    public DbSet<TaskTypeStatus> TaskTypeStatuses => Set<TaskTypeStatus>();
+
+    /// <summary>
+    /// Gets the task type transitions set.
+    /// </summary>
+    public DbSet<TaskTypeTransition> TaskTypeTransitions => Set<TaskTypeTransition>();
+
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
