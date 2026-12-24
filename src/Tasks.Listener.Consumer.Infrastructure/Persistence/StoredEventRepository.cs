@@ -23,7 +23,7 @@ public sealed class StoredEventRepository : IStoredEventRepository
     /// <inheritdoc />
     public Task<StoredEvent?> GetByIdAsync(Guid eventId, CancellationToken cancellationToken)
     {
-        return _dbContext.Events.FirstOrDefaultAsync(item => item.Id == eventId, cancellationToken);
+        return _dbContext.Events.AsNoTracking().FirstOrDefaultAsync(item => item.Id == eventId, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -43,6 +43,7 @@ public sealed class StoredEventRepository : IStoredEventRepository
     public async Task<IReadOnlyList<Guid>> ListDistinctTaskIdsAsync(CancellationToken cancellationToken)
     {
         return await _dbContext.Events
+            .AsNoTracking()
             .Select(item => item.TaskId)
             .Distinct()
             .ToListAsync(cancellationToken)
@@ -60,7 +61,7 @@ public sealed class StoredEventRepository : IStoredEventRepository
             return new StoredEventPage([], 0);
         }
 
-        var filtered = _dbContext.Events.Where(item => query.TaskIds.Contains(item.TaskId));
+        var filtered = _dbContext.Events.AsNoTracking().Where(item => query.TaskIds.Contains(item.TaskId));
         var total = await filtered.CountAsync(cancellationToken).ConfigureAwait(false);
         var items = await filtered
             .OrderByDescending(item => item.OccurredAt)

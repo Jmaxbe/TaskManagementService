@@ -1,3 +1,4 @@
+using BuildingBlocks.Contracts;
 using Microsoft.Extensions.Logging;
 using Tasks.Listener.Consumer.Application.Abstractions;
 using Tasks.Listener.Consumer.Application.Exceptions;
@@ -39,9 +40,11 @@ public sealed class EventQueryService
     {
         ArgumentNullException.ThrowIfNull(request);
         var page = request.Page < 1 ? 1 : request.Page;
-        var pageSize = request.PageSize < 1 ? 20 : Math.Min(request.PageSize, 100);
+        var pageSize = request.PageSize < 1
+            ? EventListRules.DefaultPageSize
+            : Math.Min(request.PageSize, EventListRules.MaxPageSize);
         var taskIds = await _events.ListDistinctTaskIdsAsync(cancellationToken).ConfigureAwait(false);
-        var visibleIds = await _visibility.FilterVisibleAsync(taskIds, cancellationToken).ConfigureAwait(false);
+        var visibleIds = await FilterVisibleInBatchesAsync(taskIds, cancellationToken).ConfigureAwait(false);
         var stored = await _events.ListVisiblePageAsync(
                 new VisibleEventPageQuery(visibleIds.ToList(), page, pageSize),
                 cancellationToken)
@@ -56,7 +59,7 @@ public sealed class EventQueryService
     /// <summary>
     /// Returns one event when the caller may access its task.
     /// </summary>
-    /// <param name="eventId"><see cref="Guid"/>.</param>
+    /// <param name="eventId">Event identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The stored event.</returns>
     public async Task<EventResponse> GetAsync(Guid eventId, CancellationToken cancellationToken)
@@ -81,5 +84,19 @@ public sealed class EventQueryService
 
             return EventMappings.ToResponse(stored);
         }
+    }
+
+    private async Task<IReadOnlyList<Guid>> FilterVisibleInBatchesAsync(
+        IReadOnlyList<Guid> taskIds,
+        CancellationToken cancellationToken)
+    {
+        var visible = new List<Guid>();
+        foreach (var chunk in taskIds.Distinct().Chunk(TaskVisibilityLimits.MaxBatchSize))
+        {
+            var batch = await _visibility.FilterVisibleAsync(chunk, cancellationToken).ConfigureAwait(false);
+            visible.AddRange(batch);
+        }
+
+        return visible;
     }
 }

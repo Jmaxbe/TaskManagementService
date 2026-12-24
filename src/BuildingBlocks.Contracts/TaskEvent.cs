@@ -4,11 +4,11 @@ namespace BuildingBlocks.Contracts;
 /// Shared envelope for task and comment events. Current <see cref="ContractVersion"/> is 1.
 /// </summary>
 /// <typeparam name="TPayload">Event-specific payload type.</typeparam>
-/// <param name="EventId"><see cref="Guid"/>.</param>
-/// <param name="OccurredAt"><see cref="DateTimeOffset"/>.</param>
-/// <param name="ActorUserId"><see cref="Guid"/>.</param>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
-/// <param name="TaskId"><see cref="Guid"/>.</param>
+/// <param name="EventId">Unique event identifier used for listener deduplication.</param>
+/// <param name="OccurredAt">UTC timestamp when the event occurred.</param>
+/// <param name="ActorUserId">User who caused the change.</param>
+/// <param name="ProjectId">Project that owns the task.</param>
+/// <param name="TaskId">Task affected by the event.</param>
 /// <param name="EventType"><see cref="EventType"/>.</param>
 /// <param name="Payload">Event-specific payload.</param>
 /// <param name="ContractVersion">Contract version. Defaults to 1.</param>

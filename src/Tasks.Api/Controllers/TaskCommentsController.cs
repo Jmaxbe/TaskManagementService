@@ -26,7 +26,7 @@ public sealed class TaskCommentsController : ControllerBase
     /// <summary>
     /// Lists live comments of a visible task.
     /// </summary>
-    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="taskId">Task identifier.</param>
     /// <param name="request"><see cref="CommentListRequest"/>.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Paginated comments.</returns>
@@ -45,7 +45,7 @@ public sealed class TaskCommentsController : ControllerBase
     /// <summary>
     /// Adds a comment. Anyone who can see the task may comment.
     /// </summary>
-    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="taskId">Task identifier.</param>
     /// <param name="request"><see cref="CreateCommentRequest"/>.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created comment.</returns>

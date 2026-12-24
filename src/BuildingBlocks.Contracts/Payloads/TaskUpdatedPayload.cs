@@ -5,11 +5,11 @@ namespace BuildingBlocks.Contracts.Payloads;
 /// </summary>
 /// <param name="Title">Updated task title.</param>
 /// <param name="Description">Updated task description.</param>
-/// <param name="TypeId"><see cref="Guid"/>.</param>
-/// <param name="PreviousAssigneeId"><see cref="Guid"/>.</param>
-/// <param name="AssigneeId"><see cref="Guid"/>.</param>
-/// <param name="CoAuthorIds"><see cref="Guid"/>.</param>
-/// <param name="WatcherIds"><see cref="Guid"/>.</param>
+/// <param name="TypeId">Updated task type identifier.</param>
+/// <param name="PreviousAssigneeId">Assignee before the update, if any.</param>
+/// <param name="AssigneeId">Assignee after the update, if any.</param>
+/// <param name="CoAuthorIds">Coauthor user identifiers after the update.</param>
+/// <param name="WatcherIds">Watcher user identifiers after the update.</param>
 public sealed record TaskUpdatedPayload(
     string Title,
     string? Description,

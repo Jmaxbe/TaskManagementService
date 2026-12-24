@@ -10,7 +10,7 @@ public interface IProjectRepository
     /// <summary>
     /// Loads a project by identifier, including soft-deleted rows.
     /// </summary>
-    /// <param name="id"><see cref="Guid"/>.</param>
+    /// <param name="id">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The project, or <see langword="null"/>.</returns>
     Task<Project?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
@@ -18,7 +18,7 @@ public interface IProjectRepository
     /// <summary>
     /// Loads projects by identifier, including soft-deleted rows.
     /// </summary>
-    /// <param name="ids"><see cref="Guid"/>.</param>
+    /// <param name="ids">Project identifiers.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Matching projects.</returns>
     Task<IReadOnlyList<Project>> ListByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
@@ -44,7 +44,7 @@ public interface IProjectRepository
     /// <summary>
     /// Lists live projects. When <paramref name="memberUserId"/> is set, only memberships of that user are returned.
     /// </summary>
-    /// <param name="memberUserId"><see cref="Guid"/>.</param>
+    /// <param name="memberUserId">Optional member filter. <see langword="null"/> returns every live project.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Live projects ordered by name.</returns>
     Task<IReadOnlyList<Project>> ListLiveAsync(Guid? memberUserId, CancellationToken cancellationToken);
@@ -68,7 +68,7 @@ public interface IProjectRepository
     /// <summary>
     /// Lists memberships of a project.
     /// </summary>
-    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Memberships.</returns>
     Task<IReadOnlyList<ProjectMember>> ListMembersAsync(Guid projectId, CancellationToken cancellationToken);
@@ -91,13 +91,13 @@ public interface IProjectRepository
 /// <summary>
 /// Composite membership key.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
-/// <param name="UserId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Project identifier.</param>
+/// <param name="UserId">User identifier.</param>
 public sealed record ProjectMemberKey(Guid ProjectId, Guid UserId);
 
 /// <summary>
 /// User membership lookup across projects.
 /// </summary>
-/// <param name="UserId"><see cref="Guid"/>.</param>
-/// <param name="ProjectIds"><see cref="Guid"/>.</param>
+/// <param name="UserId">User identifier.</param>
+/// <param name="ProjectIds">Project identifiers.</param>
 public sealed record UserProjectMembershipQuery(Guid UserId, IReadOnlyList<Guid> ProjectIds);

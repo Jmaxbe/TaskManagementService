@@ -32,7 +32,7 @@ public interface IIdempotencyKeyRepository
     /// <summary>
     /// Deletes keys whose expiry is at or before the given UTC timestamp.
     /// </summary>
-    /// <param name="utcNow"><see cref="DateTimeOffset"/>.</param>
+    /// <param name="utcNow">Current UTC time.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The number of deleted keys.</returns>
     Task<int> RemoveExpiredAsync(DateTimeOffset utcNow, CancellationToken cancellationToken);
@@ -41,6 +41,6 @@ public interface IIdempotencyKeyRepository
 /// <summary>
 /// User and idempotency key lookup.
 /// </summary>
-/// <param name="UserId"><see cref="Guid"/>.</param>
+/// <param name="UserId">User identifier.</param>
 /// <param name="Key">Idempotency key.</param>
 public sealed record IdempotencyKeyLookup(Guid UserId, string Key);

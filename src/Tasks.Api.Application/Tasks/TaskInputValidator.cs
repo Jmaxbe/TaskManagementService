@@ -176,7 +176,7 @@ public static class TaskInputValidator
     /// <summary>
     /// Deduplicates identifiers while preserving order.
     /// </summary>
-    /// <param name="ids"><see cref="Guid"/>.</param>
+    /// <param name="ids">Raw identifiers.</param>
     /// <returns>Distinct identifiers.</returns>
     public static IReadOnlyList<Guid> DistinctIds(IEnumerable<Guid>? ids)
     {
@@ -249,11 +249,11 @@ public static class TaskInputValidator
 /// </summary>
 /// <param name="Page">1-based page.</param>
 /// <param name="PageSize">Page size.</param>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Optional project filter.</param>
 /// <param name="Status">Optional status identifier or name.</param>
-/// <param name="TypeId"><see cref="Guid"/>.</param>
-/// <param name="AssigneeId"><see cref="Guid"/>.</param>
-/// <param name="ReporterId"><see cref="Guid"/>.</param>
+/// <param name="TypeId">Optional type filter.</param>
+/// <param name="AssigneeId">Optional assignee filter.</param>
+/// <param name="ReporterId">Optional reporter filter.</param>
 /// <param name="Search">Optional search.</param>
 /// <param name="Sort">Sort field.</param>
 /// <param name="SortDescending">Whether sort is descending.</param>
@@ -281,13 +281,13 @@ public sealed record NormalizedCommentListRequest(int Page, int PageSize);
 /// <summary>
 /// Canonical create body used for idempotency hashing.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
-/// <param name="TypeId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Project identifier.</param>
+/// <param name="TypeId">Type identifier.</param>
 /// <param name="Title">Title.</param>
 /// <param name="Description">Optional description.</param>
-/// <param name="AssigneeId"><see cref="Guid"/>.</param>
-/// <param name="CoAuthorIds"><see cref="Guid"/>.</param>
-/// <param name="WatcherIds"><see cref="Guid"/>.</param>
+/// <param name="AssigneeId">Optional assignee.</param>
+/// <param name="CoAuthorIds">Sorted coauthor identifiers.</param>
+/// <param name="WatcherIds">Sorted watcher identifiers.</param>
 public sealed record CreateTaskFingerprint(
     Guid ProjectId,
     Guid TypeId,

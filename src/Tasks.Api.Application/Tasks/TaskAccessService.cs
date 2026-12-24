@@ -43,7 +43,7 @@ public sealed class TaskAccessService
     /// <summary>
     /// Loads a live task the caller may see. Missing, deleted, hidden, or invisible tasks return 404.
     /// </summary>
-    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="taskId">Task identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Task access context.</returns>
     public async Task<TaskAccessContext> RequireVisibleLiveTaskAsync(Guid taskId, CancellationToken cancellationToken)
@@ -61,7 +61,7 @@ public sealed class TaskAccessService
     /// <summary>
     /// Loads a task, including a soft-deleted one, that the caller may restore or inspect for restore.
     /// </summary>
-    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="taskId">Task identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Task access context.</returns>
     public async Task<TaskAccessContext> RequireRestorableTaskAsync(Guid taskId, CancellationToken cancellationToken)
@@ -91,7 +91,7 @@ public sealed class TaskAccessService
     /// <summary>
     /// Loads a task for idempotent create replay, including a soft-deleted task.
     /// </summary>
-    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="taskId">Task identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Task access context.</returns>
     public Task<TaskAccessContext> RequireReplayTaskAsync(Guid taskId, CancellationToken cancellationToken)
@@ -102,7 +102,7 @@ public sealed class TaskAccessService
     /// <summary>
     /// Determines whether the caller may currently access a task, including a soft-deleted task they can restore.
     /// </summary>
-    /// <param name="taskId"><see cref="Guid"/>.</param>
+    /// <param name="taskId">Task identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns><see langword="true"/> when the task is visible to the caller.</returns>
     public async Task<bool> CanAccessTaskAsync(Guid taskId, CancellationToken cancellationToken)
@@ -129,7 +129,7 @@ public sealed class TaskAccessService
     /// <summary>
     /// Filters task identifiers to those the caller may currently access.
     /// </summary>
-    /// <param name="taskIds"><see cref="Guid"/>.</param>
+    /// <param name="taskIds">Task identifiers.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Visible task identifiers.</returns>
     public async Task<IReadOnlyList<Guid>> FilterVisibleTaskIdsAsync(
@@ -177,7 +177,7 @@ public sealed class TaskAccessService
     /// <summary>
     /// Loads a live project the caller may create a task in.
     /// </summary>
-    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Caller, project, and optional membership.</returns>
     public async Task<ProjectAccessContext> RequireCreateAsync(Guid projectId, CancellationToken cancellationToken)
@@ -236,7 +236,7 @@ public sealed class TaskAccessService
 /// <summary>
 /// Whether a deleted task may be loaded.
 /// </summary>
-/// <param name="TaskId"><see cref="Guid"/>.</param>
+/// <param name="TaskId">Task identifier.</param>
 /// <param name="IncludeDeleted">Whether soft-deleted tasks are loaded.</param>
 /// <param name="RequireLiveProject">Whether a soft-deleted project hides the task.</param>
 internal sealed record TaskLoadRequest(Guid TaskId, bool IncludeDeleted, bool RequireLiveProject);

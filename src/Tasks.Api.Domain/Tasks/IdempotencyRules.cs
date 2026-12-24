@@ -44,8 +44,8 @@ public static class IdempotencyRules
     /// <summary>
     /// Determines whether a stored key is still within the retention window.
     /// </summary>
-    /// <param name="expiresAt"><see cref="DateTimeOffset"/>.</param>
-    /// <param name="utcNow"><see cref="DateTimeOffset"/>.</param>
+    /// <param name="expiresAt">Stored expiry timestamp.</param>
+    /// <param name="utcNow">Current UTC time.</param>
     /// <returns><see langword="true"/> when the key is still valid.</returns>
     public static bool IsActive(DateTimeOffset expiresAt, DateTimeOffset utcNow)
     {
@@ -55,7 +55,7 @@ public static class IdempotencyRules
     /// <summary>
     /// Computes the expiry timestamp for a newly stored key.
     /// </summary>
-    /// <param name="createdAt"><see cref="DateTimeOffset"/>.</param>
+    /// <param name="createdAt">UTC creation timestamp.</param>
     /// <returns>Expiry timestamp.</returns>
     public static DateTimeOffset ExpiresAt(DateTimeOffset createdAt)
     {

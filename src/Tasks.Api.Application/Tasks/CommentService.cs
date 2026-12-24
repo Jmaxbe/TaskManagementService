@@ -200,7 +200,7 @@ public sealed class CommentService
 /// <summary>
 /// Comment list command combining the task id and query.
 /// </summary>
-/// <param name="TaskId"><see cref="Guid"/>.</param>
+/// <param name="TaskId">Task identifier.</param>
 /// <param name="Request"><see cref="CommentListRequest"/>.</param>
 public sealed record CommentListQueryCommand(Guid TaskId, CommentListRequest Request);
 

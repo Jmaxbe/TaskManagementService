@@ -36,7 +36,7 @@ public sealed class TaskTypeService
     /// <summary>
     /// Lists types of a visible live project.
     /// </summary>
-    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="projectId">Project identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Types with workflow.</returns>
     public async Task<IEnumerable<TaskTypeResponse>> ListAsync(Guid projectId, CancellationToken cancellationToken)
@@ -473,9 +473,9 @@ public sealed class TaskTypeService
 /// <summary>
 /// Type-name uniqueness check within a project.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Project identifier.</param>
 /// <param name="Name">Candidate name.</param>
-/// <param name="ExcludeTypeId"><see cref="Guid"/>.</param>
+/// <param name="ExcludeTypeId">Type to ignore on update.</param>
 internal sealed record TypeNameCheck(Guid ProjectId, string Name, Guid? ExcludeTypeId);
 
 /// <summary>
@@ -483,7 +483,7 @@ internal sealed record TypeNameCheck(Guid ProjectId, string Name, Guid? ExcludeT
 /// </summary>
 /// <param name="TaskType"><see cref="TaskType"/>.</param>
 /// <param name="Name">Candidate status name.</param>
-/// <param name="ExcludeStatusId"><see cref="Guid"/>.</param>
+/// <param name="ExcludeStatusId">Status to ignore on update.</param>
 internal sealed record StatusNameCheck(TaskType TaskType, string Name, Guid? ExcludeStatusId);
 
 /// <summary>

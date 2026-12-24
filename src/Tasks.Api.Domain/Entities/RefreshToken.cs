@@ -53,7 +53,7 @@ public sealed class RefreshToken
     /// <summary>
     /// Determines whether the token can still be used at the given UTC instant.
     /// </summary>
-    /// <param name="utcNow"><see cref="DateTimeOffset"/>.</param>
+    /// <param name="utcNow">Current UTC time.</param>
     /// <returns><see langword="true"/> when the token is active and unexpired.</returns>
     public bool IsActive(DateTimeOffset utcNow) => !IsRevoked && ExpiresAt > utcNow;
 }

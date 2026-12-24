@@ -8,7 +8,7 @@ namespace Tasks.Api.Infrastructure.Events;
 /// </summary>
 /// <param name="Message"><see cref="OutboxMessage"/>.</param>
 /// <param name="Error">Failure description.</param>
-/// <param name="Now"><see cref="DateTimeOffset"/>.</param>
+/// <param name="Now">Current UTC time.</param>
 /// <param name="Logger"><see cref="ILogger"/>.</param>
 /// <param name="Channel">Channel name for logs.</param>
 public sealed record OutboxFailure(

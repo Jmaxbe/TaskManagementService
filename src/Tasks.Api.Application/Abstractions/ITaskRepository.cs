@@ -10,7 +10,7 @@ public interface ITaskRepository
     /// <summary>
     /// Loads a task by identifier, including people. Soft-deleted rows are included.
     /// </summary>
-    /// <param name="id"><see cref="Guid"/>.</param>
+    /// <param name="id">Task identifier.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The task, or <see langword="null"/>.</returns>
     Task<TaskItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
@@ -18,7 +18,7 @@ public interface ITaskRepository
     /// <summary>
     /// Loads tasks by identifier, including people. Soft-deleted rows are included.
     /// </summary>
-    /// <param name="ids"><see cref="Guid"/>.</param>
+    /// <param name="ids">Task identifiers.</param>
     /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Matching tasks.</returns>
     Task<IReadOnlyList<TaskItem>> ListByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
@@ -74,27 +74,27 @@ public interface ITaskRepository
 /// Replacement people for a task.
 /// </summary>
 /// <param name="Task"><see cref="TaskItem"/>.</param>
-/// <param name="UserIds"><see cref="Guid"/>.</param>
-/// <param name="Now"><see cref="DateTimeOffset"/>.</param>
+/// <param name="UserIds">Replacement user identifiers.</param>
+/// <param name="Now">UTC timestamp.</param>
 public sealed record TaskPeopleReplace(TaskItem Task, IReadOnlyList<Guid> UserIds, DateTimeOffset Now);
 
 /// <summary>
 /// Task whose people were cleared because a project member was removed.
 /// </summary>
 /// <param name="Task"><see cref="TaskItem"/>.</param>
-/// <param name="PreviousAssigneeId"><see cref="Guid"/>.</param>
+/// <param name="PreviousAssigneeId">Assignee before the member was cleared, if any.</param>
 public sealed record ClearedMemberTask(TaskItem Task, Guid? PreviousAssigneeId);
 
 /// <summary>
 /// Permission-aware task list query.
 /// </summary>
-/// <param name="ActorId"><see cref="Guid"/>.</param>
+/// <param name="ActorId">Caller identifier.</param>
 /// <param name="IsSystemAdmin">Whether the caller is a system administrator.</param>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Optional project filter.</param>
 /// <param name="Status">Optional status identifier or name.</param>
-/// <param name="TypeId"><see cref="Guid"/>.</param>
-/// <param name="AssigneeId"><see cref="Guid"/>.</param>
-/// <param name="ReporterId"><see cref="Guid"/>.</param>
+/// <param name="TypeId">Optional type filter.</param>
+/// <param name="AssigneeId">Optional assignee filter.</param>
+/// <param name="ReporterId">Optional reporter filter.</param>
 /// <param name="Search">Optional title or description search.</param>
 /// <param name="Sort">Sort field.</param>
 /// <param name="SortDescending">Whether sort is descending.</param>

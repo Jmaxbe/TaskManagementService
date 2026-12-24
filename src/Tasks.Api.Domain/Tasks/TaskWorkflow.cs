@@ -77,8 +77,8 @@ public static class TaskWorkflow
 /// Transition check against a type workflow.
 /// </summary>
 /// <param name="Transitions"><see cref="TaskTypeTransition"/>.</param>
-/// <param name="FromStatusId"><see cref="Guid"/>.</param>
-/// <param name="ToStatusId"><see cref="Guid"/>.</param>
+/// <param name="FromStatusId">Current status identifier.</param>
+/// <param name="ToStatusId">Requested status identifier.</param>
 public sealed record TaskTransitionCheck(
     IReadOnlyCollection<TaskTypeTransition> Transitions,
     Guid FromStatusId,
@@ -89,7 +89,7 @@ public sealed record TaskTransitionCheck(
 /// </summary>
 /// <param name="Statuses"><see cref="TaskTypeStatus"/>.</param>
 /// <param name="Transitions"><see cref="TaskTypeTransition"/>.</param>
-/// <param name="FromStatusId"><see cref="Guid"/>.</param>
+/// <param name="FromStatusId">Current status identifier.</param>
 public sealed record TaskNextStatusQuery(
     IReadOnlyCollection<TaskTypeStatus> Statuses,
     IReadOnlyCollection<TaskTypeTransition> Transitions,

@@ -229,10 +229,10 @@ public static class TaskPermissions
 /// <summary>
 /// Actor identifier and people on a task.
 /// </summary>
-/// <param name="ActorId"><see cref="Guid"/>.</param>
+/// <param name="ActorId">Actor user identifier.</param>
 /// <param name="Task"><see cref="TaskItem"/>.</param>
-/// <param name="CoAuthorIds"><see cref="Guid"/>.</param>
-/// <param name="WatcherIds"><see cref="Guid"/>.</param>
+/// <param name="CoAuthorIds">Coauthor identifiers.</param>
+/// <param name="WatcherIds">Watcher identifiers.</param>
 public sealed record TaskPeopleCheck(
     Guid ActorId,
     TaskItem Task,
@@ -245,8 +245,8 @@ public sealed record TaskPeopleCheck(
 /// <param name="Actor"><see cref="User"/>.</param>
 /// <param name="Membership"><see cref="ProjectMember"/>.</param>
 /// <param name="Task"><see cref="TaskItem"/>.</param>
-/// <param name="CoAuthorIds"><see cref="Guid"/>.</param>
-/// <param name="WatcherIds"><see cref="Guid"/>.</param>
+/// <param name="CoAuthorIds">Coauthor identifiers.</param>
+/// <param name="WatcherIds">Watcher identifiers.</param>
 public sealed record TaskAccessCheck(
     User Actor,
     ProjectMember? Membership,

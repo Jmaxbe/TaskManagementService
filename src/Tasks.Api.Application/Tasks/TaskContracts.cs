@@ -3,13 +3,13 @@ namespace Tasks.Api.Application.Tasks;
 /// <summary>
 /// Request to create a task.
 /// </summary>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
-/// <param name="TypeId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Owning project identifier.</param>
+/// <param name="TypeId">Task type identifier.</param>
 /// <param name="Title">Title, 1..200 characters.</param>
 /// <param name="Description">Optional description, at most 4000 characters.</param>
-/// <param name="AssigneeId"><see cref="Guid"/>.</param>
-/// <param name="CoAuthorIds"><see cref="Guid"/>.</param>
-/// <param name="WatcherIds"><see cref="Guid"/>.</param>
+/// <param name="AssigneeId">Optional assignee. Must be a project member.</param>
+/// <param name="CoAuthorIds">Optional coauthors. Must be project members.</param>
+/// <param name="WatcherIds">Optional watchers. Must be project members.</param>
 public sealed record CreateTaskRequest(
     Guid? ProjectId,
     Guid? TypeId,
@@ -38,11 +38,11 @@ public sealed record CreateTaskResult(TaskDetailResponse Task, bool Replayed);
 /// </summary>
 /// <param name="Title">Replacement title.</param>
 /// <param name="Description">Replacement description. Empty clears the description.</param>
-/// <param name="TypeId"><see cref="Guid"/>.</param>
-/// <param name="AssigneeId"><see cref="Guid"/>.</param>
+/// <param name="TypeId">Replacement type identifier.</param>
+/// <param name="AssigneeId">Replacement assignee.</param>
 /// <param name="ClearAssignee">When true, removes the assignee.</param>
-/// <param name="CoAuthorIds"><see cref="Guid"/>.</param>
-/// <param name="WatcherIds"><see cref="Guid"/>.</param>
+/// <param name="CoAuthorIds">Replacement coauthors.</param>
+/// <param name="WatcherIds">Replacement watchers.</param>
 public sealed record UpdateTaskRequest(
     string? Title,
     string? Description,
@@ -55,20 +55,20 @@ public sealed record UpdateTaskRequest(
 /// <summary>
 /// Update command combining the route id and body.
 /// </summary>
-/// <param name="TaskId"><see cref="Guid"/>.</param>
+/// <param name="TaskId">Task identifier.</param>
 /// <param name="Body"><see cref="UpdateTaskRequest"/>.</param>
 public sealed record UpdateTaskCommand(Guid TaskId, UpdateTaskRequest Body);
 
 /// <summary>
 /// Request to change task status.
 /// </summary>
-/// <param name="StatusId"><see cref="Guid"/>.</param>
+/// <param name="StatusId">Target status identifier.</param>
 public sealed record ChangeTaskStatusRequest(Guid? StatusId);
 
 /// <summary>
 /// Status-change command combining the route id and body.
 /// </summary>
-/// <param name="TaskId"><see cref="Guid"/>.</param>
+/// <param name="TaskId">Task identifier.</param>
 /// <param name="Body"><see cref="ChangeTaskStatusRequest"/>.</param>
 public sealed record ChangeTaskStatusCommand(Guid TaskId, ChangeTaskStatusRequest Body);
 
@@ -77,11 +77,11 @@ public sealed record ChangeTaskStatusCommand(Guid TaskId, ChangeTaskStatusReques
 /// </summary>
 /// <param name="Page">1-based page.</param>
 /// <param name="PageSize">Page size, default 20, max 100.</param>
-/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="ProjectId">Optional project filter.</param>
 /// <param name="Status">Optional status identifier or name.</param>
-/// <param name="TypeId"><see cref="Guid"/>.</param>
-/// <param name="AssigneeId"><see cref="Guid"/>.</param>
-/// <param name="ReporterId"><see cref="Guid"/>.</param>
+/// <param name="TypeId">Optional type filter.</param>
+/// <param name="AssigneeId">Optional assignee filter.</param>
+/// <param name="ReporterId">Optional reporter filter.</param>
 /// <param name="Search">Optional title or description search.</param>
 /// <param name="Sort">Sort field: createdAt, updatedAt, title, status, or assignee.</param>
 /// <param name="SortDir">Optional sort direction: asc or desc.</param>
@@ -102,7 +102,7 @@ public sealed record TaskListRequest(
 /// <summary>
 /// Compact person shown on list items and the task card.
 /// </summary>
-/// <param name="Id"><see cref="Guid"/>.</param>
+/// <param name="Id">User identifier.</param>
 /// <param name="Email">Email address.</param>
 /// <param name="DisplayName">Formatted display name.</param>
 /// <param name="AvatarUrl">Avatar URL.</param>
@@ -111,7 +111,7 @@ public sealed record TaskPersonResponse(Guid Id, string Email, string DisplayNam
 /// <summary>
 /// Status summary.
 /// </summary>
-/// <param name="Id"><see cref="Guid"/>.</param>
+/// <param name="Id">Status identifier.</param>
 /// <param name="Name">Status name.</param>
 /// <param name="IsFinal">Whether the status is final.</param>
 public sealed record TaskStatusResponse(Guid Id, string Name, bool IsFinal);
@@ -119,11 +119,11 @@ public sealed record TaskStatusResponse(Guid Id, string Name, bool IsFinal);
 /// <summary>
 /// Compact task list item.
 /// </summary>
-/// <param name="Id"><see cref="Guid"/>.</param>
+/// <param name="Id">Task identifier.</param>
 /// <param name="Title">Title.</param>
 /// <param name="Status"><see cref="TaskStatusResponse"/>.</param>
-/// <param name="CreatedAt"><see cref="DateTimeOffset"/>.</param>
-/// <param name="UpdatedAt"><see cref="DateTimeOffset"/>.</param>
+/// <param name="CreatedAt">UTC creation timestamp.</param>
+/// <param name="UpdatedAt">UTC last-update timestamp.</param>
 /// <param name="DisplayUser"><see cref="TaskPersonResponse"/>.</param>
 public sealed record TaskListItemResponse(
     Guid Id,
@@ -163,14 +163,14 @@ public sealed record TaskListResponse(
 /// <summary>
 /// Project summary on the task card.
 /// </summary>
-/// <param name="Id"><see cref="Guid"/>.</param>
+/// <param name="Id">Project identifier.</param>
 /// <param name="Name">Project name.</param>
 public sealed record TaskProjectResponse(Guid Id, string Name);
 
 /// <summary>
 /// Type summary on the task card.
 /// </summary>
-/// <param name="Id"><see cref="Guid"/>.</param>
+/// <param name="Id">Type identifier.</param>
 /// <param name="Name">Type name.</param>
 public sealed record TaskTypeSummaryResponse(Guid Id, string Name);
 
@@ -196,7 +196,7 @@ public sealed record TaskAllowedActionsResponse(
 /// <summary>
 /// Full task card.
 /// </summary>
-/// <param name="Id"><see cref="Guid"/>.</param>
+/// <param name="Id">Task identifier.</param>
 /// <param name="Title">Title.</param>
 /// <param name="Description">Optional description.</param>
 /// <param name="Project"><see cref="TaskProjectResponse"/>.</param>
@@ -206,8 +206,8 @@ public sealed record TaskAllowedActionsResponse(
 /// <param name="Assignee"><see cref="TaskPersonResponse"/>.</param>
 /// <param name="CoAuthors"><see cref="TaskPersonResponse"/>.</param>
 /// <param name="Watchers"><see cref="TaskPersonResponse"/>.</param>
-/// <param name="CreatedAt"><see cref="DateTimeOffset"/>.</param>
-/// <param name="UpdatedAt"><see cref="DateTimeOffset"/>.</param>
+/// <param name="CreatedAt">UTC creation timestamp.</param>
+/// <param name="UpdatedAt">UTC last-update timestamp.</param>
 /// <param name="AllowedActions"><see cref="TaskAllowedActionsResponse"/>.</param>
 /// <param name="AllowedNextStatuses"><see cref="TaskStatusResponse"/>.</param>
 /// <param name="Comments"><see cref="CommentListResponse"/>.</param>
@@ -243,7 +243,7 @@ public sealed record UpdateCommentRequest(string? Body);
 /// <summary>
 /// Create-comment command.
 /// </summary>
-/// <param name="TaskId"><see cref="Guid"/>.</param>
+/// <param name="TaskId">Task identifier.</param>
 /// <param name="Body"><see cref="CreateCommentRequest"/>.</param>
 public sealed record CreateCommentCommand(Guid TaskId, CreateCommentRequest Body);
 
@@ -257,8 +257,8 @@ public sealed record UpdateCommentCommand(CommentRoute Route, UpdateCommentReque
 /// <summary>
 /// Task and comment identifiers from the route.
 /// </summary>
-/// <param name="TaskId"><see cref="Guid"/>.</param>
-/// <param name="CommentId"><see cref="Guid"/>.</param>
+/// <param name="TaskId">Task identifier.</param>
+/// <param name="CommentId">Comment identifier.</param>
 public sealed record CommentRoute(Guid TaskId, Guid CommentId);
 
 /// <summary>
@@ -271,12 +271,12 @@ public sealed record CommentListRequest(int? Page, int? PageSize);
 /// <summary>
 /// Comment payload.
 /// </summary>
-/// <param name="Id"><see cref="Guid"/>.</param>
-/// <param name="TaskId"><see cref="Guid"/>.</param>
+/// <param name="Id">Comment identifier.</param>
+/// <param name="TaskId">Task identifier.</param>
 /// <param name="Author"><see cref="TaskPersonResponse"/>.</param>
 /// <param name="Body">Comment body.</param>
-/// <param name="CreatedAt"><see cref="DateTimeOffset"/>.</param>
-/// <param name="UpdatedAt"><see cref="DateTimeOffset"/>.</param>
+/// <param name="CreatedAt">UTC creation timestamp.</param>
+/// <param name="UpdatedAt">UTC last-update timestamp.</param>
 public sealed record CommentResponse(
     Guid Id,
     Guid TaskId,

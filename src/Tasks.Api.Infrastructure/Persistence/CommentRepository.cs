@@ -30,7 +30,7 @@ public sealed class CommentRepository : ICommentRepository
     public async Task<CommentListPage> ListLiveAsync(CommentListQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var live = _dbContext.Comments.Where(comment => comment.TaskId == query.TaskId && comment.DeletedAt == null);
+        var live = _dbContext.Comments.AsNoTracking().Where(comment => comment.TaskId == query.TaskId && comment.DeletedAt == null);
         var total = await live.CountAsync(cancellationToken).ConfigureAwait(false);
         var items = await live
             .OrderBy(comment => comment.CreatedAt)
