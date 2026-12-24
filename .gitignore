@@ -1,0 +1,36 @@
+## .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+*.swp
+
+## Build
+artifacts/
+TestResults/
+coverage/
+*.coverage
+*.nupkg
+
+## Logs and local env
+logs/
+*.log
+.env
+.env.*
+!.env.example
+
+## Avatars and compose data
+data/
+**/avatars/
+docker/data/
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store
