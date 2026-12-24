@@ -5,7 +5,8 @@ namespace Tasks.Api.IntegrationTests;
 /// <summary>
 /// Integration tests for the Tasks API health endpoint.
 /// </summary>
-public sealed class HealthEndpointTests : IClassFixture<TasksApiWebApplicationFactory>
+[Collection(ApiCollection.Name)]
+public sealed class HealthEndpointTests
 {
     private readonly TasksApiWebApplicationFactory _factory;
 

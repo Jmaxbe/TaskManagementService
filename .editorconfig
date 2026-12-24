@@ -18,3 +18,10 @@ dotnet_sort_system_directives_first = true
 csharp_style_namespace_declarations = file_scoped:warning
 csharp_prefer_braces = true:warning
 dotnet_diagnostic.IDE0005.severity = warning
+
+[**/Persistence/Migrations/*.cs]
+generated_code = true
+dotnet_diagnostic.CS1591.severity = none
+dotnet_diagnostic.IDE0005.severity = none
+csharp_style_namespace_declarations = block_scoped:silent
+dotnet_diagnostic.SA1600.severity = none

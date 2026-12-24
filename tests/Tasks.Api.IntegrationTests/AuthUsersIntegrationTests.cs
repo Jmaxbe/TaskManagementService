@@ -1,0 +1,187 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+
+namespace Tasks.Api.IntegrationTests;
+
+/// <summary>
+/// Integration tests for authentication, user administration, and search.
+/// </summary>
+[Collection(ApiCollection.Name)]
+[Trait("Category", "Integration")]
+public sealed class AuthUsersIntegrationTests
+{
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+    };
+
+    private readonly TasksApiWebApplicationFactory _factory;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AuthUsersIntegrationTests"/> class.
+    /// </summary>
+    /// <param name="factory">API host with PostgreSQL.</param>
+    public AuthUsersIntegrationTests(TasksApiWebApplicationFactory factory)
+    {
+        _factory = factory;
+    }
+
+    /// <summary>
+    /// Covers seed admin login, invite, first-login password change, refresh rotation, suggest, and deactivate.
+    /// </summary>
+    [Fact]
+    public async Task AuthUsers_SeedInviteChangePasswordRefreshSuggestDeactivate()
+    {
+        using var client = _factory.CreateClient();
+        var adminTokens = await LoginAsync(client, TasksApiWebApplicationFactory.AdminEmail, TasksApiWebApplicationFactory.AdminPassword);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", adminTokens.AccessToken);
+
+        using var meResponse = await client.GetAsync("/api/v1/auth/me");
+        Assert.Equal(HttpStatusCode.OK, meResponse.StatusCode);
+        var adminMe = await meResponse.Content.ReadFromJsonAsync<MeDto>(JsonOptions);
+        Assert.NotNull(adminMe);
+        Assert.True(adminMe.IsSystemAdmin);
+        Assert.False(adminMe.MustChangePassword);
+
+        var email = $"user-{Guid.NewGuid():N}@example.com";
+        using var createResponse = await client.PostAsJsonAsync(
+            "/api/v1/admin/users",
+            new
+            {
+                email,
+                lastName = "Ivanov",
+                firstName = "Ivan",
+                middleName = "Ivanovich",
+                canCreateProjects = false,
+            });
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+        var createdJson = await createResponse.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("Temporary password", createdJson, StringComparison.OrdinalIgnoreCase);
+        var created = JsonSerializer.Deserialize<AdminUserDto>(createdJson, JsonOptions);
+        Assert.NotNull(created);
+        Assert.Equal(email, created.Email);
+        Assert.True(created.MustChangePassword);
+
+        var temporaryPassword = _factory.Emails.GetTemporaryPassword(email);
+        using var userClient = _factory.CreateClient();
+        var firstLogin = await LoginAsync(userClient, email, temporaryPassword);
+        userClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", firstLogin.AccessToken);
+
+        using var blocked = await userClient.GetAsync("/api/v1/users/suggest?q=iv");
+        Assert.Equal(HttpStatusCode.Forbidden, blocked.StatusCode);
+        var blockedBody = await blocked.Content.ReadAsStringAsync();
+        Assert.Contains("password_change_required", blockedBody, StringComparison.Ordinal);
+
+        using var userMeResponse = await userClient.GetAsync("/api/v1/auth/me");
+        Assert.Equal(HttpStatusCode.OK, userMeResponse.StatusCode);
+        var userMe = await userMeResponse.Content.ReadFromJsonAsync<MeDto>(JsonOptions);
+        Assert.NotNull(userMe);
+        Assert.True(userMe.MustChangePassword);
+
+        const string newPassword = "Changed12";
+        using var changeResponse = await userClient.PostAsJsonAsync(
+            "/api/v1/auth/change-password",
+            new { currentPassword = temporaryPassword, newPassword });
+        Assert.Equal(HttpStatusCode.NoContent, changeResponse.StatusCode);
+
+        using var afterChangeMe = await userClient.GetAsync("/api/v1/auth/me");
+        var changedMe = await afterChangeMe.Content.ReadFromJsonAsync<MeDto>(JsonOptions);
+        Assert.NotNull(changedMe);
+        Assert.False(changedMe.MustChangePassword);
+
+        var afterChangeLogin = await LoginAsync(userClient, email, newPassword);
+        var rotated = await RefreshAsync(userClient, afterChangeLogin.RefreshToken);
+        Assert.NotEqual(afterChangeLogin.RefreshToken, rotated.RefreshToken);
+        using var reuseOld = await userClient.PostAsJsonAsync(
+            "/api/v1/auth/refresh",
+            new { refreshToken = afterChangeLogin.RefreshToken });
+        Assert.Equal(HttpStatusCode.Unauthorized, reuseOld.StatusCode);
+
+        var secondRotation = await RefreshAsync(userClient, rotated.RefreshToken);
+        Assert.False(string.IsNullOrWhiteSpace(secondRotation.AccessToken));
+
+        userClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", secondRotation.AccessToken);
+        using var suggestResponse = await userClient.GetAsync("/api/v1/users/suggest?q=iva");
+        Assert.Equal(HttpStatusCode.OK, suggestResponse.StatusCode);
+        var suggestions = await suggestResponse.Content.ReadFromJsonAsync<List<SuggestDto>>(JsonOptions);
+        Assert.NotNull(suggestions);
+        Assert.Contains(suggestions, item => item.Email == email);
+
+        using var lookupResponse = await userClient.GetAsync($"/api/v1/users?email={Uri.EscapeDataString(email)}");
+        Assert.Equal(HttpStatusCode.OK, lookupResponse.StatusCode);
+
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", adminTokens.AccessToken);
+        using var deactivateResponse = await client.PatchAsJsonAsync(
+            $"/api/v1/admin/users/{created.Id}",
+            new { isActive = false });
+        Assert.Equal(HttpStatusCode.OK, deactivateResponse.StatusCode);
+
+        using var loginDeactivated = await userClient.PostAsJsonAsync(
+            "/api/v1/auth/login",
+            new { email, password = newPassword });
+        Assert.Equal(HttpStatusCode.Unauthorized, loginDeactivated.StatusCode);
+
+        using var refreshDeactivated = await userClient.PostAsJsonAsync(
+            "/api/v1/auth/refresh",
+            new { refreshToken = secondRotation.RefreshToken });
+        Assert.Equal(HttpStatusCode.Unauthorized, refreshDeactivated.StatusCode);
+    }
+
+    /// <summary>
+    /// SMTP failure prevents user creation and returns 503.
+    /// </summary>
+    [Fact]
+    public async Task CreateUser_WhenSmtpFails_ReturnsServiceUnavailable()
+    {
+        using var client = _factory.CreateClient();
+        var adminTokens = await LoginAsync(client, TasksApiWebApplicationFactory.AdminEmail, TasksApiWebApplicationFactory.AdminPassword);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", adminTokens.AccessToken);
+
+        _factory.Emails.Fail = true;
+        try
+        {
+            var email = $"smtp-fail-{Guid.NewGuid():N}@example.com";
+            using var createResponse = await client.PostAsJsonAsync(
+                "/api/v1/admin/users",
+                new { email, lastName = "Petrov", firstName = "Petr", canCreateProjects = false });
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, createResponse.StatusCode);
+
+            using var lookup = await client.GetAsync($"/api/v1/users?email={Uri.EscapeDataString(email)}");
+            Assert.Equal(HttpStatusCode.NotFound, lookup.StatusCode);
+        }
+        finally
+        {
+            _factory.Emails.Fail = false;
+        }
+    }
+
+    private static async Task<TokenDto> LoginAsync(HttpClient client, string email, string password)
+    {
+        using var response = await client.PostAsJsonAsync("/api/v1/auth/login", new { email, password });
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(response.IsSuccessStatusCode, body);
+        var tokens = JsonSerializer.Deserialize<TokenDto>(body, JsonOptions);
+        Assert.NotNull(tokens);
+        return tokens;
+    }
+
+    private static async Task<TokenDto> RefreshAsync(HttpClient client, string refreshToken)
+    {
+        using var response = await client.PostAsJsonAsync("/api/v1/auth/refresh", new { refreshToken });
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(response.IsSuccessStatusCode, body);
+        var tokens = JsonSerializer.Deserialize<TokenDto>(body, JsonOptions);
+        Assert.NotNull(tokens);
+        return tokens;
+    }
+
+    private sealed record TokenDto(string AccessToken, string RefreshToken, int ExpiresIn, string TokenType);
+
+    private sealed record MeDto(Guid Id, string Email, bool MustChangePassword, bool IsSystemAdmin);
+
+    private sealed record AdminUserDto(Guid Id, string Email, bool MustChangePassword);
+
+    private sealed record SuggestDto(Guid Id, string Email, string DisplayName, string AvatarUrl);
+}
