@@ -1,24 +1,24 @@
 namespace Tasks.Api.Application.Abstractions;
 
 /// <summary>
-/// Checks whether live tasks still reference a type or status.
+/// Checks whether any task row, including soft-deleted tasks, still references a type or status.
 /// </summary>
 public interface ITaskExistenceChecker
 {
     /// <summary>
-    /// Determines whether the type has live tasks.
+    /// Determines whether any task references the type.
     /// </summary>
     /// <param name="typeId">Type identifier.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns><see langword="true"/> when live tasks exist.</returns>
+    /// <returns><see langword="true"/> when any task row references the type.</returns>
     Task<bool> HasLiveTasksForTypeAsync(Guid typeId, CancellationToken cancellationToken);
 
     /// <summary>
-    /// Determines whether the status has live tasks.
+    /// Determines whether any task references the status.
     /// </summary>
     /// <param name="query">Type and status identifiers.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns><see langword="true"/> when live tasks exist.</returns>
+    /// <returns><see langword="true"/> when any task row references the status.</returns>
     Task<bool> HasLiveTasksForStatusAsync(TaskStatusUsageQuery query, CancellationToken cancellationToken);
 }
 

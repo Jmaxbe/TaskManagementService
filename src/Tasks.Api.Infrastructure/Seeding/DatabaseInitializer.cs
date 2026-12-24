@@ -20,6 +20,7 @@ public sealed class DatabaseInitializer
     private readonly IClock _clock;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IIdempotencyKeyRepository _idempotency;
     private readonly ILogger<DatabaseInitializer> _logger;
 
     /// <summary>
@@ -33,6 +34,7 @@ public sealed class DatabaseInitializer
         IClock clock,
         IPasswordHasher passwordHasher,
         IUnitOfWork unitOfWork,
+        IIdempotencyKeyRepository idempotency,
         ILogger<DatabaseInitializer> logger)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -43,6 +45,7 @@ public sealed class DatabaseInitializer
         _clock = clock;
         _passwordHasher = passwordHasher;
         _unitOfWork = unitOfWork;
+        _idempotency = idempotency;
         _logger = logger;
     }
 
@@ -56,6 +59,7 @@ public sealed class DatabaseInitializer
         await _dbContext.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
         await _storage.EnsureReadyAsync(cancellationToken).ConfigureAwait(false);
         await SeedSystemAdminAsync(cancellationToken).ConfigureAwait(false);
+        await RemoveExpiredIdempotencyKeysAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private async Task SeedSystemAdminAsync(CancellationToken cancellationToken)
@@ -99,5 +103,17 @@ public sealed class DatabaseInitializer
         await _users.AddAsync(admin, cancellationToken).ConfigureAwait(false);
         await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         _logger.LogInformation("Seeded system administrator {Email}", email);
+    }
+
+    private async Task RemoveExpiredIdempotencyKeysAsync(CancellationToken cancellationToken)
+    {
+        var removed = await _idempotency.RemoveExpiredAsync(_clock.UtcNow, cancellationToken).ConfigureAwait(false);
+        if (removed == 0)
+        {
+            return;
+        }
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        _logger.LogInformation("Removed {Count} expired idempotency keys", removed);
     }
 }

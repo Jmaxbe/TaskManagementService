@@ -40,6 +40,11 @@ public static class PostgresUniqueViolationMapper
     public const string TaskTypeNameIndex = "IX_task_types_ProjectId_NameNormalized";
 
     /// <summary>
+    /// Unique idempotency key per user.
+    /// </summary>
+    public const string IdempotencyUserKeyIndex = "IX_idempotency_keys_UserId_Key";
+
+    /// <summary>
     /// Attempts to map a database update failure to a conflict exception.
     /// </summary>
     /// <param name="exception">EF Core update failure.</param>
@@ -65,6 +70,7 @@ public static class PostgresUniqueViolationMapper
             StatusNameIndex => "A status with this name already exists on the type.",
             InitialStatusIndex => "A type can have only one initial status.",
             TaskTypeNameIndex => "A type with this name already exists in the project.",
+            IdempotencyUserKeyIndex => "The Idempotency-Key is already in use.",
             _ => "The request conflicts with existing data.",
         };
     }

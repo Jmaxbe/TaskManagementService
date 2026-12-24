@@ -12,6 +12,7 @@ public sealed class ProjectMemberService
 {
     private readonly IProjectRepository _projects;
     private readonly IUserRepository _users;
+    private readonly ITaskRepository _tasks;
     private readonly IAvatarUrlBuilder _avatarUrls;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IClock _clock;
@@ -23,6 +24,7 @@ public sealed class ProjectMemberService
     public ProjectMemberService(
         IProjectRepository projects,
         IUserRepository users,
+        ITaskRepository tasks,
         IAvatarUrlBuilder avatarUrls,
         IUnitOfWork unitOfWork,
         IClock clock,
@@ -30,6 +32,7 @@ public sealed class ProjectMemberService
     {
         _projects = projects;
         _users = users;
+        _tasks = tasks;
         _avatarUrls = avatarUrls;
         _unitOfWork = unitOfWork;
         _clock = clock;
@@ -129,7 +132,8 @@ public sealed class ProjectMemberService
     }
 
     /// <summary>
-    /// Removes a member. The owner cannot be removed.
+    /// Removes a member and clears that user from assignee, coauthor, and watcher on all project tasks.
+    /// The owner cannot be removed.
     /// </summary>
     /// <param name="command">Project and user identifiers.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -147,6 +151,9 @@ public sealed class ProjectMemberService
             throw new ConflictAppException("The project owner cannot be removed.");
         }
 
+        await _tasks.ClearMemberAssignmentsAsync(
+            new ProjectMemberKey(context.Project.Id, member.UserId),
+            cancellationToken).ConfigureAwait(false);
         _projects.RemoveMember(member);
         context.Project.UpdatedAt = _clock.UtcNow;
         await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

@@ -31,6 +31,13 @@ public sealed class TaskTypeRepository : ITaskTypeRepository
     }
 
     /// <inheritdoc />
+    public Task<TaskType?> GetByTypeIdAsync(Guid typeId, CancellationToken cancellationToken)
+    {
+        return QueryWithWorkflow()
+            .FirstOrDefaultAsync(type => type.Id == typeId, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public Task<TaskType?> GetByNormalizedNameAsync(TaskTypeNameQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
