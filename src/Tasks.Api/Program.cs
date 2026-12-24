@@ -11,6 +11,7 @@ using Tasks.Api.Auth;
 using Tasks.Api.Errors;
 using Tasks.Api.Infrastructure;
 using Tasks.Api.Infrastructure.Identity;
+using Tasks.Api.Infrastructure.Persistence;
 using Tasks.Api.Infrastructure.Seeding;
 using Tasks.Api.Middleware;
 
@@ -45,7 +46,6 @@ try
 
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<AppExceptionHandler>();
-    builder.Services.AddHealthChecks();
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
     builder.Services.AddControllers();
@@ -85,6 +85,8 @@ try
 
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(builder.Configuration);
+    builder.Services.AddHealthChecks()
+        .AddDbContextCheck<TasksDbContext>("database");
 
     var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
     if (string.IsNullOrWhiteSpace(jwt.SigningKey) || jwt.SigningKey.Length < 32)
@@ -126,11 +128,17 @@ try
     }
 
     app.UseMiddleware<CorrelationIdMiddleware>();
+    app.UseMiddleware<ProjectIdEnrichmentMiddleware>();
     app.UseSerilogRequestLogging(options =>
     {
         options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
         {
             diagnosticContext.Set("UserId", HttpUserId.From(httpContext));
+            var projectId = HttpProjectId.From(httpContext);
+            if (projectId is not null)
+            {
+                diagnosticContext.Set("ProjectId", projectId);
+            }
         };
     });
     app.UseExceptionHandler();

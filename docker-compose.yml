@@ -3,8 +3,8 @@ services:
     image: postgres:16
     container_name: tasks-postgres
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: tasks
     ports:
       - "5432:5432"
@@ -12,7 +12,7 @@ services:
       - postgres-data:/var/lib/postgresql/data
       - ./docker/postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -20,6 +20,9 @@ services:
   rabbitmq:
     image: rabbitmq:3-management
     container_name: tasks-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-tasks}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-tasks}
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -35,20 +38,150 @@ services:
     ports:
       - "1025:1025"
       - "8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   minio:
-    image: minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest
     container_name: tasks-minio
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: minio123
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minio123}
     ports:
       - "9000:9000"
       - "9001:9001"
     volumes:
       - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  listener-http:
+    build:
+      context: .
+      dockerfile: src/Tasks.Listener.Http/Dockerfile
+    container_name: tasks-listener-http
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__ListenerHttp: Host=postgres;Port=5432;Database=listener_http;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      Jwt__Issuer: ${Jwt__Issuer:-Tasks.Api}
+      Jwt__UserAudience: ${Jwt__UserAudience:-Tasks.Api}
+      Jwt__ServiceAudience: ${Jwt__ServiceAudience:-tasks-listener}
+      Jwt__SigningKey: ${Jwt__SigningKey:-local-dev-signing-key-at-least-32-chars}
+      TasksApi__BaseUrl: http://tasks-api:8080
+    ports:
+      - "5081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  listener-consumer:
+    build:
+      context: .
+      dockerfile: src/Tasks.Listener.Consumer/Dockerfile
+    container_name: tasks-listener-consumer
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__ListenerConsumer: Host=postgres;Port=5432;Database=listener_consumer;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      Jwt__Issuer: ${Jwt__Issuer:-Tasks.Api}
+      Jwt__UserAudience: ${Jwt__UserAudience:-Tasks.Api}
+      Jwt__SigningKey: ${Jwt__SigningKey:-local-dev-signing-key-at-least-32-chars}
+      TasksApi__BaseUrl: http://tasks-api:8080
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: ${RABBITMQ_DEFAULT_USER:-tasks}
+      RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS:-tasks}
+      RabbitMq__VirtualHost: /
+      RabbitMq__ConsumerEnabled: "true"
+    ports:
+      - "5082:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  tasks-api:
+    build:
+      context: .
+      dockerfile: src/Tasks.Api/Dockerfile
+    container_name: tasks-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Tasks: Host=postgres;Port=5432;Database=tasks;Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-postgres}
+      Jwt__Issuer: ${Jwt__Issuer:-Tasks.Api}
+      Jwt__Audience: ${Jwt__Audience:-Tasks.Api}
+      Jwt__AccessTokenMinutes: ${Jwt__AccessTokenMinutes:-15}
+      Jwt__RefreshTokenDays: ${Jwt__RefreshTokenDays:-7}
+      Jwt__SigningKey: ${Jwt__SigningKey:-local-dev-signing-key-at-least-32-chars}
+      SystemAdmin__Email: ${SystemAdmin__Email:-admin@example.local}
+      SystemAdmin__Password: ${SystemAdmin__Password:-Admin1234}
+      SystemAdmin__LastName: ${SystemAdmin__LastName:-Admin}
+      SystemAdmin__FirstName: ${SystemAdmin__FirstName:-System}
+      Smtp__Host: mailpit
+      Smtp__Port: 1025
+      Smtp__UseSsl: "false"
+      Smtp__From: ${Smtp__From:-noreply@taskmanagement.local}
+      Smtp__UserName: ${Smtp__UserName:-}
+      Smtp__Password: ${Smtp__Password:-}
+      Mail__LoginUrl: ${Mail__LoginUrl:-http://localhost:5080/login}
+      AvatarStorage__Provider: ${AvatarStorage__Provider:-Local}
+      AvatarStorage__Local__RootPath: /app/data/avatars
+      AvatarStorage__S3__Endpoint: http://minio:9000
+      AvatarStorage__S3__Bucket: ${AvatarStorage__S3__Bucket:-avatars}
+      AvatarStorage__S3__AccessKey: ${MINIO_ROOT_USER:-minio}
+      AvatarStorage__S3__SecretKey: ${MINIO_ROOT_PASSWORD:-minio123}
+      AvatarStorage__S3__ForcePathStyle: "true"
+      EventDelivery__WorkersEnabled: "true"
+      EventDelivery__HttpListenerBaseUrl: http://listener-http:8080
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Port: 5672
+      RabbitMq__UserName: ${RABBITMQ_DEFAULT_USER:-tasks}
+      RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS:-tasks}
+      RabbitMq__VirtualHost: /
+    ports:
+      - "5080:8080"
+    volumes:
+      - api-avatars:/app/data/avatars
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      listener-http:
+        condition: service_healthy
+      listener-consumer:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
 
 volumes:
   postgres-data:
   minio-data:
+  api-avatars:
