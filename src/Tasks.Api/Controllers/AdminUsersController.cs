@@ -17,7 +17,7 @@ public sealed class AdminUsersController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="AdminUsersController"/> class.
     /// </summary>
-    /// <param name="users">User administration service.</param>
+    /// <param name="users"><see cref="UserAdminService"/>.</param>
     public AdminUsersController(UserAdminService users)
     {
         _users = users;
@@ -26,8 +26,8 @@ public sealed class AdminUsersController : ControllerBase
     /// <summary>
     /// Creates a user and emails a temporary password.
     /// </summary>
-    /// <param name="request">New user data.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="CreateUserRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created user without the password.</returns>
     [HttpPost]
     [ProducesResponseType(typeof(AdminUserResponse), StatusCodes.Status201Created)]
@@ -42,11 +42,11 @@ public sealed class AdminUsersController : ControllerBase
     /// <summary>
     /// Lists all users.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>User list.</returns>
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<AdminUserResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<AdminUserResponse>>> List(CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(IEnumerable<AdminUserResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<AdminUserResponse>>> List(CancellationToken cancellationToken)
     {
         var users = await _users.ListAsync(cancellationToken).ConfigureAwait(false);
         return Ok(users);
@@ -56,7 +56,7 @@ public sealed class AdminUsersController : ControllerBase
     /// Returns one user by identifier.
     /// </summary>
     /// <param name="id">User identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The user.</returns>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(AdminUserResponse), StatusCodes.Status200OK)]
@@ -70,8 +70,8 @@ public sealed class AdminUsersController : ControllerBase
     /// Updates email, project-creation permission, or active state.
     /// </summary>
     /// <param name="id">User identifier.</param>
-    /// <param name="request">Patch body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="UpdateUserRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated user.</returns>
     [HttpPatch("{id:guid}")]
     [ProducesResponseType(typeof(AdminUserResponse), StatusCodes.Status200OK)]
@@ -89,7 +89,7 @@ public sealed class AdminUsersController : ControllerBase
     /// Issues a new temporary password and emails it.
     /// </summary>
     /// <param name="id">User identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpPost("{id:guid}/resend-invite")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

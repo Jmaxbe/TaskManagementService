@@ -26,7 +26,7 @@ public static class DefaultWorkflow
     /// <summary>
     /// Copies default statuses and transitions into the given task type.
     /// </summary>
-    /// <param name="taskTypeId">Target type identifier.</param>
+    /// <param name="taskTypeId"><see cref="Guid"/>.</param>
     /// <returns>Copied statuses and transitions with new status identifiers.</returns>
     public static CopiedWorkflow CopyTo(Guid taskTypeId)
     {
@@ -80,8 +80,8 @@ public static class DefaultWorkflow
 /// <summary>
 /// Statuses and transitions copied from the global default workflow.
 /// </summary>
-/// <param name="Statuses">Copied statuses.</param>
-/// <param name="Transitions">Copied transitions.</param>
+/// <param name="Statuses"><see cref="TaskTypeStatus"/>.</param>
+/// <param name="Transitions"><see cref="TaskTypeTransition"/>.</param>
 public sealed record CopiedWorkflow(
     IReadOnlyList<TaskTypeStatus> Statuses,
     IReadOnlyList<TaskTypeTransition> Transitions);
@@ -89,16 +89,16 @@ public sealed record CopiedWorkflow(
 /// <summary>
 /// Default transition edge copied into a task type.
 /// </summary>
-/// <param name="TaskTypeId">Target type identifier.</param>
-/// <param name="FromStatusId">Source status identifier.</param>
-/// <param name="ToStatusId">Destination status identifier.</param>
+/// <param name="TaskTypeId"><see cref="Guid"/>.</param>
+/// <param name="FromStatusId"><see cref="Guid"/>.</param>
+/// <param name="ToStatusId"><see cref="Guid"/>.</param>
 internal sealed record DefaultWorkflowEdge(Guid TaskTypeId, Guid FromStatusId, Guid ToStatusId);
 
 /// <summary>
 /// Default status copied into a task type.
 /// </summary>
-/// <param name="TaskTypeId">Target type identifier.</param>
-/// <param name="StatusId">Status identifier.</param>
+/// <param name="TaskTypeId"><see cref="Guid"/>.</param>
+/// <param name="StatusId"><see cref="Guid"/>.</param>
 /// <param name="Name">Status name.</param>
 /// <param name="Order">Display order.</param>
 /// <param name="IsInitial">Whether the status is initial.</param>

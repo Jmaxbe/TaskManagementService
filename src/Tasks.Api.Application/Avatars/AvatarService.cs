@@ -43,8 +43,8 @@ public sealed class AvatarService
     /// <summary>
     /// Replaces the current user's custom avatar.
     /// </summary>
-    /// <param name="request">Uploaded file.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="UploadAvatarRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the avatar is stored.</returns>
     public async Task UploadMineAsync(UploadAvatarRequest request, CancellationToken cancellationToken)
     {
@@ -56,7 +56,7 @@ public sealed class AvatarService
     /// <summary>
     /// Restores the current user's identicon.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the custom avatar is removed.</returns>
     public async Task DeleteMineAsync(CancellationToken cancellationToken)
     {
@@ -67,8 +67,8 @@ public sealed class AvatarService
     /// <summary>
     /// Replaces a user's avatar. Allowed for the owner or <c>SystemAdmin</c>.
     /// </summary>
-    /// <param name="request">Target user and file.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="UploadUserAvatarCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the avatar is stored.</returns>
     public async Task UploadForUserAsync(UploadUserAvatarCommand request, CancellationToken cancellationToken)
     {
@@ -85,8 +85,8 @@ public sealed class AvatarService
     /// <summary>
     /// Restores a user's identicon. Allowed for the owner or <c>SystemAdmin</c>.
     /// </summary>
-    /// <param name="userId">Target user identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="userId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the custom avatar is removed.</returns>
     public async Task DeleteForUserAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -102,8 +102,8 @@ public sealed class AvatarService
     /// <summary>
     /// Returns the custom avatar or a generated identicon.
     /// </summary>
-    /// <param name="userId">User identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="userId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Avatar bytes and content type.</returns>
     public async Task<AvatarContentResponse> GetAsync(Guid userId, CancellationToken cancellationToken)
     {
@@ -181,6 +181,6 @@ public sealed class AvatarService
 /// <summary>
 /// Upload avatar for a specific user.
 /// </summary>
-/// <param name="UserId">Target user identifier.</param>
-/// <param name="File">Uploaded file.</param>
+/// <param name="UserId"><see cref="Guid"/>.</param>
+/// <param name="File"><see cref="UploadAvatarRequest"/>.</param>
 public sealed record UploadUserAvatarCommand(Guid UserId, UploadAvatarRequest File);

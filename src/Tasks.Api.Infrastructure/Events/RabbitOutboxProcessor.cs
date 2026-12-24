@@ -21,11 +21,11 @@ public sealed class RabbitOutboxProcessor
     /// <summary>
     /// Initializes a new instance of the <see cref="RabbitOutboxProcessor"/> class.
     /// </summary>
-    /// <param name="dbContext">Tasks database context.</param>
-    /// <param name="publisher">RabbitMQ publisher.</param>
-    /// <param name="clock">Clock.</param>
-    /// <param name="options">Delivery options.</param>
-    /// <param name="logger">Logger.</param>
+    /// <param name="dbContext"><see cref="TasksDbContext"/>.</param>
+    /// <param name="publisher"><see cref="RabbitMqPublisher"/>.</param>
+    /// <param name="clock"><see cref="IClock"/>.</param>
+    /// <param name="options"><see cref="EventDeliveryOptions"/>.</param>
+    /// <param name="logger"><see cref="RabbitOutboxProcessor"/>.</param>
     public RabbitOutboxProcessor(
         TasksDbContext dbContext,
         RabbitMqPublisher publisher,
@@ -44,7 +44,7 @@ public sealed class RabbitOutboxProcessor
     /// <summary>
     /// Processes one batch of pending RabbitMQ outbox rows.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the batch finishes.</returns>
     public async Task ProcessBatchAsync(CancellationToken cancellationToken)
     {

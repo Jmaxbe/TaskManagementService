@@ -13,7 +13,7 @@ public sealed class MustChangePasswordMiddleware
     /// <summary>
     /// Initializes a new instance of the <see cref="MustChangePasswordMiddleware"/> class.
     /// </summary>
-    /// <param name="next">Next middleware.</param>
+    /// <param name="next"><see cref="RequestDelegate"/>.</param>
     public MustChangePasswordMiddleware(RequestDelegate next)
     {
         _next = next;
@@ -22,8 +22,8 @@ public sealed class MustChangePasswordMiddleware
     /// <summary>
     /// Invokes the middleware.
     /// </summary>
-    /// <param name="context">HTTP context.</param>
-    /// <param name="access">Access gate.</param>
+    /// <param name="context"><see cref="HttpContext"/>.</param>
+    /// <param name="access"><see cref="UserAccessService"/>.</param>
     /// <returns>A task that completes when the pipeline finishes.</returns>
     public async Task InvokeAsync(HttpContext context, UserAccessService access)
     {

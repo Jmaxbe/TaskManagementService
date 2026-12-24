@@ -14,7 +14,7 @@ public sealed class TaskTypeRepository : ITaskTypeRepository
     /// <summary>
     /// Initializes a new instance of the <see cref="TaskTypeRepository"/> class.
     /// </summary>
-    /// <param name="dbContext">Database context.</param>
+    /// <param name="dbContext"><see cref="TasksDbContext"/>.</param>
     public TaskTypeRepository(TasksDbContext dbContext)
     {
         _dbContext = dbContext;

@@ -13,7 +13,7 @@ public sealed class ProjectIdEnrichmentMiddleware
     /// <summary>
     /// Initializes a new instance of the <see cref="ProjectIdEnrichmentMiddleware"/> class.
     /// </summary>
-    /// <param name="next">Next middleware.</param>
+    /// <param name="next"><see cref="RequestDelegate"/>.</param>
     public ProjectIdEnrichmentMiddleware(RequestDelegate next)
     {
         _next = next;
@@ -22,7 +22,7 @@ public sealed class ProjectIdEnrichmentMiddleware
     /// <summary>
     /// Invokes the middleware.
     /// </summary>
-    /// <param name="context">HTTP context.</param>
+    /// <param name="context"><see cref="HttpContext"/>.</param>
     /// <returns>A task that completes when the pipeline finishes.</returns>
     public async Task InvokeAsync(HttpContext context)
     {

@@ -12,7 +12,7 @@ public static class EventMappings
     /// <summary>
     /// Maps a stored event to an API response.
     /// </summary>
-    /// <param name="storedEvent">Stored event.</param>
+    /// <param name="storedEvent"><see cref="StoredEvent"/>.</param>
     /// <returns>API response.</returns>
     public static EventResponse ToResponse(StoredEvent storedEvent)
     {
@@ -32,8 +32,8 @@ public static class EventMappings
     /// <summary>
     /// Maps an envelope to a stored event.
     /// </summary>
-    /// <param name="envelope">Incoming envelope.</param>
-    /// <param name="receivedAt">UTC receive timestamp.</param>
+    /// <param name="envelope"><see cref="TaskEventEnvelope"/>.</param>
+    /// <param name="receivedAt"><see cref="DateTimeOffset"/>.</param>
     /// <returns>Stored event.</returns>
     public static StoredEvent ToStored(TaskEventEnvelope envelope, DateTimeOffset receivedAt)
     {

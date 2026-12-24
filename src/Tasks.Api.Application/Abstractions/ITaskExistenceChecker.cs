@@ -8,16 +8,16 @@ public interface ITaskExistenceChecker
     /// <summary>
     /// Determines whether any task references the type.
     /// </summary>
-    /// <param name="typeId">Type identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="typeId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns><see langword="true"/> when any task row references the type.</returns>
     Task<bool> HasLiveTasksForTypeAsync(Guid typeId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Determines whether any task references the status.
     /// </summary>
-    /// <param name="query">Type and status identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="query"><see cref="TaskStatusUsageQuery"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns><see langword="true"/> when any task row references the status.</returns>
     Task<bool> HasLiveTasksForStatusAsync(TaskStatusUsageQuery query, CancellationToken cancellationToken);
 }
@@ -25,6 +25,6 @@ public interface ITaskExistenceChecker
 /// <summary>
 /// Type and status identifiers used for live-task checks.
 /// </summary>
-/// <param name="TypeId">Type identifier.</param>
-/// <param name="StatusId">Status identifier.</param>
+/// <param name="TypeId"><see cref="Guid"/>.</param>
+/// <param name="StatusId"><see cref="Guid"/>.</param>
 public sealed record TaskStatusUsageQuery(Guid TypeId, Guid StatusId);

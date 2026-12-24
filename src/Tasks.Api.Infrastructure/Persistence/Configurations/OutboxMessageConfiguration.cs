@@ -13,7 +13,7 @@ internal static class OutboxMessageConfiguration
     /// Configures an outbox entity on the given table.
     /// </summary>
     /// <typeparam name="TMessage">Outbox row type.</typeparam>
-    /// <param name="builder">Entity builder.</param>
+    /// <param name="builder">EF entity builder.</param>
     /// <param name="tableName">Table name.</param>
     public static void Configure<TMessage>(EntityTypeBuilder<TMessage> builder, string tableName)
         where TMessage : OutboxMessage

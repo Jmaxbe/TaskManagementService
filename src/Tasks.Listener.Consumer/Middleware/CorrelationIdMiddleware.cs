@@ -18,7 +18,7 @@ public sealed class CorrelationIdMiddleware
     /// <summary>
     /// Initializes a new instance of the <see cref="CorrelationIdMiddleware"/> class.
     /// </summary>
-    /// <param name="next">Next middleware.</param>
+    /// <param name="next"><see cref="RequestDelegate"/>.</param>
     public CorrelationIdMiddleware(RequestDelegate next)
     {
         _next = next;
@@ -27,7 +27,7 @@ public sealed class CorrelationIdMiddleware
     /// <summary>
     /// Invokes the middleware.
     /// </summary>
-    /// <param name="context">HTTP context.</param>
+    /// <param name="context"><see cref="HttpContext"/>.</param>
     /// <returns>A task that completes when the pipeline finishes.</returns>
     public async Task InvokeAsync(HttpContext context)
     {

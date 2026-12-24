@@ -12,7 +12,7 @@ public static class ProjectMappings
     /// <summary>
     /// Maps a project to the API response.
     /// </summary>
-    /// <param name="project">Project entity.</param>
+    /// <param name="project"><see cref="Project"/>.</param>
     /// <returns>Project response.</returns>
     public static ProjectResponse ToProject(Project project)
     {
@@ -23,8 +23,8 @@ public static class ProjectMappings
     /// <summary>
     /// Maps a membership and user to the API response.
     /// </summary>
-    /// <param name="source">Membership and user.</param>
-    /// <param name="avatarUrls">Avatar URL builder.</param>
+    /// <param name="source"><see cref="ProjectMemberMap"/>.</param>
+    /// <param name="avatarUrls"><see cref="IAvatarUrlBuilder"/>.</param>
     /// <returns>Member response.</returns>
     public static ProjectMemberResponse ToMember(ProjectMemberMap source, IAvatarUrlBuilder avatarUrls)
     {
@@ -43,7 +43,7 @@ public static class ProjectMappings
     /// <summary>
     /// Maps a task type with workflow to the API response.
     /// </summary>
-    /// <param name="taskType">Type entity.</param>
+    /// <param name="taskType"><see cref="TaskType"/>.</param>
     /// <returns>Type response.</returns>
     public static TaskTypeResponse ToTaskType(TaskType taskType)
     {
@@ -71,7 +71,7 @@ public static class ProjectMappings
     /// <summary>
     /// Maps a status to the API response.
     /// </summary>
-    /// <param name="status">Status entity.</param>
+    /// <param name="status"><see cref="TaskTypeStatus"/>.</param>
     /// <returns>Status response.</returns>
     public static TaskTypeStatusResponse ToStatus(TaskTypeStatus status)
     {
@@ -83,6 +83,6 @@ public static class ProjectMappings
 /// <summary>
 /// Membership and user pair used for member mapping.
 /// </summary>
-/// <param name="Member">Project membership.</param>
-/// <param name="User">Member user.</param>
+/// <param name="Member"><see cref="ProjectMember"/>.</param>
+/// <param name="User"><see cref="User"/>.</param>
 public sealed record ProjectMemberMap(ProjectMember Member, User User);

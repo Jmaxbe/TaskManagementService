@@ -8,7 +8,7 @@ public static class TaskDisplayUser
     /// <summary>
     /// Returns the user identifier shown on a compact task list item.
     /// </summary>
-    /// <param name="people">Assignee and reporter identifiers.</param>
+    /// <param name="people"><see cref="TaskDisplayPeople"/>.</param>
     /// <returns>Assignee identifier when present; otherwise the reporter identifier.</returns>
     public static Guid SelectUserId(TaskDisplayPeople people)
     {
@@ -20,6 +20,6 @@ public static class TaskDisplayUser
 /// <summary>
 /// Assignee and reporter identifiers used to pick the display user.
 /// </summary>
-/// <param name="AssigneeId">Optional assignee identifier.</param>
-/// <param name="ReporterId">Reporter identifier.</param>
+/// <param name="AssigneeId"><see cref="Guid"/>.</param>
+/// <param name="ReporterId"><see cref="Guid"/>.</param>
 public sealed record TaskDisplayPeople(Guid? AssigneeId, Guid ReporterId);

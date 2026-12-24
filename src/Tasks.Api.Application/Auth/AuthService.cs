@@ -49,8 +49,8 @@ public sealed class AuthService
     /// <summary>
     /// Authenticates with email and password and issues a token pair.
     /// </summary>
-    /// <param name="request">Login credentials.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="LoginRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Access and refresh tokens.</returns>
     public async Task<AuthTokensResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {
@@ -82,8 +82,8 @@ public sealed class AuthService
     /// <summary>
     /// Rotates a refresh token and issues a new token pair.
     /// </summary>
-    /// <param name="request">Current refresh token.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="RefreshRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>New access and refresh tokens.</returns>
     public async Task<AuthTokensResponse> RefreshAsync(RefreshRequest request, CancellationToken cancellationToken)
     {
@@ -126,8 +126,8 @@ public sealed class AuthService
     /// <summary>
     /// Revokes the supplied refresh token.
     /// </summary>
-    /// <param name="request">Refresh token to revoke.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="LogoutRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the token is revoked.</returns>
     public async Task LogoutAsync(LogoutRequest request, CancellationToken cancellationToken)
     {
@@ -146,7 +146,7 @@ public sealed class AuthService
     /// <summary>
     /// Returns the authenticated user's profile.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Current-user profile.</returns>
     public async Task<CurrentUserResponse> GetMeAsync(CancellationToken cancellationToken)
     {
@@ -157,8 +157,8 @@ public sealed class AuthService
     /// <summary>
     /// Changes the authenticated user's password and clears <c>MustChangePassword</c>.
     /// </summary>
-    /// <param name="request">Current and new passwords.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="ChangePasswordRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the password is updated.</returns>
     public async Task ChangePasswordAsync(ChangePasswordRequest request, CancellationToken cancellationToken)
     {

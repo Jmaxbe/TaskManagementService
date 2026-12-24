@@ -18,8 +18,8 @@ public sealed class AuthController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="AuthController"/> class.
     /// </summary>
-    /// <param name="auth">Authentication service.</param>
-    /// <param name="avatars">Avatar service.</param>
+    /// <param name="auth"><see cref="AuthService"/>.</param>
+    /// <param name="avatars"><see cref="AvatarService"/>.</param>
     public AuthController(AuthService auth, AvatarService avatars)
     {
         _auth = auth;
@@ -29,8 +29,8 @@ public sealed class AuthController : ControllerBase
     /// <summary>
     /// Authenticates with email and password.
     /// </summary>
-    /// <param name="request">Login credentials.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="LoginRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Access and refresh tokens.</returns>
     [HttpPost("login")]
     [AllowAnonymous]
@@ -46,8 +46,8 @@ public sealed class AuthController : ControllerBase
     /// <summary>
     /// Rotates a refresh token and issues a new token pair.
     /// </summary>
-    /// <param name="request">Current refresh token.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="RefreshRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>New access and refresh tokens.</returns>
     [HttpPost("refresh")]
     [AllowAnonymous]
@@ -63,8 +63,8 @@ public sealed class AuthController : ControllerBase
     /// <summary>
     /// Revokes the supplied refresh token.
     /// </summary>
-    /// <param name="request">Refresh token to revoke.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="LogoutRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpPost("logout")]
     [AllowAnonymous]
@@ -78,7 +78,7 @@ public sealed class AuthController : ControllerBase
     /// <summary>
     /// Returns the authenticated user's profile.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Current-user profile.</returns>
     [HttpGet("me")]
     [Authorize]
@@ -92,8 +92,8 @@ public sealed class AuthController : ControllerBase
     /// <summary>
     /// Changes the authenticated user's password.
     /// </summary>
-    /// <param name="request">Current and new passwords.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="ChangePasswordRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpPost("change-password")]
     [Authorize]
@@ -109,8 +109,8 @@ public sealed class AuthController : ControllerBase
     /// <summary>
     /// Uploads a custom avatar for the current user.
     /// </summary>
-    /// <param name="file">JPEG, PNG, or WebP file up to 2 MB.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="file"><see cref="IFormFile"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpPut("me/avatar")]
     [Authorize]
@@ -135,7 +135,7 @@ public sealed class AuthController : ControllerBase
     /// <summary>
     /// Restores the current user's identicon.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpDelete("me/avatar")]
     [Authorize]

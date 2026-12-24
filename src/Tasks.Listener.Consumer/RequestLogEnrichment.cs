@@ -11,8 +11,8 @@ internal static class RequestLogEnrichment
     /// <summary>
     /// Adds request-completion diagnostic properties from the current HTTP context.
     /// </summary>
-    /// <param name="diagnosticContext">Serilog diagnostic context.</param>
-    /// <param name="httpContext">Current HTTP context.</param>
+    /// <param name="diagnosticContext"><see cref="IDiagnosticContext"/>.</param>
+    /// <param name="httpContext"><see cref="HttpContext"/>.</param>
     public static void Apply(IDiagnosticContext diagnosticContext, HttpContext httpContext)
     {
         ArgumentNullException.ThrowIfNull(diagnosticContext);

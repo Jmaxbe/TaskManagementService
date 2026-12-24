@@ -28,9 +28,9 @@ public sealed class RabbitMqConsumerWorker : BackgroundService
     /// <summary>
     /// Initializes a new instance of the <see cref="RabbitMqConsumerWorker"/> class.
     /// </summary>
-    /// <param name="scopeFactory">Scope factory.</param>
-    /// <param name="options">RabbitMQ options.</param>
-    /// <param name="logger">Logger.</param>
+    /// <param name="scopeFactory"><see cref="IServiceScopeFactory"/>.</param>
+    /// <param name="options"><see cref="RabbitMqOptions"/>.</param>
+    /// <param name="logger"><see cref="RabbitMqConsumerWorker"/>.</param>
     public RabbitMqConsumerWorker(
         IServiceScopeFactory scopeFactory,
         IOptions<RabbitMqOptions> options,

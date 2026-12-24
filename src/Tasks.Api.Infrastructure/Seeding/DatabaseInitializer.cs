@@ -21,11 +21,22 @@ public sealed class DatabaseInitializer
     private readonly IPasswordHasher _passwordHasher;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IIdempotencyKeyRepository _idempotency;
+    private readonly DemoDataSeeder _demoSeed;
     private readonly ILogger<DatabaseInitializer> _logger;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DatabaseInitializer"/> class.
     /// </summary>
+    /// <param name="dbContext"><see cref="TasksDbContext"/>.</param>
+    /// <param name="storage"><see cref="IAvatarStorage"/>.</param>
+    /// <param name="users"><see cref="IUserRepository"/>.</param>
+    /// <param name="options"><see cref="SystemAdminOptions"/>.</param>
+    /// <param name="clock"><see cref="IClock"/>.</param>
+    /// <param name="passwordHasher"><see cref="IPasswordHasher"/>.</param>
+    /// <param name="unitOfWork"><see cref="IUnitOfWork"/>.</param>
+    /// <param name="idempotency"><see cref="IIdempotencyKeyRepository"/>.</param>
+    /// <param name="demoSeed"><see cref="DemoDataSeeder"/>.</param>
+    /// <param name="logger"><see cref="ILogger{DatabaseInitializer}"/>.</param>
     public DatabaseInitializer(
         TasksDbContext dbContext,
         IAvatarStorage storage,
@@ -35,6 +46,7 @@ public sealed class DatabaseInitializer
         IPasswordHasher passwordHasher,
         IUnitOfWork unitOfWork,
         IIdempotencyKeyRepository idempotency,
+        DemoDataSeeder demoSeed,
         ILogger<DatabaseInitializer> logger)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -46,19 +58,21 @@ public sealed class DatabaseInitializer
         _passwordHasher = passwordHasher;
         _unitOfWork = unitOfWork;
         _idempotency = idempotency;
+        _demoSeed = demoSeed;
         _logger = logger;
     }
 
     /// <summary>
     /// Initializes the database and required storage.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when initialization finishes.</returns>
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
         await _dbContext.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
         await _storage.EnsureReadyAsync(cancellationToken).ConfigureAwait(false);
         await SeedSystemAdminAsync(cancellationToken).ConfigureAwait(false);
+        await _demoSeed.SeedAsync(cancellationToken).ConfigureAwait(false);
         await RemoveExpiredIdempotencyKeysAsync(cancellationToken).ConfigureAwait(false);
     }
 

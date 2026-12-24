@@ -19,8 +19,8 @@ public sealed class SmtpEmailSender : IEmailSender
     /// <summary>
     /// Initializes a new instance of the <see cref="SmtpEmailSender"/> class.
     /// </summary>
-    /// <param name="options">SMTP options.</param>
-    /// <param name="logger">Logger.</param>
+    /// <param name="options"><see cref="SmtpOptions"/>.</param>
+    /// <param name="logger"><see cref="SmtpEmailSender"/>.</param>
     public SmtpEmailSender(IOptions<SmtpOptions> options, ILogger<SmtpEmailSender> logger)
     {
         ArgumentNullException.ThrowIfNull(options);

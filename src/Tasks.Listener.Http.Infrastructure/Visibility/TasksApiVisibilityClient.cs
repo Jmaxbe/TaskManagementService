@@ -18,14 +18,19 @@ public sealed class TasksApiVisibilityClient : ITaskVisibilityClient
     /// </summary>
     public const string HttpClientName = "TasksApi";
 
+    /// <summary>
+    /// Maximum task identifiers per Tasks.Api visibility batch.
+    /// </summary>
+    public const int VisibilityBatchSize = 100;
+
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IHttpContextAccessor _httpContextAccessor;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TasksApiVisibilityClient"/> class.
     /// </summary>
-    /// <param name="httpClientFactory">HTTP client factory.</param>
-    /// <param name="httpContextAccessor">HTTP context accessor.</param>
+    /// <param name="httpClientFactory"><see cref="IHttpClientFactory"/>.</param>
+    /// <param name="httpContextAccessor"><see cref="IHttpContextAccessor"/>.</param>
     public TasksApiVisibilityClient(IHttpClientFactory httpClientFactory, IHttpContextAccessor httpContextAccessor)
     {
         _httpClientFactory = httpClientFactory;
@@ -57,7 +62,7 @@ public sealed class TasksApiVisibilityClient : ITaskVisibilityClient
         var visible = new HashSet<Guid>();
         var chunks = taskIds.Count == 0
             ? new[] { Array.Empty<Guid>() }
-            : taskIds.Distinct().Chunk(100);
+            : taskIds.Distinct().Chunk(VisibilityBatchSize);
         foreach (var chunk in chunks)
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/tasks/visibility")

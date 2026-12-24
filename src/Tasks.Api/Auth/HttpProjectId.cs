@@ -8,7 +8,7 @@ public static class HttpProjectId
     /// <summary>
     /// Gets <c>projectId</c> from route values, then project-route <c>id</c>, then the query string.
     /// </summary>
-    /// <param name="httpContext">Current HTTP context.</param>
+    /// <param name="httpContext"><see cref="HttpContext"/>.</param>
     /// <returns>Project identifier string, or <see langword="null"/>.</returns>
     public static string? From(HttpContext httpContext)
     {

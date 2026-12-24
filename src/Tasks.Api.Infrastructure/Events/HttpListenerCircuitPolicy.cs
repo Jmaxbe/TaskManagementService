@@ -12,7 +12,7 @@ public static class HttpListenerCircuitPolicy
     /// Creates a circuit breaker that opens after consecutive transient failures.
     /// </summary>
     /// <param name="failures">Consecutive failures that open the circuit.</param>
-    /// <param name="breakDuration">Open duration.</param>
+    /// <param name="breakDuration"><see cref="TimeSpan"/>.</param>
     /// <returns>HTTP policy.</returns>
     public static IAsyncPolicy<HttpResponseMessage> Create(int failures, TimeSpan breakDuration)
     {

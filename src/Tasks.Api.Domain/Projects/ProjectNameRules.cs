@@ -64,7 +64,7 @@ public static class ProjectNameRules
     /// <summary>
     /// Determines whether a candidate name is already used by a live project.
     /// </summary>
-    /// <param name="liveNormalizedNames">Normalized names of live projects.</param>
+    /// <param name="liveNormalizedNames">Text value..</param>
     /// <param name="candidateName">Candidate display name.</param>
     /// <returns><see langword="true"/> when the candidate collides with a live name.</returns>
     public static bool IsTakenByLiveProject(IEnumerable<string> liveNormalizedNames, string candidateName)

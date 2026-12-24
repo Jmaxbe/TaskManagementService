@@ -12,7 +12,7 @@ public sealed class TasksDbContext : DbContext
     /// <summary>
     /// Initializes a new instance of the <see cref="TasksDbContext"/> class.
     /// </summary>
-    /// <param name="options">Context options.</param>
+    /// <param name="options"><see cref="TasksDbContext"/>.</param>
     public TasksDbContext(DbContextOptions<TasksDbContext> options)
         : base(options)
     {

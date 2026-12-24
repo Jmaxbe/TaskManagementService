@@ -15,7 +15,7 @@ public sealed class UserRepository : IUserRepository
     /// <summary>
     /// Initializes a new instance of the <see cref="UserRepository"/> class.
     /// </summary>
-    /// <param name="dbContext">Database context.</param>
+    /// <param name="dbContext"><see cref="TasksDbContext"/>.</param>
     public UserRepository(TasksDbContext dbContext)
     {
         _dbContext = dbContext;

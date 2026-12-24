@@ -87,7 +87,7 @@ public static class TaskInputValidator
     /// <summary>
     /// Validates list pagination, sort, and grouping.
     /// </summary>
-    /// <param name="request">Raw list query.</param>
+    /// <param name="request"><see cref="TaskListRequest"/>.</param>
     /// <returns>Normalized list query values.</returns>
     public static NormalizedTaskListRequest NormalizeList(TaskListRequest request)
     {
@@ -123,7 +123,7 @@ public static class TaskInputValidator
     /// <summary>
     /// Validates comment list pagination.
     /// </summary>
-    /// <param name="request">Raw comment list query.</param>
+    /// <param name="request"><see cref="CommentListRequest"/>.</param>
     /// <returns>Normalized page and page size.</returns>
     public static NormalizedCommentListRequest NormalizeCommentList(CommentListRequest request)
     {
@@ -143,7 +143,7 @@ public static class TaskInputValidator
     /// <summary>
     /// Builds a canonical create fingerprint without membership or project-state checks.
     /// </summary>
-    /// <param name="request">Raw create body.</param>
+    /// <param name="request"><see cref="CreateTaskRequest"/>.</param>
     /// <returns>Fingerprint used for idempotency hashing.</returns>
     public static CreateTaskFingerprint CanonicalCreateFingerprint(CreateTaskRequest request)
     {
@@ -163,7 +163,7 @@ public static class TaskInputValidator
     /// <summary>
     /// Builds a stable hash of a create body for idempotency comparison.
     /// </summary>
-    /// <param name="request">Validated create fingerprint.</param>
+    /// <param name="request"><see cref="CreateTaskFingerprint"/>.</param>
     /// <returns>SHA-256 hex hash.</returns>
     public static string HashCreateBody(CreateTaskFingerprint request)
     {
@@ -176,18 +176,24 @@ public static class TaskInputValidator
     /// <summary>
     /// Deduplicates identifiers while preserving order.
     /// </summary>
-    /// <param name="ids">Raw identifiers.</param>
+    /// <param name="ids"><see cref="Guid"/>.</param>
     /// <returns>Distinct identifiers.</returns>
-    public static IReadOnlyList<Guid> DistinctIds(IReadOnlyList<Guid>? ids)
+    public static IReadOnlyList<Guid> DistinctIds(IEnumerable<Guid>? ids)
     {
-        if (ids is null || ids.Count == 0)
+        if (ids is null)
+        {
+            return [];
+        }
+
+        var materialized = ids as IReadOnlyList<Guid> ?? ids.ToList();
+        if (materialized.Count == 0)
         {
             return [];
         }
 
         var seen = new HashSet<Guid>();
         var result = new List<Guid>();
-        foreach (var id in ids)
+        foreach (var id in materialized)
         {
             if (id == Guid.Empty)
             {
@@ -221,14 +227,20 @@ public static class TaskInputValidator
         return trimmed;
     }
 
-    private static IReadOnlyList<Guid> CanonicalIds(IReadOnlyList<Guid>? ids)
+    private static IReadOnlyList<Guid> CanonicalIds(IEnumerable<Guid>? ids)
     {
-        if (ids is null || ids.Count == 0)
+        if (ids is null)
         {
             return [];
         }
 
-        return ids.Where(id => id != Guid.Empty).Distinct().OrderBy(id => id).ToList();
+        var materialized = ids as IReadOnlyList<Guid> ?? ids.ToList();
+        if (materialized.Count == 0)
+        {
+            return [];
+        }
+
+        return materialized.Where(id => id != Guid.Empty).Distinct().OrderBy(id => id).ToList();
     }
 }
 
@@ -237,11 +249,11 @@ public static class TaskInputValidator
 /// </summary>
 /// <param name="Page">1-based page.</param>
 /// <param name="PageSize">Page size.</param>
-/// <param name="ProjectId">Optional project filter.</param>
+/// <param name="ProjectId"><see cref="Guid"/>.</param>
 /// <param name="Status">Optional status identifier or name.</param>
-/// <param name="TypeId">Optional type filter.</param>
-/// <param name="AssigneeId">Optional assignee filter.</param>
-/// <param name="ReporterId">Optional reporter filter.</param>
+/// <param name="TypeId"><see cref="Guid"/>.</param>
+/// <param name="AssigneeId"><see cref="Guid"/>.</param>
+/// <param name="ReporterId"><see cref="Guid"/>.</param>
 /// <param name="Search">Optional search.</param>
 /// <param name="Sort">Sort field.</param>
 /// <param name="SortDescending">Whether sort is descending.</param>
@@ -269,13 +281,13 @@ public sealed record NormalizedCommentListRequest(int Page, int PageSize);
 /// <summary>
 /// Canonical create body used for idempotency hashing.
 /// </summary>
-/// <param name="ProjectId">Project identifier.</param>
-/// <param name="TypeId">Type identifier.</param>
+/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="TypeId"><see cref="Guid"/>.</param>
 /// <param name="Title">Title.</param>
 /// <param name="Description">Optional description.</param>
-/// <param name="AssigneeId">Optional assignee.</param>
-/// <param name="CoAuthorIds">Sorted coauthor identifiers.</param>
-/// <param name="WatcherIds">Sorted watcher identifiers.</param>
+/// <param name="AssigneeId"><see cref="Guid"/>.</param>
+/// <param name="CoAuthorIds"><see cref="Guid"/>.</param>
+/// <param name="WatcherIds"><see cref="Guid"/>.</param>
 public sealed record CreateTaskFingerprint(
     Guid ProjectId,
     Guid TypeId,

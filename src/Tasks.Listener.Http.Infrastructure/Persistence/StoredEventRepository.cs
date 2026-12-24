@@ -14,7 +14,7 @@ public sealed class StoredEventRepository : IStoredEventRepository
     /// <summary>
     /// Initializes a new instance of the <see cref="StoredEventRepository"/> class.
     /// </summary>
-    /// <param name="dbContext">Database context.</param>
+    /// <param name="dbContext"><see cref="ListenerHttpDbContext"/>.</param>
     public StoredEventRepository(ListenerHttpDbContext dbContext)
     {
         _dbContext = dbContext;

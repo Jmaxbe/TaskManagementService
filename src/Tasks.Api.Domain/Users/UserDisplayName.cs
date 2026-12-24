@@ -10,7 +10,7 @@ public static class UserDisplayName
     /// <summary>
     /// Formats last name, first name, and optional middle name.
     /// </summary>
-    /// <param name="user">User whose name is formatted.</param>
+    /// <param name="user"><see cref="User"/>.</param>
     /// <returns>Display name.</returns>
     public static string Format(User user)
     {

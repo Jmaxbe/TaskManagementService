@@ -36,8 +36,8 @@ public sealed class ProjectService
     /// <summary>
     /// Creates a project, makes the caller owner, and adds the default Task type with copied workflow.
     /// </summary>
-    /// <param name="request">Create body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="CreateProjectRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created project.</returns>
     public async Task<ProjectResponse> CreateAsync(CreateProjectRequest request, CancellationToken cancellationToken)
     {
@@ -87,9 +87,9 @@ public sealed class ProjectService
     /// <summary>
     /// Lists live projects visible to the caller.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Member projects, or all live projects for a system administrator.</returns>
-    public async Task<IReadOnlyList<ProjectResponse>> ListAsync(CancellationToken cancellationToken)
+    public async Task<IEnumerable<ProjectResponse>> ListAsync(CancellationToken cancellationToken)
     {
         var actor = await _access.RequireUserAsync(cancellationToken).ConfigureAwait(false);
         Guid? memberFilter = ProjectPermissions.CanListAllProjects(actor) ? null : actor.Id;
@@ -100,8 +100,8 @@ public sealed class ProjectService
     /// <summary>
     /// Returns a live project visible to the caller.
     /// </summary>
-    /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The project.</returns>
     public async Task<ProjectResponse> GetAsync(Guid projectId, CancellationToken cancellationToken)
     {
@@ -112,8 +112,8 @@ public sealed class ProjectService
     /// <summary>
     /// Updates a live project's name.
     /// </summary>
-    /// <param name="command">Project identifier and body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="command"><see cref="UpdateProjectCommand"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated project.</returns>
     public async Task<ProjectResponse> UpdateAsync(UpdateProjectCommand command, CancellationToken cancellationToken)
     {
@@ -134,8 +134,8 @@ public sealed class ProjectService
     /// <summary>
     /// Soft-deletes a project. Only the owner may delete it.
     /// </summary>
-    /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the project is hidden.</returns>
     public async Task DeleteAsync(Guid projectId, CancellationToken cancellationToken)
     {
@@ -149,8 +149,8 @@ public sealed class ProjectService
     /// <summary>
     /// Restores a soft-deleted project.
     /// </summary>
-    /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The restored project.</returns>
     public async Task<ProjectResponse> RestoreAsync(Guid projectId, CancellationToken cancellationToken)
     {
@@ -208,14 +208,14 @@ public sealed class ProjectService
 /// Live-name uniqueness check.
 /// </summary>
 /// <param name="Name">Candidate name.</param>
-/// <param name="ExcludeProjectId">Project to ignore, used on update and restore.</param>
+/// <param name="ExcludeProjectId"><see cref="Guid"/>.</param>
 internal sealed record LiveNameCheck(string Name, Guid? ExcludeProjectId);
 
 /// <summary>
 /// Inputs used to create a type with the default workflow.
 /// </summary>
-/// <param name="ProjectId">Owning project.</param>
+/// <param name="ProjectId"><see cref="Guid"/>.</param>
 /// <param name="Name">Type name.</param>
 /// <param name="Description">Optional description.</param>
-/// <param name="Now">UTC timestamp.</param>
+/// <param name="Now"><see cref="DateTimeOffset"/>.</param>
 internal sealed record NewTaskTypeSpec(Guid ProjectId, string Name, string? Description, DateTimeOffset Now);

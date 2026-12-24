@@ -13,7 +13,7 @@ public sealed class LocalAvatarStorage : IAvatarStorage
     /// <summary>
     /// Initializes a new instance of the <see cref="LocalAvatarStorage"/> class.
     /// </summary>
-    /// <param name="options">Storage options.</param>
+    /// <param name="options"><see cref="AvatarStorageOptions"/>.</param>
     public LocalAvatarStorage(IOptions<AvatarStorageOptions> options)
     {
         ArgumentNullException.ThrowIfNull(options);

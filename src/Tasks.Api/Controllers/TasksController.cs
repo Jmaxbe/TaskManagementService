@@ -19,8 +19,8 @@ public sealed class TasksController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="TasksController"/> class.
     /// </summary>
-    /// <param name="tasks">Task service.</param>
-    /// <param name="access">Task access service.</param>
+    /// <param name="tasks"><see cref="TaskService"/>.</param>
+    /// <param name="access"><see cref="TaskAccessService"/>.</param>
     public TasksController(TaskService tasks, TaskAccessService access)
     {
         _tasks = tasks;
@@ -30,8 +30,8 @@ public sealed class TasksController : ControllerBase
     /// <summary>
     /// Lists live tasks visible to the caller.
     /// </summary>
-    /// <param name="request">Pagination, filters, sort, and optional grouping.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="TaskListRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Paginated or grouped compact task items.</returns>
     [HttpGet]
     [ProducesResponseType(typeof(TaskListResponse), StatusCodes.Status200OK)]
@@ -47,7 +47,7 @@ public sealed class TasksController : ControllerBase
     /// Returns whether the caller may currently access the task, including a restorable deleted task.
     /// </summary>
     /// <param name="id">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content when the task is visible; otherwise 404.</returns>
     [HttpGet("{id:guid}/visibility")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -61,8 +61,8 @@ public sealed class TasksController : ControllerBase
     /// <summary>
     /// Returns the subset of task identifiers the caller may currently access.
     /// </summary>
-    /// <param name="request">Task identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="TaskVisibilityRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Visible task identifiers.</returns>
     [HttpPost("visibility")]
     [ProducesResponseType(typeof(TaskVisibilityResponse), StatusCodes.Status200OK)]
@@ -71,12 +71,12 @@ public sealed class TasksController : ControllerBase
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var ids = request.TaskIds ?? [];
-        if (ids.Count > 100)
+        var ids = (request.TaskIds ?? []).Distinct().ToList();
+        if (ids.Count > TaskVisibilityRules.MaxBatchSize)
         {
             throw new Tasks.Api.Application.Exceptions.ValidationAppException(
                 "taskIds",
-                "At most 100 task identifiers are allowed.");
+                $"At most {TaskVisibilityRules.MaxBatchSize} task identifiers are allowed.");
         }
 
         var visible = await _access.FilterVisibleTaskIdsAsync(ids, cancellationToken).ConfigureAwait(false);
@@ -87,7 +87,7 @@ public sealed class TasksController : ControllerBase
     /// Returns the full task card.
     /// </summary>
     /// <param name="id">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The task card.</returns>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(TaskDetailResponse), StatusCodes.Status200OK)]
@@ -100,9 +100,9 @@ public sealed class TasksController : ControllerBase
     /// <summary>
     /// Creates a task. Requires the Idempotency-Key header.
     /// </summary>
-    /// <param name="request">Create body.</param>
+    /// <param name="request"><see cref="CreateTaskRequest"/>.</param>
     /// <param name="idempotencyKey">Idempotency key unique per user for 24 hours.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The created or replayed task card.</returns>
     [HttpPost]
     [ProducesResponseType(typeof(TaskDetailResponse), StatusCodes.Status201Created)]
@@ -126,8 +126,8 @@ public sealed class TasksController : ControllerBase
     /// Updates title, description, type, and people. Status is not changed here.
     /// </summary>
     /// <param name="id">Task identifier.</param>
-    /// <param name="request">Update body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="UpdateTaskRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated task card.</returns>
     [HttpPatch("{id:guid}")]
     [ProducesResponseType(typeof(TaskDetailResponse), StatusCodes.Status200OK)]
@@ -145,8 +145,8 @@ public sealed class TasksController : ControllerBase
     /// Changes status when the type workflow allows the transition.
     /// </summary>
     /// <param name="id">Task identifier.</param>
-    /// <param name="request">Target status.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="ChangeTaskStatusRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated task card.</returns>
     [HttpPatch("{id:guid}/status")]
     [ProducesResponseType(typeof(TaskDetailResponse), StatusCodes.Status200OK)]
@@ -164,7 +164,7 @@ public sealed class TasksController : ControllerBase
     /// Soft-deletes a task.
     /// </summary>
     /// <param name="id">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -178,7 +178,7 @@ public sealed class TasksController : ControllerBase
     /// Restores a soft-deleted task.
     /// </summary>
     /// <param name="id">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The restored task card.</returns>
     [HttpPost("{id:guid}/restore")]
     [ProducesResponseType(typeof(TaskDetailResponse), StatusCodes.Status200OK)]
@@ -192,7 +192,7 @@ public sealed class TasksController : ControllerBase
     /// Assigns an unassigned task to the caller without changing status.
     /// </summary>
     /// <param name="id">Task identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated task card.</returns>
     [HttpPost("{id:guid}/assignee/me")]
     [ProducesResponseType(typeof(TaskDetailResponse), StatusCodes.Status200OK)]

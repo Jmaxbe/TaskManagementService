@@ -16,9 +16,9 @@ public sealed class EventQueryService
     /// <summary>
     /// Initializes a new instance of the <see cref="EventQueryService"/> class.
     /// </summary>
-    /// <param name="events">Event repository.</param>
-    /// <param name="visibility">Tasks.Api visibility client.</param>
-    /// <param name="logger">Logger.</param>
+    /// <param name="events"><see cref="IStoredEventRepository"/>.</param>
+    /// <param name="visibility"><see cref="ITaskVisibilityClient"/>.</param>
+    /// <param name="logger"><see cref="EventQueryService"/>.</param>
     public EventQueryService(
         IStoredEventRepository events,
         ITaskVisibilityClient visibility,
@@ -32,8 +32,8 @@ public sealed class EventQueryService
     /// <summary>
     /// Lists events of tasks the caller may access.
     /// </summary>
-    /// <param name="request">Pagination.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="EventListRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Paginated visible events.</returns>
     public async Task<EventListResponse> ListAsync(EventListRequest request, CancellationToken cancellationToken)
     {
@@ -56,8 +56,8 @@ public sealed class EventQueryService
     /// <summary>
     /// Returns one event when the caller may access its task.
     /// </summary>
-    /// <param name="eventId">Event identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="eventId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The stored event.</returns>
     public async Task<EventResponse> GetAsync(Guid eventId, CancellationToken cancellationToken)
     {

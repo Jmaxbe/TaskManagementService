@@ -14,7 +14,7 @@ public sealed class ProjectRepository : IProjectRepository
     /// <summary>
     /// Initializes a new instance of the <see cref="ProjectRepository"/> class.
     /// </summary>
-    /// <param name="dbContext">Database context.</param>
+    /// <param name="dbContext"><see cref="TasksDbContext"/>.</param>
     public ProjectRepository(TasksDbContext dbContext)
     {
         _dbContext = dbContext;

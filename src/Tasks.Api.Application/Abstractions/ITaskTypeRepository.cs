@@ -10,88 +10,88 @@ public interface ITaskTypeRepository
     /// <summary>
     /// Loads a type in a project, including statuses and transitions.
     /// </summary>
-    /// <param name="key">Project and type identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="key"><see cref="TaskTypeKey"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The type, or <see langword="null"/>.</returns>
     Task<TaskType?> GetByIdAsync(TaskTypeKey key, CancellationToken cancellationToken);
 
     /// <summary>
     /// Loads a type by identifier, including statuses and transitions.
     /// </summary>
-    /// <param name="typeId">Type identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="typeId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The type, or <see langword="null"/>.</returns>
     Task<TaskType?> GetByTypeIdAsync(Guid typeId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Loads a type by case-insensitive name within a project.
     /// </summary>
-    /// <param name="query">Project and normalized name.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="query"><see cref="TaskTypeNameQuery"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The type, or <see langword="null"/>.</returns>
     Task<TaskType?> GetByNormalizedNameAsync(TaskTypeNameQuery query, CancellationToken cancellationToken);
 
     /// <summary>
     /// Lists types of a project, including statuses and transitions.
     /// </summary>
-    /// <param name="projectId">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="projectId"><see cref="Guid"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Types ordered by name.</returns>
     Task<IReadOnlyList<TaskType>> ListByProjectAsync(Guid projectId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Adds a type with its statuses and transitions.
     /// </summary>
-    /// <param name="taskType">Type to add.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="taskType"><see cref="TaskType"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the type is tracked.</returns>
     Task AddAsync(TaskType taskType, CancellationToken cancellationToken);
 
     /// <summary>
     /// Removes a type. Statuses and transitions cascade.
     /// </summary>
-    /// <param name="taskType">Type to remove.</param>
+    /// <param name="taskType"><see cref="TaskType"/>.</param>
     void Remove(TaskType taskType);
 
     /// <summary>
     /// Adds a status.
     /// </summary>
-    /// <param name="status">Status to add.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="status"><see cref="TaskTypeStatus"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the status is tracked.</returns>
     Task AddStatusAsync(TaskTypeStatus status, CancellationToken cancellationToken);
 
     /// <summary>
     /// Removes a status.
     /// </summary>
-    /// <param name="status">Status to remove.</param>
+    /// <param name="status"><see cref="TaskTypeStatus"/>.</param>
     void RemoveStatus(TaskTypeStatus status);
 
     /// <summary>
     /// Adds a transition.
     /// </summary>
-    /// <param name="transition">Transition to add.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="transition"><see cref="TaskTypeTransition"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the transition is tracked.</returns>
     Task AddTransitionAsync(TaskTypeTransition transition, CancellationToken cancellationToken);
 
     /// <summary>
     /// Removes transitions.
     /// </summary>
-    /// <param name="transitions">Transitions to remove.</param>
+    /// <param name="transitions"><see cref="TaskTypeTransition"/>.</param>
     void RemoveTransitions(IEnumerable<TaskTypeTransition> transitions);
 }
 
 /// <summary>
 /// Project and type identifiers.
 /// </summary>
-/// <param name="ProjectId">Project identifier.</param>
-/// <param name="TypeId">Type identifier.</param>
+/// <param name="ProjectId"><see cref="Guid"/>.</param>
+/// <param name="TypeId"><see cref="Guid"/>.</param>
 public sealed record TaskTypeKey(Guid ProjectId, Guid TypeId);
 
 /// <summary>
 /// Project and normalized type name.
 /// </summary>
-/// <param name="ProjectId">Project identifier.</param>
+/// <param name="ProjectId"><see cref="Guid"/>.</param>
 /// <param name="NameNormalized">Normalized type name.</param>
 public sealed record TaskTypeNameQuery(Guid ProjectId, string NameNormalized);

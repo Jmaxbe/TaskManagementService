@@ -20,8 +20,8 @@ public sealed class JwtTokenService : ITokenService
     /// <summary>
     /// Initializes a new instance of the <see cref="JwtTokenService"/> class.
     /// </summary>
-    /// <param name="options">JWT options.</param>
-    /// <param name="clock">Clock.</param>
+    /// <param name="options"><see cref="JwtOptions"/>.</param>
+    /// <param name="clock"><see cref="IClock"/>.</param>
     public JwtTokenService(IOptions<JwtOptions> options, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(options);

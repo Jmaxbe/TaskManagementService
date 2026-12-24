@@ -17,8 +17,8 @@ public sealed class UserAccessService
     /// <summary>
     /// Initializes a new instance of the <see cref="UserAccessService"/> class.
     /// </summary>
-    /// <param name="users">User repository.</param>
-    /// <param name="currentUser">Current caller.</param>
+    /// <param name="users"><see cref="IUserRepository"/>.</param>
+    /// <param name="currentUser"><see cref="ICurrentUser"/>.</param>
     public UserAccessService(IUserRepository users, ICurrentUser currentUser)
     {
         _users = users;
@@ -28,8 +28,8 @@ public sealed class UserAccessService
     /// <summary>
     /// Ensures the caller is an active user and, unless the path is exempt, has changed the password.
     /// </summary>
-    /// <param name="request">HTTP method and path.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="request"><see cref="HttpRequestPath"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The authenticated user.</returns>
     public async Task<User> EnsureAccessAsync(HttpRequestPath request, CancellationToken cancellationToken)
     {
@@ -56,7 +56,7 @@ public sealed class UserAccessService
     /// <summary>
     /// Ensures the caller is an active user who has already changed the password.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The authenticated user.</returns>
     public async Task<User> EnsureActiveUserAsync(CancellationToken cancellationToken)
     {
@@ -82,7 +82,7 @@ public sealed class UserAccessService
     /// <summary>
     /// Ensures the caller is an active system administrator who has changed the password.
     /// </summary>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The administrator user.</returns>
     public async Task<User> EnsureSystemAdminAsync(CancellationToken cancellationToken)
     {

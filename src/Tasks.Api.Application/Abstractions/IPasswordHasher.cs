@@ -10,14 +10,14 @@ public interface IPasswordHasher
     /// <summary>
     /// Hashes a password for the given user.
     /// </summary>
-    /// <param name="request">Hash request.</param>
+    /// <param name="request"><see cref="PasswordHashRequest"/>.</param>
     /// <returns>Password hash.</returns>
     string Hash(PasswordHashRequest request);
 
     /// <summary>
     /// Verifies a password against a stored hash.
     /// </summary>
-    /// <param name="request">Verification request.</param>
+    /// <param name="request"><see cref="PasswordVerifyRequest"/>.</param>
     /// <returns><see langword="true"/> when the password matches.</returns>
     bool Verify(PasswordVerifyRequest request);
 }
@@ -25,13 +25,13 @@ public interface IPasswordHasher
 /// <summary>
 /// Request to hash a password.
 /// </summary>
-/// <param name="User">User the hash belongs to.</param>
+/// <param name="User"><see cref="User"/>.</param>
 /// <param name="Password">Plain password.</param>
 public sealed record PasswordHashRequest(User User, string Password);
 
 /// <summary>
 /// Request to verify a password.
 /// </summary>
-/// <param name="User">User the hash belongs to.</param>
+/// <param name="User"><see cref="User"/>.</param>
 /// <param name="Password">Plain password.</param>
 public sealed record PasswordVerifyRequest(User User, string Password);

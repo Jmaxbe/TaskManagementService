@@ -16,8 +16,8 @@ public sealed class OutboxTaskDomainEventSink : ITaskDomainEventSink
     /// <summary>
     /// Initializes a new instance of the <see cref="OutboxTaskDomainEventSink"/> class.
     /// </summary>
-    /// <param name="dbContext">Tasks database context.</param>
-    /// <param name="clock">Clock.</param>
+    /// <param name="dbContext"><see cref="TasksDbContext"/>.</param>
+    /// <param name="clock"><see cref="IClock"/>.</param>
     public OutboxTaskDomainEventSink(TasksDbContext dbContext, IClock clock)
     {
         _dbContext = dbContext;

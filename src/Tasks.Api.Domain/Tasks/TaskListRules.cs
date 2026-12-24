@@ -104,7 +104,7 @@ public static class TaskListRules
     /// <summary>
     /// Normalizes sort direction. Defaults to descending for dates and ascending otherwise.
     /// </summary>
-    /// <param name="request">Sort field and optional direction.</param>
+    /// <param name="request"><see cref="TaskSortDirectionRequest"/>.</param>
     /// <returns><see langword="true"/> for descending order.</returns>
     public static bool RequireSortDescending(TaskSortDirectionRequest request)
     {

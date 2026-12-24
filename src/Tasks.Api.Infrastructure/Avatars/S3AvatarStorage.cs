@@ -18,7 +18,7 @@ public sealed class S3AvatarStorage : IAvatarStorage, IDisposable
     /// <summary>
     /// Initializes a new instance of the <see cref="S3AvatarStorage"/> class.
     /// </summary>
-    /// <param name="options">Storage options.</param>
+    /// <param name="options"><see cref="AvatarStorageOptions"/>.</param>
     public S3AvatarStorage(IOptions<AvatarStorageOptions> options)
     {
         ArgumentNullException.ThrowIfNull(options);

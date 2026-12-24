@@ -8,7 +8,7 @@ public static class AuthPathRules
     /// <summary>
     /// Determines whether the request may proceed when the user must change the password.
     /// </summary>
-    /// <param name="request">HTTP method and path.</param>
+    /// <param name="request"><see cref="HttpRequestPath"/>.</param>
     /// <returns><see langword="true"/> for <c>GET /api/v1/auth/me</c> and <c>POST /api/v1/auth/change-password</c>.</returns>
     public static bool IsAllowedDuringPasswordChange(HttpRequestPath request)
     {

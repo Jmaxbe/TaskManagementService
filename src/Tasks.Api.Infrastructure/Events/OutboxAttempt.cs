@@ -6,10 +6,10 @@ namespace Tasks.Api.Infrastructure.Events;
 /// <summary>
 /// Failed outbox delivery details.
 /// </summary>
-/// <param name="Message">Outbox row.</param>
+/// <param name="Message"><see cref="OutboxMessage"/>.</param>
 /// <param name="Error">Failure description.</param>
-/// <param name="Now">Current UTC time.</param>
-/// <param name="Logger">Logger.</param>
+/// <param name="Now"><see cref="DateTimeOffset"/>.</param>
+/// <param name="Logger"><see cref="ILogger"/>.</param>
 /// <param name="Channel">Channel name for logs.</param>
 public sealed record OutboxFailure(
     OutboxMessage Message,
@@ -26,7 +26,7 @@ public static class OutboxAttempt
     /// <summary>
     /// Records a failed attempt and schedules retry or marks the row failed.
     /// </summary>
-    /// <param name="failure">Failure details.</param>
+    /// <param name="failure"><see cref="OutboxFailure"/>.</param>
     public static void RegisterFailure(OutboxFailure failure)
     {
         ArgumentNullException.ThrowIfNull(failure);

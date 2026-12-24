@@ -21,8 +21,8 @@ public sealed class RabbitMqPublisher : IDisposable
     /// <summary>
     /// Initializes a new instance of the <see cref="RabbitMqPublisher"/> class.
     /// </summary>
-    /// <param name="options">RabbitMQ options.</param>
-    /// <param name="logger">Logger.</param>
+    /// <param name="options"><see cref="RabbitMqOptions"/>.</param>
+    /// <param name="logger"><see cref="RabbitMqPublisher"/>.</param>
     public RabbitMqPublisher(IOptions<RabbitMqOptions> options, ILogger<RabbitMqPublisher> logger)
     {
         ArgumentNullException.ThrowIfNull(options);
@@ -34,7 +34,7 @@ public sealed class RabbitMqPublisher : IDisposable
     /// Publishes a serialized event envelope and waits for a broker confirm.
     /// </summary>
     /// <param name="payloadJson">Serialized event envelope.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>A task that completes when the broker confirms the message.</returns>
     public Task PublishAsync(string payloadJson, CancellationToken cancellationToken)
     {

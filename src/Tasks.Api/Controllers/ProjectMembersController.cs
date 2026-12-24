@@ -17,7 +17,7 @@ public sealed class ProjectMembersController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="ProjectMembersController"/> class.
     /// </summary>
-    /// <param name="members">Member service.</param>
+    /// <param name="members"><see cref="ProjectMemberService"/>.</param>
     public ProjectMembersController(ProjectMemberService members)
     {
         _members = members;
@@ -26,12 +26,12 @@ public sealed class ProjectMembersController : ControllerBase
     /// <summary>
     /// Lists members of a visible live project.
     /// </summary>
-    /// <param name="route">Project identifier.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="ProjectRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>Project members.</returns>
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<ProjectMemberResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<ProjectMemberResponse>>> List(
+    [ProducesResponseType(typeof(IEnumerable<ProjectMemberResponse>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IEnumerable<ProjectMemberResponse>>> List(
         [FromRoute] ProjectRoute route,
         CancellationToken cancellationToken)
     {
@@ -42,9 +42,9 @@ public sealed class ProjectMembersController : ControllerBase
     /// <summary>
     /// Adds a member with role Admin, Member, or Viewer.
     /// </summary>
-    /// <param name="route">Project identifier.</param>
-    /// <param name="request">Add-member body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="ProjectRoute"/>.</param>
+    /// <param name="request"><see cref="AddProjectMemberRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The added member.</returns>
     [HttpPost]
     [ProducesResponseType(typeof(ProjectMemberResponse), StatusCodes.Status201Created)]
@@ -61,9 +61,9 @@ public sealed class ProjectMembersController : ControllerBase
     /// <summary>
     /// Changes a member role to Admin, Member, or Viewer.
     /// </summary>
-    /// <param name="route">Project and member identifiers.</param>
-    /// <param name="request">Role body.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="ProjectMemberRoute"/>.</param>
+    /// <param name="request"><see cref="UpdateProjectMemberRoleRequest"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>The updated member.</returns>
     [HttpPatch("{userId:guid}")]
     [ProducesResponseType(typeof(ProjectMemberResponse), StatusCodes.Status200OK)]
@@ -81,8 +81,8 @@ public sealed class ProjectMembersController : ControllerBase
     /// <summary>
     /// Removes a member. The owner cannot be removed.
     /// </summary>
-    /// <param name="route">Project and member identifiers.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="route"><see cref="ProjectMemberRoute"/>.</param>
+    /// <param name="cancellationToken"><see cref="CancellationToken"/>.</param>
     /// <returns>No content.</returns>
     [HttpDelete("{userId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
