@@ -106,6 +106,44 @@ public sealed class EventDeliveryIntegrationTests
         _factory.Visibility.VisibleTaskIds.Clear();
     }
 
+    /// <summary>
+    /// Invalid JSON, empty envelopes, and unsupported contract versions are dropped without requeue.
+    /// </summary>
+    [Fact]
+    public async Task Consume_PoisonMessages_AreDroppedWithoutRequeue()
+    {
+        using var client = _factory.CreateClient();
+        PublishRaw("{not-json");
+        PublishRaw("{}");
+        var unsupported = CreateEnvelope() with { ContractVersion = 99 };
+        Publish(unsupported);
+
+        await WaitForEmptyQueueAsync();
+
+        var valid = CreateEnvelope();
+        Publish(valid);
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", JwtTestTokens.CreateUserToken(valid.ActorUserId));
+
+        var stored = false;
+        for (var attempt = 0; attempt < 30; attempt++)
+        {
+            using var getResponse = await client.GetAsync($"/api/v1/events/{valid.EventId}");
+            if (getResponse.StatusCode == HttpStatusCode.OK)
+            {
+                stored = true;
+                break;
+            }
+
+            await Task.Delay(500);
+        }
+
+        Assert.True(stored);
+        using var poisonGet = await client.GetAsync($"/api/v1/events/{unsupported.EventId}");
+        Assert.Equal(HttpStatusCode.NotFound, poisonGet.StatusCode);
+        await WaitForEmptyQueueAsync();
+    }
+
     private void Publish(TaskEventEnvelope envelope)
     {
         var factory = new ConnectionFactory
@@ -124,6 +162,54 @@ public sealed class EventDeliveryIntegrationTests
         var properties = channel.CreateBasicProperties();
         properties.Persistent = true;
         channel.BasicPublish("task.events", "task.event", properties, body);
+    }
+
+    private void PublishRaw(string payload)
+    {
+        var factory = new ConnectionFactory
+        {
+            HostName = _factory.RabbitHost,
+            Port = _factory.RabbitPort,
+            UserName = _factory.RabbitUserName,
+            Password = _factory.RabbitPassword,
+        };
+        using var connection = factory.CreateConnection();
+        using var channel = connection.CreateModel();
+        channel.ExchangeDeclare("task.events", ExchangeType.Topic, durable: true, autoDelete: false);
+        channel.QueueDeclare("listener.consumer.events", durable: true, exclusive: false, autoDelete: false);
+        channel.QueueBind("listener.consumer.events", "task.events", "task.event");
+        var properties = channel.CreateBasicProperties();
+        properties.Persistent = true;
+        channel.BasicPublish("task.events", "task.event", properties, Encoding.UTF8.GetBytes(payload));
+    }
+
+    private async Task WaitForEmptyQueueAsync()
+    {
+        for (var attempt = 0; attempt < 30; attempt++)
+        {
+            if (QueueMessageCount() == 0)
+            {
+                return;
+            }
+
+            await Task.Delay(500);
+        }
+
+        Assert.Equal(0u, QueueMessageCount());
+    }
+
+    private uint QueueMessageCount()
+    {
+        var factory = new ConnectionFactory
+        {
+            HostName = _factory.RabbitHost,
+            Port = _factory.RabbitPort,
+            UserName = _factory.RabbitUserName,
+            Password = _factory.RabbitPassword,
+        };
+        using var connection = factory.CreateConnection();
+        using var channel = connection.CreateModel();
+        return channel.QueueDeclarePassive("listener.consumer.events").MessageCount;
     }
 
     private static TaskEventEnvelope CreateEnvelope()

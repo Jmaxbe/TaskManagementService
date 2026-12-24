@@ -295,6 +295,102 @@ public sealed class ProjectsWorkflowIntegrationTests
         Assert.Equal(HttpStatusCode.Conflict, restoreConflict.StatusCode);
     }
 
+    /// <summary>
+    /// Project list is membership-aware, rename is limited to Owner/Admin, and Member/Viewer cannot manage members.
+    /// </summary>
+    [Fact]
+    public async Task Projects_ListRenameAndMemberManagementPermissions()
+    {
+        using var adminClient = _factory.CreateClient();
+        using var ownerClient = _factory.CreateClient();
+        using var memberClient = _factory.CreateClient();
+        using var viewerClient = _factory.CreateClient();
+        using var outsiderClient = _factory.CreateClient();
+        var owner = await ApiTestHelpers.CreateReadyUserAsync(
+            new CreateReadyUserRequest(_factory.Emails, adminClient, ownerClient, "Changed12", CanCreateProjects: true));
+        var member = await ApiTestHelpers.CreateReadyUserAsync(
+            new CreateReadyUserRequest(_factory.Emails, adminClient, memberClient, "Changed12"));
+        var viewer = await ApiTestHelpers.CreateReadyUserAsync(
+            new CreateReadyUserRequest(_factory.Emails, adminClient, viewerClient, "Changed12"));
+        await ApiTestHelpers.CreateReadyUserAsync(
+            new CreateReadyUserRequest(_factory.Emails, adminClient, outsiderClient, "Changed12"));
+
+        var projectName = $"List-{Guid.NewGuid():N}";
+        using var createResponse = await ownerClient.PostAsJsonAsync("/api/v1/projects", new { name = projectName });
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+        var created = await createResponse.Content.ReadFromJsonAsync<ProjectDto>(JsonOptions);
+        Assert.NotNull(created);
+
+        using var addMember = await ownerClient.PostAsJsonAsync(
+            $"/api/v1/projects/{created.Id}/members",
+            new { userId = member.Id, role = "Member" });
+        Assert.Equal(HttpStatusCode.Created, addMember.StatusCode);
+        using var addViewer = await ownerClient.PostAsJsonAsync(
+            $"/api/v1/projects/{created.Id}/members",
+            new { userId = viewer.Id, role = "Viewer" });
+        Assert.Equal(HttpStatusCode.Created, addViewer.StatusCode);
+
+        using var memberList = await memberClient.GetAsync("/api/v1/projects");
+        var memberProjects = await memberList.Content.ReadFromJsonAsync<List<ProjectDto>>(JsonOptions);
+        Assert.NotNull(memberProjects);
+        Assert.Contains(memberProjects, item => item.Id == created.Id);
+
+        using var outsiderList = await outsiderClient.GetAsync("/api/v1/projects");
+        var outsiderProjects = await outsiderList.Content.ReadFromJsonAsync<List<ProjectDto>>(JsonOptions);
+        Assert.NotNull(outsiderProjects);
+        Assert.DoesNotContain(outsiderProjects, item => item.Id == created.Id);
+
+        var adminTokens = await ApiTestHelpers.LoginAsync(
+            adminClient,
+            TasksApiWebApplicationFactory.AdminEmail,
+            TasksApiWebApplicationFactory.AdminPassword);
+        ApiTestHelpers.UseBearer(adminClient, adminTokens.AccessToken);
+        using var adminList = await adminClient.GetAsync("/api/v1/projects");
+        var adminProjects = await adminList.Content.ReadFromJsonAsync<List<ProjectDto>>(JsonOptions);
+        Assert.NotNull(adminProjects);
+        Assert.Contains(adminProjects, item => item.Id == created.Id);
+
+        var renamed = $"Renamed-{Guid.NewGuid():N}";
+        using var ownerRename = await ownerClient.PutAsJsonAsync(
+            $"/api/v1/projects/{created.Id}",
+            new { name = renamed });
+        Assert.Equal(HttpStatusCode.OK, ownerRename.StatusCode);
+        var renamedProject = await ownerRename.Content.ReadFromJsonAsync<ProjectDto>(JsonOptions);
+        Assert.NotNull(renamedProject);
+        Assert.Equal(renamed, renamedProject.Name);
+
+        using var otherProject = await ownerClient.PostAsJsonAsync(
+            "/api/v1/projects",
+            new { name = $"Other-{Guid.NewGuid():N}" });
+        var other = await otherProject.Content.ReadFromJsonAsync<ProjectDto>(JsonOptions);
+        Assert.NotNull(other);
+        using var duplicateRename = await ownerClient.PutAsJsonAsync(
+            $"/api/v1/projects/{other.Id}",
+            new { name = renamed.ToUpperInvariant() });
+        Assert.Equal(HttpStatusCode.Conflict, duplicateRename.StatusCode);
+
+        using var memberRename = await memberClient.PutAsJsonAsync(
+            $"/api/v1/projects/{created.Id}",
+            new { name = $"Member-{Guid.NewGuid():N}" });
+        Assert.Equal(HttpStatusCode.Forbidden, memberRename.StatusCode);
+        using var viewerRename = await viewerClient.PutAsJsonAsync(
+            $"/api/v1/projects/{created.Id}",
+            new { name = $"Viewer-{Guid.NewGuid():N}" });
+        Assert.Equal(HttpStatusCode.Forbidden, viewerRename.StatusCode);
+
+        using var memberAdd = await memberClient.PostAsJsonAsync(
+            $"/api/v1/projects/{created.Id}/members",
+            new { userId = owner.Id, role = "Member" });
+        Assert.Equal(HttpStatusCode.Forbidden, memberAdd.StatusCode);
+        using var viewerPatch = await viewerClient.PatchAsJsonAsync(
+            $"/api/v1/projects/{created.Id}/members/{member.Id}",
+            new { role = "Admin" });
+        Assert.Equal(HttpStatusCode.Forbidden, viewerPatch.StatusCode);
+        using var memberDelete = await memberClient.DeleteAsync(
+            $"/api/v1/projects/{created.Id}/members/{viewer.Id}");
+        Assert.Equal(HttpStatusCode.Forbidden, memberDelete.StatusCode);
+    }
+
     private sealed record ProjectDto(Guid Id, string Name);
 
     private sealed record MemberDto(Guid UserId, string Role, string AvatarUrl);
