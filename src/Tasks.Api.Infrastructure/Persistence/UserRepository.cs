@@ -44,6 +44,19 @@ public sealed class UserRepository : IUserRepository
     }
 
     /// <inheritdoc />
+    public Task<int> CountActiveSystemAdminsAsync(CancellationToken cancellationToken)
+    {
+        return _dbContext.Users.CountAsync(user => user.IsSystemAdmin && user.IsActive, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public void Remove(User user)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        _dbContext.Users.Remove(user);
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken)
     {
         return await _dbContext.Users

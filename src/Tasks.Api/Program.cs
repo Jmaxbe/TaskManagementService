@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 using Serilog;
+using Tasks.Api;
 using Tasks.Api.Application;
 using Tasks.Api.Application.Abstractions;
 using Tasks.Api.Auth;
@@ -18,7 +19,10 @@ using Tasks.Api.Middleware;
 if (Log.Logger.GetType().Name.Contains("Silent", StringComparison.Ordinal))
 {
     Log.Logger = new LoggerConfiguration()
-        .WriteTo.Console()
+        .Enrich.WithMachineName()
+        .Enrich.WithEnvironmentName()
+        .Enrich.WithProperty("Application", "Tasks.Api")
+        .WriteTo.Console(outputTemplate: SerilogOutput.Template)
         .CreateBootstrapLogger();
 }
 
@@ -26,23 +30,30 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    builder.Host.UseSerilog(
-        (context, services, configuration) =>
-        {
-            configuration
-                .ReadFrom.Configuration(context.Configuration)
-                .ReadFrom.Services(services)
-                .Enrich.FromLogContext()
-                .Enrich.WithMachineName()
-                .Enrich.WithEnvironmentName()
-                .Enrich.WithProperty("Application", "Tasks.Api")
-                .Enrich.With<SecretMaskingEnricher>()
-                .WriteTo.Console()
-                .WriteTo.File(
-                    path: "logs/tasks-api-.log",
-                    rollingInterval: RollingInterval.Day);
-        },
-        preserveStaticLogger: true);
+    var hostLogger = new LoggerConfiguration()
+        .ReadFrom.Configuration(builder.Configuration)
+        .Enrich.FromLogContext()
+        .Enrich.WithMachineName()
+        .Enrich.WithEnvironmentName()
+        .Enrich.WithProperty("Application", "Tasks.Api")
+        .Enrich.With<SecretMaskingEnricher>()
+        .WriteTo.Console(outputTemplate: SerilogOutput.Template)
+        .WriteTo.File(
+            path: "logs/tasks-api-.log",
+            rollingInterval: RollingInterval.Day,
+            outputTemplate: SerilogOutput.Template)
+        .CreateLogger();
+    builder.Host.UseSerilog(hostLogger, dispose: true);
+
+    var avatarMaxBytes = Math.Max(1, builder.Configuration.GetValue("AvatarStorage:MaxBytes", 2 * 1024 * 1024));
+    builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
+    {
+        options.MultipartBodyLengthLimit = avatarMaxBytes + 1024;
+    });
+    builder.WebHost.ConfigureKestrel(options =>
+    {
+        options.Limits.MaxRequestBodySize = avatarMaxBytes + 1024;
+    });
 
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<AppExceptionHandler>();
@@ -128,18 +139,13 @@ try
     }
 
     app.UseMiddleware<CorrelationIdMiddleware>();
+    app.UseAuthentication();
+    app.UseMiddleware<UserIdEnrichmentMiddleware>();
     app.UseMiddleware<ProjectIdEnrichmentMiddleware>();
     app.UseSerilogRequestLogging(options =>
     {
-        options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
-        {
-            diagnosticContext.Set("UserId", HttpUserId.From(httpContext));
-            var projectId = HttpProjectId.From(httpContext);
-            if (projectId is not null)
-            {
-                diagnosticContext.Set("ProjectId", projectId);
-            }
-        };
+        options.Logger = hostLogger;
+        options.EnrichDiagnosticContext = RequestLogEnrichment.Apply;
     });
     app.UseExceptionHandler();
     app.UseStatusCodePages();
@@ -150,8 +156,6 @@ try
         app.UseSwaggerUI();
     }
 
-    app.UseAuthentication();
-    app.UseMiddleware<UserIdEnrichmentMiddleware>();
     app.UseAuthorization();
     app.UseMiddleware<MustChangePasswordMiddleware>();
     app.MapControllers();

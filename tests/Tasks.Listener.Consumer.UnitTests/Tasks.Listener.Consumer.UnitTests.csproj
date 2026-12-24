@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.2" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
@@ -18,6 +22,7 @@
     <ProjectReference Include="..\..\src\BuildingBlocks.Contracts\BuildingBlocks.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Tasks.Listener.Consumer.Application\Tasks.Listener.Consumer.Application.csproj" />
     <ProjectReference Include="..\..\src\Tasks.Listener.Consumer.Domain\Tasks.Listener.Consumer.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Tasks.Listener.Consumer.Infrastructure\Tasks.Listener.Consumer.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

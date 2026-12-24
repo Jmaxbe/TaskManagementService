@@ -30,19 +30,22 @@ public static class AvatarFileRules
     /// <summary>
     /// Validates size and magic bytes, returning the detected content type and file extension.
     /// </summary>
-    /// <param name="content">File bytes.</param>
+    /// <param name="request">File bytes and configured size limit.</param>
     /// <returns>Detected type and extension.</returns>
-    public static AvatarFileKind Detect(byte[] content)
+    public static AvatarFileKind Detect(AvatarFileCheck request)
     {
-        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(request.Content);
+        var content = request.Content;
+        var maxBytes = request.MaxBytes > 0 ? request.MaxBytes : MaxBytes;
         if (content.Length == 0)
         {
             throw new ValidationAppException("file", "Avatar file is required.");
         }
 
-        if (content.Length > MaxBytes)
+        if (content.Length > maxBytes)
         {
-            throw new ValidationAppException("file", "Avatar file must be at most 2 MB.");
+            throw new ValidationAppException("file", $"Avatar file must be at most {maxBytes} bytes.");
         }
 
         if (IsJpeg(content))
@@ -95,3 +98,10 @@ public static class AvatarFileRules
 /// <param name="ContentType">MIME type.</param>
 /// <param name="Extension">File extension including the dot.</param>
 public sealed record AvatarFileKind(string ContentType, string Extension);
+
+/// <summary>
+/// Avatar file validation input.
+/// </summary>
+/// <param name="Content">File bytes.</param>
+/// <param name="MaxBytes">Maximum allowed size in bytes.</param>
+public sealed record AvatarFileCheck(byte[] Content, int MaxBytes);

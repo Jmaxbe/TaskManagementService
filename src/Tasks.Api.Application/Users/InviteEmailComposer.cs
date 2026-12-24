@@ -67,5 +67,5 @@ public sealed class InviteEmailOptions
     /// <summary>
     /// Gets or sets the login URL included in invitation emails.
     /// </summary>
-    public string LoginUrl { get; set; } = "http://localhost:5080/login";
+    public string LoginUrl { get; set; } = "http://localhost:5080/swagger";
 }

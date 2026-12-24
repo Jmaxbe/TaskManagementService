@@ -185,10 +185,15 @@ public sealed class AuthService
         user.PasswordHash = _passwordHasher.Hash(new PasswordHashRequest(user, request.NewPassword));
         user.MustChangePassword = false;
         user.UpdatedAt = _clock.UtcNow;
-        await _refreshTokens.RevokeAllForUserAsync(
-            new RevokeUserTokensRequest(user.Id, user.UpdatedAt),
+        await _unitOfWork.ExecuteInTransactionAsync(
+            async ct =>
+            {
+                await _refreshTokens.RevokeAllForUserAsync(
+                    new RevokeUserTokensRequest(user.Id, user.UpdatedAt),
+                    ct).ConfigureAwait(false);
+                await _unitOfWork.SaveChangesAsync(ct).ConfigureAwait(false);
+            },
             cancellationToken).ConfigureAwait(false);
-        await _unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     private async Task<User> RequireCurrentUserAsync(CancellationToken cancellationToken)

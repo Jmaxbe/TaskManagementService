@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Tasks.Listener.Consumer.Application.Abstractions;
 using Tasks.Listener.Consumer.Application.Exceptions;
@@ -43,7 +44,7 @@ public sealed class TasksApiVisibilityClient : ITaskVisibilityClient
             return false;
         }
 
-        EnsureUpstreamSuccess(response);
+        await EnsureUpstreamSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         return response.IsSuccessStatusCode;
     }
 
@@ -53,20 +54,18 @@ public sealed class TasksApiVisibilityClient : ITaskVisibilityClient
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(taskIds);
-        if (taskIds.Count == 0)
-        {
-            return new HashSet<Guid>();
-        }
-
         var visible = new HashSet<Guid>();
-        foreach (var chunk in taskIds.Distinct().Chunk(100))
+        var chunks = taskIds.Count == 0
+            ? new[] { Array.Empty<Guid>() }
+            : taskIds.Distinct().Chunk(100);
+        foreach (var chunk in chunks)
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/tasks/visibility")
             {
                 Content = JsonContent.Create(new { taskIds = chunk }),
             };
             using var response = await SendAsync(request, cancellationToken).ConfigureAwait(false);
-            EnsureUpstreamSuccess(response);
+            await EnsureUpstreamSuccessAsync(response, cancellationToken).ConfigureAwait(false);
             var body = await response.Content.ReadFromJsonAsync<VisibilityResponse>(cancellationToken)
                 .ConfigureAwait(false);
             if (body?.VisibleTaskIds is null)
@@ -101,7 +100,9 @@ public sealed class TasksApiVisibilityClient : ITaskVisibilityClient
         }
     }
 
-    private static void EnsureUpstreamSuccess(HttpResponseMessage response)
+    private static async Task EnsureUpstreamSuccessAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
     {
         var status = (int)response.StatusCode;
         if (status >= 500 || status == 408)
@@ -109,10 +110,46 @@ public sealed class TasksApiVisibilityClient : ITaskVisibilityClient
             throw new UpstreamListenerException(502, "Tasks.Api visibility request failed.");
         }
 
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            throw new UnauthorizedListenerException();
+        }
+
+        if (response.StatusCode == HttpStatusCode.Forbidden)
+        {
+            var code = await ReadErrorCodeAsync(response, cancellationToken).ConfigureAwait(false);
+            var message = string.Equals(code, "password_change_required", StringComparison.Ordinal)
+                ? "Password change is required before using this API."
+                : "You do not have permission to perform this action.";
+            throw new ForbiddenListenerException(code ?? "forbidden", message);
+        }
+
         if (!response.IsSuccessStatusCode && response.StatusCode != HttpStatusCode.NotFound)
         {
             throw new UpstreamListenerException(502, "Tasks.Api visibility request failed.");
         }
+    }
+
+    private static async Task<string?> ReadErrorCodeAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            using var document = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
+            if (document.RootElement.TryGetProperty("code", out var code))
+            {
+                return code.GetString();
+            }
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+
+        return null;
     }
 
     private void AttachUserToken(HttpRequestMessage request)

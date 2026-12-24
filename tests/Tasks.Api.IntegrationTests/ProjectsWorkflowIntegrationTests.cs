@@ -63,6 +63,13 @@ public sealed class ProjectsWorkflowIntegrationTests
         var created = JsonSerializer.Deserialize<ProjectDto>(createBody, JsonOptions);
         Assert.NotNull(created);
         Assert.Equal(projectName, created.Name);
+        using var createDocument = JsonDocument.Parse(createBody);
+        Assert.False(createDocument.RootElement.TryGetProperty("typeId", out _));
+        using var typesAfterCreate = await ownerClient.GetAsync($"/api/v1/projects/{created.Id}/types");
+        Assert.Equal(HttpStatusCode.OK, typesAfterCreate.StatusCode);
+        var createdTypes = await typesAfterCreate.Content.ReadFromJsonAsync<List<TaskTypeDto>>(JsonOptions);
+        Assert.NotNull(createdTypes);
+        Assert.Equal("Task", Assert.Single(createdTypes).Name);
 
         using var duplicateResponse = await ownerClient.PostAsJsonAsync(
             "/api/v1/projects",

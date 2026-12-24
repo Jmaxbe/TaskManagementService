@@ -16,6 +16,11 @@ public sealed class AvatarStorageOptions
     public string Provider { get; set; } = "Local";
 
     /// <summary>
+    /// Gets or sets the maximum avatar upload size in bytes.
+    /// </summary>
+    public int MaxBytes { get; set; } = 2 * 1024 * 1024;
+
+    /// <summary>
     /// Gets or sets local storage options.
     /// </summary>
     public LocalAvatarStorageOptions Local { get; set; } = new();

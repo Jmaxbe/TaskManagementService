@@ -17,6 +17,7 @@ public sealed class AvatarService
     private readonly IIdenticonGenerator _identicons;
     private readonly IClock _clock;
     private readonly UserAccessService _access;
+    private readonly AvatarUploadOptions _uploadOptions;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AvatarService"/> class.
@@ -27,7 +28,8 @@ public sealed class AvatarService
         IAvatarStorage storage,
         IIdenticonGenerator identicons,
         IClock clock,
-        UserAccessService access)
+        UserAccessService access,
+        AvatarUploadOptions uploadOptions)
     {
         _users = users;
         _unitOfWork = unitOfWork;
@@ -35,6 +37,7 @@ public sealed class AvatarService
         _identicons = identicons;
         _clock = clock;
         _access = access;
+        _uploadOptions = uploadOptions;
     }
 
     /// <summary>
@@ -106,12 +109,12 @@ public sealed class AvatarService
     {
         await RequireActorAsync(cancellationToken).ConfigureAwait(false);
         var user = await _users.GetByIdAsync(userId, cancellationToken).ConfigureAwait(false);
-        if (user is null || !user.IsActive)
+        if (user is null)
         {
             throw new NotFoundAppException("User was not found.");
         }
 
-        if (user.HasCustomAvatar && !string.IsNullOrWhiteSpace(user.AvatarPath))
+        if (user.IsActive && user.HasCustomAvatar && !string.IsNullOrWhiteSpace(user.AvatarPath))
         {
             var stored = await _storage.OpenReadAsync(user.AvatarPath, cancellationToken).ConfigureAwait(false);
             if (stored is not null)
@@ -139,7 +142,7 @@ public sealed class AvatarService
             throw new NotFoundAppException("User was not found.");
         }
 
-        var kind = AvatarFileRules.Detect(request.Content);
+        var kind = AvatarFileRules.Detect(new AvatarFileCheck(request.Content, _uploadOptions.MaxBytes));
         var path = $"{user.Id:N}{kind.Extension}";
         var previousPath = user.HasCustomAvatar ? user.AvatarPath : null;
 

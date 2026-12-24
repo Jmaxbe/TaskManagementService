@@ -14,9 +14,9 @@ public sealed class AvatarFileRulesTests
     [Fact]
     public void Detect_AcceptsJpegPngAndWebp()
     {
-        Assert.Equal(AvatarFileRules.JpegContentType, AvatarFileRules.Detect(JpegBytes()).ContentType);
-        Assert.Equal(AvatarFileRules.PngContentType, AvatarFileRules.Detect(PngBytes()).ContentType);
-        Assert.Equal(AvatarFileRules.WebpContentType, AvatarFileRules.Detect(WebpBytes()).ContentType);
+        Assert.Equal(AvatarFileRules.JpegContentType, Detect(JpegBytes()).ContentType);
+        Assert.Equal(AvatarFileRules.PngContentType, Detect(PngBytes()).ContentType);
+        Assert.Equal(AvatarFileRules.WebpContentType, Detect(WebpBytes()).ContentType);
     }
 
     /// <summary>
@@ -25,15 +25,20 @@ public sealed class AvatarFileRulesTests
     [Fact]
     public void Detect_RejectsInvalidFiles()
     {
-        Assert.Throws<ValidationAppException>(() => AvatarFileRules.Detect([]));
-        Assert.Throws<ValidationAppException>(() => AvatarFileRules.Detect("not-an-image"u8.ToArray()));
+        Assert.Throws<ValidationAppException>(() => Detect([]));
+        Assert.Throws<ValidationAppException>(() => Detect("not-an-image"u8.ToArray()));
 
         var oversized = new byte[AvatarFileRules.MaxBytes + 1];
         oversized[0] = 0xFF;
         oversized[1] = 0xD8;
         oversized[2] = 0xFF;
-        Assert.Throws<ValidationAppException>(() => AvatarFileRules.Detect(oversized));
+        Assert.Throws<ValidationAppException>(() => Detect(oversized));
+        Assert.Throws<ValidationAppException>(() =>
+            AvatarFileRules.Detect(new AvatarFileCheck(JpegBytes(), MaxBytes: 4)));
     }
+
+    private static AvatarFileKind Detect(byte[] content) =>
+        AvatarFileRules.Detect(new AvatarFileCheck(content, AvatarFileRules.MaxBytes));
 
     private static byte[] JpegBytes() => [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10];
 

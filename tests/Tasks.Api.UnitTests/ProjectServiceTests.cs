@@ -210,6 +210,17 @@ internal sealed class FakeUserRepository : IUserRepository
         return Task.FromResult(false);
     }
 
+    public Task<int> CountActiveSystemAdminsAsync(CancellationToken cancellationToken)
+    {
+        _ = cancellationToken;
+        return Task.FromResult(_user.IsSystemAdmin && _user.IsActive ? 1 : 0);
+    }
+
+    public void Remove(User user)
+    {
+        _ = user;
+    }
+
     public Task<IReadOnlyList<User>> ListAsync(CancellationToken cancellationToken)
     {
         _ = cancellationToken;

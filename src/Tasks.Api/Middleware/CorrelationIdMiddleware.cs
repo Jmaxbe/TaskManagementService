@@ -40,11 +40,18 @@ public sealed class CorrelationIdMiddleware
 
         context.Response.Headers[HeaderName] = correlationId;
         var activity = Activity.Current;
+        var requestId = context.TraceIdentifier;
+        var traceId = activity?.TraceId.ToString();
+        var spanId = activity?.SpanId.ToString();
+        context.Items["CorrelationId"] = correlationId;
+        context.Items["RequestId"] = requestId;
+        context.Items["TraceId"] = traceId;
+        context.Items["SpanId"] = spanId;
 
         using (LogContext.PushProperty("CorrelationId", correlationId))
-        using (LogContext.PushProperty("RequestId", context.TraceIdentifier))
-        using (LogContext.PushProperty("TraceId", activity?.TraceId.ToString()))
-        using (LogContext.PushProperty("SpanId", activity?.SpanId.ToString()))
+        using (LogContext.PushProperty("RequestId", requestId))
+        using (LogContext.PushProperty("TraceId", traceId))
+        using (LogContext.PushProperty("SpanId", spanId))
         {
             await _next(context).ConfigureAwait(false);
         }

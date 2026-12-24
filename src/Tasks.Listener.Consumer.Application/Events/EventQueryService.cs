@@ -61,8 +61,12 @@ public sealed class EventQueryService
     /// <returns>The stored event.</returns>
     public async Task<EventResponse> GetAsync(Guid eventId, CancellationToken cancellationToken)
     {
-        var stored = await _events.GetByIdAsync(eventId, cancellationToken).ConfigureAwait(false)
-            ?? throw new NotFoundListenerException("Event was not found.");
+        var stored = await _events.GetByIdAsync(eventId, cancellationToken).ConfigureAwait(false);
+        if (stored is null)
+        {
+            await _visibility.FilterVisibleAsync([], cancellationToken).ConfigureAwait(false);
+            throw new NotFoundListenerException("Event was not found.");
+        }
         using (_logger.BeginScope(new Dictionary<string, object>
         {
             ["ProjectId"] = stored.ProjectId,

@@ -60,6 +60,37 @@ public sealed class ValidationListenerException : ListenerException
 }
 
 /// <summary>
+/// Tasks.Api rejected the caller as unauthenticated.
+/// </summary>
+public sealed class UnauthorizedListenerException : ListenerException
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="UnauthorizedListenerException"/> class.
+    /// </summary>
+    /// <param name="message">Error message.</param>
+    public UnauthorizedListenerException(string message = "Authentication is required.")
+        : base(401, "unauthorized", message)
+    {
+    }
+}
+
+/// <summary>
+/// Tasks.Api rejected the caller as forbidden.
+/// </summary>
+public sealed class ForbiddenListenerException : ListenerException
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ForbiddenListenerException"/> class.
+    /// </summary>
+    /// <param name="code">Stable error code from Tasks.Api.</param>
+    /// <param name="message">Error message.</param>
+    public ForbiddenListenerException(string code, string message)
+        : base(403, string.IsNullOrWhiteSpace(code) ? "forbidden" : code, message)
+    {
+    }
+}
+
+/// <summary>
 /// Tasks.Api is unavailable or returned a server error.
 /// </summary>
 public sealed class UpstreamListenerException : ListenerException
