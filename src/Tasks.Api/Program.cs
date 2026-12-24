@@ -14,29 +14,34 @@ using Tasks.Api.Infrastructure.Identity;
 using Tasks.Api.Infrastructure.Seeding;
 using Tasks.Api.Middleware;
 
-Log.Logger = new LoggerConfiguration()
-    .WriteTo.Console()
-    .CreateBootstrapLogger();
+if (Log.Logger.GetType().Name.Contains("Silent", StringComparison.Ordinal))
+{
+    Log.Logger = new LoggerConfiguration()
+        .WriteTo.Console()
+        .CreateBootstrapLogger();
+}
 
 try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    builder.Host.UseSerilog((context, services, configuration) =>
-    {
-        configuration
-            .ReadFrom.Configuration(context.Configuration)
-            .ReadFrom.Services(services)
-            .Enrich.FromLogContext()
-            .Enrich.WithMachineName()
-            .Enrich.WithEnvironmentName()
-            .Enrich.WithProperty("Application", "Tasks.Api")
-            .Enrich.With<SecretMaskingEnricher>()
-            .WriteTo.Console()
-            .WriteTo.File(
-                path: "logs/tasks-api-.log",
-                rollingInterval: RollingInterval.Day);
-    });
+    builder.Host.UseSerilog(
+        (context, services, configuration) =>
+        {
+            configuration
+                .ReadFrom.Configuration(context.Configuration)
+                .ReadFrom.Services(services)
+                .Enrich.FromLogContext()
+                .Enrich.WithMachineName()
+                .Enrich.WithEnvironmentName()
+                .Enrich.WithProperty("Application", "Tasks.Api")
+                .Enrich.With<SecretMaskingEnricher>()
+                .WriteTo.Console()
+                .WriteTo.File(
+                    path: "logs/tasks-api-.log",
+                    rollingInterval: RollingInterval.Day);
+        },
+        preserveStaticLogger: true);
 
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<AppExceptionHandler>();

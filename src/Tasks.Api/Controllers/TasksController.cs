@@ -14,14 +14,17 @@ namespace Tasks.Api.Controllers;
 public sealed class TasksController : ControllerBase
 {
     private readonly TaskService _tasks;
+    private readonly TaskAccessService _access;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TasksController"/> class.
     /// </summary>
     /// <param name="tasks">Task service.</param>
-    public TasksController(TaskService tasks)
+    /// <param name="access">Task access service.</param>
+    public TasksController(TaskService tasks, TaskAccessService access)
     {
         _tasks = tasks;
+        _access = access;
     }
 
     /// <summary>
@@ -38,6 +41,46 @@ public sealed class TasksController : ControllerBase
     {
         var list = await _tasks.ListAsync(request, cancellationToken).ConfigureAwait(false);
         return Ok(list);
+    }
+
+    /// <summary>
+    /// Returns whether the caller may currently access the task, including a restorable deleted task.
+    /// </summary>
+    /// <param name="id">Task identifier.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>No content when the task is visible; otherwise 404.</returns>
+    [HttpGet("{id:guid}/visibility")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Visibility(Guid id, CancellationToken cancellationToken)
+    {
+        var visible = await _access.CanAccessTaskAsync(id, cancellationToken).ConfigureAwait(false);
+        return visible ? NoContent() : NotFound();
+    }
+
+    /// <summary>
+    /// Returns the subset of task identifiers the caller may currently access.
+    /// </summary>
+    /// <param name="request">Task identifiers.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Visible task identifiers.</returns>
+    [HttpPost("visibility")]
+    [ProducesResponseType(typeof(TaskVisibilityResponse), StatusCodes.Status200OK)]
+    public async Task<ActionResult<TaskVisibilityResponse>> VisibilityBatch(
+        [FromBody] TaskVisibilityRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var ids = request.TaskIds ?? [];
+        if (ids.Count > 100)
+        {
+            throw new Tasks.Api.Application.Exceptions.ValidationAppException(
+                "taskIds",
+                "At most 100 task identifiers are allowed.");
+        }
+
+        var visible = await _access.FilterVisibleTaskIdsAsync(ids, cancellationToken).ConfigureAwait(false);
+        return Ok(new TaskVisibilityResponse(visible));
     }
 
     /// <summary>

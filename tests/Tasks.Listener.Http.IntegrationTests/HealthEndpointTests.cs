@@ -5,7 +5,8 @@ namespace Tasks.Listener.Http.IntegrationTests;
 /// <summary>
 /// Integration tests for the HTTP listener health endpoint.
 /// </summary>
-public sealed class HealthEndpointTests : IClassFixture<HttpListenerWebApplicationFactory>
+[Collection(HttpListenerCollection.Name)]
+public sealed class HealthEndpointTests
 {
     private readonly HttpListenerWebApplicationFactory _factory;
 

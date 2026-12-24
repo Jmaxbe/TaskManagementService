@@ -1,0 +1,85 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Tasks.Api.Application.Abstractions;
+using Tasks.Api.Infrastructure.Persistence;
+using Tasks.Api.Infrastructure.Persistence.Outbox;
+
+namespace Tasks.Api.Infrastructure.Events;
+
+/// <summary>
+/// Publishes pending <c>RabbitOutbox</c> rows to RabbitMQ.
+/// </summary>
+public sealed class RabbitOutboxProcessor
+{
+    private readonly TasksDbContext _dbContext;
+    private readonly RabbitMqPublisher _publisher;
+    private readonly IClock _clock;
+    private readonly EventDeliveryOptions _options;
+    private readonly ILogger<RabbitOutboxProcessor> _logger;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RabbitOutboxProcessor"/> class.
+    /// </summary>
+    /// <param name="dbContext">Tasks database context.</param>
+    /// <param name="publisher">RabbitMQ publisher.</param>
+    /// <param name="clock">Clock.</param>
+    /// <param name="options">Delivery options.</param>
+    /// <param name="logger">Logger.</param>
+    public RabbitOutboxProcessor(
+        TasksDbContext dbContext,
+        RabbitMqPublisher publisher,
+        IClock clock,
+        IOptions<EventDeliveryOptions> options,
+        ILogger<RabbitOutboxProcessor> logger)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        _dbContext = dbContext;
+        _publisher = publisher;
+        _clock = clock;
+        _options = options.Value;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// Processes one batch of pending RabbitMQ outbox rows.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task that completes when the batch finishes.</returns>
+    public async Task ProcessBatchAsync(CancellationToken cancellationToken)
+    {
+        var now = _clock.UtcNow;
+        var batch = await _dbContext.RabbitOutbox
+            .Where(message => message.Status == OutboxStatus.Pending && message.NextAttemptAt <= now)
+            .OrderBy(message => message.CreatedAt)
+            .Take(_options.BatchSize)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        foreach (var message in batch)
+        {
+            await DeliverAsync(message, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (batch.Count > 0)
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async Task DeliverAsync(RabbitOutboxMessage message, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _publisher.PublishAsync(message.PayloadJson, cancellationToken).ConfigureAwait(false);
+            message.Status = OutboxStatus.Processed;
+            message.ProcessedAt = _clock.UtcNow;
+            message.LastError = null;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            OutboxAttempt.RegisterFailure(
+                new OutboxFailure(message, exception.Message, _clock.UtcNow, _logger, "RabbitOutbox"));
+        }
+    }
+}

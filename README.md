@@ -2,7 +2,7 @@
 
 Task Management Service on .NET 8. Full requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
-This repository currently contains the solution foundation plus the auth, users, avatars, projects/workflow, and tasks/comments slice for `Tasks.Api`.
+This repository contains `Tasks.Api` plus the HTTP and RabbitMQ event listeners.
 
 ## Prerequisites
 
@@ -103,5 +103,26 @@ Useful task endpoints:
 - `GET/POST /api/v1/tasks`, `GET/PATCH/DELETE /api/v1/tasks/{id}`
 - `PATCH /api/v1/tasks/{id}/status`, `POST /api/v1/tasks/{id}/restore`, `POST /api/v1/tasks/{id}/assignee/me`
 - `GET/POST /api/v1/tasks/{id}/comments`, `PATCH/DELETE /api/v1/tasks/{id}/comments/{commentId}`
+- `GET /api/v1/tasks/{id}/visibility`, `POST /api/v1/tasks/visibility` — used by listeners to enforce event access
 
-Event delivery to the HTTP and RabbitMQ listeners is not implemented yet. Task changes currently invoke a no-op domain event hook that the events slice will replace with outbox writes.
+## Event flow
+
+Task and comment changes write two independent outbox rows in the same database transaction as the domain change. Both rows share one `EventId`.
+
+- `SyncOutbox` is delivered only by the HTTP worker to `POST /api/v1/events` on `Tasks.Listener.Http`
+- `RabbitOutbox` is published only by the RabbitMQ worker to exchange `task.events`
+
+The workers do not share a dispatcher. Failure of one channel does not block the other. Delivery is at-least-once. Each listener stores events in its own database and ignores a repeated `EventId`.
+
+If a listener is down, the task API still returns success. Outbox rows retry with exponential backoff, up to 10 attempts, then they are marked failed and logged. HTTP calls use `IHttpClientFactory` and a Polly circuit breaker: 5 consecutive 5xx or timeout failures open the circuit for 30 seconds. A 4xx response is treated as a contract error and logged separately.
+
+`Tasks.Api` calls the HTTP listener with a service JWT whose audience is `tasks-listener`. User bearer tokens are rejected by ingest.
+
+Both listeners expose:
+
+- `GET /api/v1/events?page=&pageSize=`
+- `GET /api/v1/events/{id}`
+
+Users read events with a user JWT. Each listener stores `ProjectId` and `TaskId`, then asks `Tasks.Api` whether the caller can currently access the task. The services do not share databases. Soft-deleted tasks remain visible to callers who can restore them.
+
+Listener startup applies EF Core migrations to `listener_http` and `listener_consumer`.

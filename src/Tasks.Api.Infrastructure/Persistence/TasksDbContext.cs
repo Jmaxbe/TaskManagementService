@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Tasks.Api.Domain.Entities;
+using Tasks.Api.Infrastructure.Persistence.Outbox;
 
 namespace Tasks.Api.Infrastructure.Persistence;
 
@@ -76,6 +77,16 @@ public sealed class TasksDbContext : DbContext
     /// Gets the idempotency keys set.
     /// </summary>
     public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
+
+    /// <summary>
+    /// Gets the HTTP listener outbox set.
+    /// </summary>
+    public DbSet<SyncOutboxMessage> SyncOutbox => Set<SyncOutboxMessage>();
+
+    /// <summary>
+    /// Gets the RabbitMQ outbox set.
+    /// </summary>
+    public DbSet<RabbitOutboxMessage> RabbitOutbox => Set<RabbitOutboxMessage>();
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -1,13 +1,12 @@
 namespace Tasks.Api.Application.Abstractions;
 
 /// <summary>
-/// Hook for domain events produced by task and comment changes.
-/// The events slice replaces the no-op implementation with outbox writes in the same transaction.
+/// Records domain events produced by task and comment changes into the outbox.
 /// </summary>
 public interface ITaskDomainEventSink
 {
     /// <summary>
-    /// Records a domain event. The current implementation does not publish or persist the event.
+    /// Records a domain event in the current unit of work so it is committed with the task change.
     /// </summary>
     /// <param name="domainEvent">Event to record.</param>
     /// <param name="cancellationToken">Cancellation token.</param>

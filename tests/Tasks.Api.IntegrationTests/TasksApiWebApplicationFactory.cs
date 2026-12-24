@@ -37,6 +37,11 @@ public sealed class TasksApiWebApplicationFactory : WebApplicationFactory<Progra
     /// </summary>
     public CapturingEmailSender Emails { get; } = new();
 
+    /// <summary>
+    /// Gets the PostgreSQL connection string for the tasks database.
+    /// </summary>
+    public string ConnectionString => _postgres.GetConnectionString();
+
     /// <inheritdoc />
     public async Task InitializeAsync()
     {
@@ -67,6 +72,8 @@ public sealed class TasksApiWebApplicationFactory : WebApplicationFactory<Progra
         builder.UseSetting("SystemAdmin:FirstName", "System");
         builder.UseSetting("AvatarStorage:Provider", "Local");
         builder.UseSetting("AvatarStorage:Local:RootPath", _avatarRoot);
+        builder.UseSetting("EventDelivery:WorkersEnabled", "false");
+        builder.UseSetting("EventDelivery:HttpListenerBaseUrl", "http://127.0.0.1:9");
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IEmailSender>();

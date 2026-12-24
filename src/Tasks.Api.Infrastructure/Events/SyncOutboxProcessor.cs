@@ -1,0 +1,86 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using Tasks.Api.Application.Abstractions;
+using Tasks.Api.Infrastructure.Persistence;
+using Tasks.Api.Infrastructure.Persistence.Outbox;
+
+namespace Tasks.Api.Infrastructure.Events;
+
+/// <summary>
+/// Delivers pending <c>SyncOutbox</c> rows to the HTTP listener.
+/// </summary>
+public sealed class SyncOutboxProcessor
+{
+    private readonly TasksDbContext _dbContext;
+    private readonly HttpListenerClient _client;
+    private readonly IClock _clock;
+    private readonly EventDeliveryOptions _options;
+    private readonly ILogger<SyncOutboxProcessor> _logger;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SyncOutboxProcessor"/> class.
+    /// </summary>
+    /// <param name="dbContext">Tasks database context.</param>
+    /// <param name="client">HTTP listener client.</param>
+    /// <param name="clock">Clock.</param>
+    /// <param name="options">Delivery options.</param>
+    /// <param name="logger">Logger.</param>
+    public SyncOutboxProcessor(
+        TasksDbContext dbContext,
+        HttpListenerClient client,
+        IClock clock,
+        IOptions<EventDeliveryOptions> options,
+        ILogger<SyncOutboxProcessor> logger)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        _dbContext = dbContext;
+        _client = client;
+        _clock = clock;
+        _options = options.Value;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// Processes one batch of pending HTTP outbox rows.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task that completes when the batch finishes.</returns>
+    public async Task ProcessBatchAsync(CancellationToken cancellationToken)
+    {
+        var now = _clock.UtcNow;
+        var batch = await _dbContext.SyncOutbox
+            .Where(message => message.Status == OutboxStatus.Pending && message.NextAttemptAt <= now)
+            .OrderBy(message => message.CreatedAt)
+            .Take(_options.BatchSize)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        foreach (var message in batch)
+        {
+            await DeliverAsync(message, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (batch.Count > 0)
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private async Task DeliverAsync(SyncOutboxMessage message, CancellationToken cancellationToken)
+    {
+        var kind = await _client.SendAsync(message.PayloadJson, cancellationToken).ConfigureAwait(false);
+        if (kind == HttpDeliveryKind.Success)
+        {
+            message.Status = OutboxStatus.Processed;
+            message.ProcessedAt = _clock.UtcNow;
+            message.LastError = null;
+            return;
+        }
+
+        var error = kind == HttpDeliveryKind.ContractError
+            ? "HTTP listener returned a 4xx contract error."
+            : "HTTP listener delivery failed.";
+        OutboxAttempt.RegisterFailure(new OutboxFailure(message, error, _clock.UtcNow, _logger, "SyncOutbox"));
+    }
+}

@@ -5,7 +5,8 @@ namespace Tasks.Listener.Consumer.IntegrationTests;
 /// <summary>
 /// Integration tests for the consumer listener health endpoint.
 /// </summary>
-public sealed class HealthEndpointTests : IClassFixture<ConsumerListenerWebApplicationFactory>
+[Collection(ConsumerListenerCollection.Name)]
+public sealed class HealthEndpointTests
 {
     private readonly ConsumerListenerWebApplicationFactory _factory;
 

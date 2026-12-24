@@ -8,7 +8,7 @@ namespace Tasks.Api.Application.Tasks;
 
 /// <summary>
 /// Creates, lists, updates, assigns, soft-deletes, and restores tasks.
-/// Domain events are handed to <see cref="ITaskDomainEventSink"/>; outbox delivery is added later.
+/// Domain events are handed to <see cref="ITaskDomainEventSink"/> and persisted in the outbox.
 /// </summary>
 public sealed class TaskService
 {

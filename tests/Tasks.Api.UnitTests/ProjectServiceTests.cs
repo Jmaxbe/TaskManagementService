@@ -250,6 +250,21 @@ internal sealed class FakeProjectRepository : IProjectRepository
         return Task.FromResult(Items.FirstOrDefault(project => project.Id == id));
     }
 
+    public Task<IReadOnlyList<Project>> ListByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken)
+    {
+        _ = cancellationToken;
+        return Task.FromResult<IReadOnlyList<Project>>(Items.Where(project => ids.Contains(project.Id)).ToList());
+    }
+
+    public Task<IReadOnlyList<ProjectMember>> ListMembersForUserAsync(
+        UserProjectMembershipQuery query,
+        CancellationToken cancellationToken)
+    {
+        _ = cancellationToken;
+        return Task.FromResult<IReadOnlyList<ProjectMember>>(
+            Members.Where(member => member.UserId == query.UserId && query.ProjectIds.Contains(member.ProjectId)).ToList());
+    }
+
     public Task<Project?> GetLiveByNormalizedNameAsync(string nameNormalized, CancellationToken cancellationToken)
     {
         _ = cancellationToken;

@@ -16,6 +16,14 @@ public interface ITaskRepository
     Task<TaskItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Loads tasks by identifier, including people. Soft-deleted rows are included.
+    /// </summary>
+    /// <param name="ids">Task identifiers.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Matching tasks.</returns>
+    Task<IReadOnlyList<TaskItem>> ListByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Adds a task with coauthors and watchers.
     /// </summary>
     /// <param name="task">Task to add.</param>

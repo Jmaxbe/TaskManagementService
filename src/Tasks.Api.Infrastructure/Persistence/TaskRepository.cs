@@ -29,6 +29,21 @@ public sealed class TaskRepository : ITaskRepository
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<TaskItem>> ListByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        return await QueryWithPeople()
+            .Where(task => ids.Contains(task.Id))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
     public async Task AddAsync(TaskItem task, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(task);

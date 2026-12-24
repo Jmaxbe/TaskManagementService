@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Tasks.Listener.Http.Application.Events;
 
 namespace Tasks.Listener.Http.Application;
 
@@ -15,6 +16,8 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        services.AddScoped<EventIngestService>();
+        services.AddScoped<EventQueryService>();
         return services;
     }
 }
