@@ -30,7 +30,7 @@ public sealed class RabbitMqConsumerWorker : BackgroundService
     /// </summary>
     /// <param name="scopeFactory"><see cref="IServiceScopeFactory"/>.</param>
     /// <param name="options"><see cref="RabbitMqOptions"/>.</param>
-    /// <param name="logger"><see cref="RabbitMqConsumerWorker"/>.</param>
+    /// <param name="logger"><see cref="ILogger{RabbitMqConsumerWorker}"/>.</param>
     public RabbitMqConsumerWorker(
         IServiceScopeFactory scopeFactory,
         IOptions<RabbitMqOptions> options,

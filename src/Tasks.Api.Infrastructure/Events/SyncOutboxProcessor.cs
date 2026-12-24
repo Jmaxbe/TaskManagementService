@@ -25,7 +25,7 @@ public sealed class SyncOutboxProcessor
     /// <param name="client"><see cref="HttpListenerClient"/>.</param>
     /// <param name="clock"><see cref="IClock"/>.</param>
     /// <param name="options"><see cref="EventDeliveryOptions"/>.</param>
-    /// <param name="logger"><see cref="SyncOutboxProcessor"/>.</param>
+    /// <param name="logger"><see cref="ILogger{SyncOutboxProcessor}"/>.</param>
     public SyncOutboxProcessor(
         TasksDbContext dbContext,
         HttpListenerClient client,
@@ -56,9 +56,16 @@ public sealed class SyncOutboxProcessor
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        foreach (var message in batch)
+        for (var index = 0; index < batch.Count; index++)
         {
-            await DeliverAsync(message, cancellationToken).ConfigureAwait(false);
+            var circuitOpen = await DeliverAsync(batch[index], cancellationToken).ConfigureAwait(false);
+            if (!circuitOpen)
+            {
+                continue;
+            }
+
+            DeferRemaining(batch, index);
+            break;
         }
 
         if (batch.Count > 0)
@@ -67,7 +74,7 @@ public sealed class SyncOutboxProcessor
         }
     }
 
-    private async Task DeliverAsync(SyncOutboxMessage message, CancellationToken cancellationToken)
+    private async Task<bool> DeliverAsync(SyncOutboxMessage message, CancellationToken cancellationToken)
     {
         var kind = await _client.SendAsync(message.PayloadJson, cancellationToken).ConfigureAwait(false);
         if (kind == HttpDeliveryKind.Success)
@@ -75,12 +82,33 @@ public sealed class SyncOutboxProcessor
             message.Status = OutboxStatus.Processed;
             message.ProcessedAt = _clock.UtcNow;
             message.LastError = null;
-            return;
+            return false;
+        }
+
+        if (kind == HttpDeliveryKind.CircuitOpen)
+        {
+            return true;
         }
 
         var error = kind == HttpDeliveryKind.ContractError
             ? "HTTP listener returned a 4xx contract error."
             : "HTTP listener delivery failed.";
         OutboxAttempt.RegisterFailure(new OutboxFailure(message, error, _clock.UtcNow, _logger, "SyncOutbox"));
+        return false;
+    }
+
+    private void DeferRemaining(List<SyncOutboxMessage> batch, int startIndex)
+    {
+        var nextAttemptAt = _clock.UtcNow.AddSeconds(Math.Max(1, _options.CircuitBreakerBreakSeconds));
+        for (var index = startIndex; index < batch.Count; index++)
+        {
+            OutboxAttempt.Defer(
+                new OutboxDeferral(
+                    batch[index],
+                    "HTTP listener circuit is open.",
+                    nextAttemptAt,
+                    _logger,
+                    "SyncOutbox"));
+        }
     }
 }

@@ -15,7 +15,7 @@ public sealed class ListenerExceptionHandler : IExceptionHandler
     /// <summary>
     /// Initializes a new instance of the <see cref="ListenerExceptionHandler"/> class.
     /// </summary>
-    /// <param name="logger"><see cref="ListenerExceptionHandler"/>.</param>
+    /// <param name="logger"><see cref="ILogger{ListenerExceptionHandler}"/>.</param>
     /// <param name="problemDetailsService"><see cref="IProblemDetailsService"/>.</param>
     public ListenerExceptionHandler(ILogger<ListenerExceptionHandler> logger, IProblemDetailsService problemDetailsService)
     {

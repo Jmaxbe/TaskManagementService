@@ -19,7 +19,7 @@ public sealed class EventQueryService
     /// </summary>
     /// <param name="events"><see cref="IStoredEventRepository"/>.</param>
     /// <param name="visibility"><see cref="ITaskVisibilityClient"/>.</param>
-    /// <param name="logger"><see cref="EventQueryService"/>.</param>
+    /// <param name="logger"><see cref="ILogger{EventQueryService}"/>.</param>
     public EventQueryService(
         IStoredEventRepository events,
         ITaskVisibilityClient visibility,

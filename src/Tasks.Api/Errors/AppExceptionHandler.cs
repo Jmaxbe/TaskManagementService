@@ -16,7 +16,7 @@ public sealed class AppExceptionHandler : IExceptionHandler
     /// <summary>
     /// Initializes a new instance of the <see cref="AppExceptionHandler"/> class.
     /// </summary>
-    /// <param name="logger"><see cref="AppExceptionHandler"/>.</param>
+    /// <param name="logger"><see cref="ILogger{AppExceptionHandler}"/>.</param>
     /// <param name="problemDetailsService"><see cref="IProblemDetailsService"/>.</param>
     public AppExceptionHandler(ILogger<AppExceptionHandler> logger, IProblemDetailsService problemDetailsService)
     {

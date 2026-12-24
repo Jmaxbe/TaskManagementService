@@ -19,7 +19,7 @@ public sealed class RabbitOutboxWorker : BackgroundService
     /// </summary>
     /// <param name="scopeFactory"><see cref="IServiceScopeFactory"/>.</param>
     /// <param name="options"><see cref="EventDeliveryOptions"/>.</param>
-    /// <param name="logger"><see cref="RabbitOutboxWorker"/>.</param>
+    /// <param name="logger"><see cref="ILogger{RabbitOutboxWorker}"/>.</param>
     public RabbitOutboxWorker(
         IServiceScopeFactory scopeFactory,
         IOptions<EventDeliveryOptions> options,

@@ -25,7 +25,7 @@ public sealed class RabbitOutboxProcessor
     /// <param name="publisher"><see cref="RabbitMqPublisher"/>.</param>
     /// <param name="clock"><see cref="IClock"/>.</param>
     /// <param name="options"><see cref="EventDeliveryOptions"/>.</param>
-    /// <param name="logger"><see cref="RabbitOutboxProcessor"/>.</param>
+    /// <param name="logger"><see cref="ILogger{RabbitOutboxProcessor}"/>.</param>
     public RabbitOutboxProcessor(
         TasksDbContext dbContext,
         RabbitMqPublisher publisher,
