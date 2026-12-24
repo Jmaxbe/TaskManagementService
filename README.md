@@ -2,12 +2,12 @@
 
 Task Management Service on .NET 8. Full requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
-This repository currently contains the solution foundation: shared event contracts, Clean Architecture projects for the API and both listeners, health endpoints, and tests.
+This repository currently contains the solution foundation plus the auth, users, and avatars slice for `Tasks.Api`.
 
 ## Prerequisites
 
 - .NET 8 SDK
-- Docker Desktop (for local infrastructure)
+- Docker Desktop (for local infrastructure and integration tests)
 
 ## Start infrastructure
 
@@ -25,7 +25,7 @@ Local endpoints:
 - Mailpit: [http://localhost:8025](http://localhost:8025)
 - MinIO API: `localhost:9000`, console: [http://localhost:9001](http://localhost:9001)
 
-Application containers are not part of this slice. Run the hosts with `dotnet run`.
+Copy values from [`.env.example`](.env.example) into the environment before `dotnet run`. Application containers are not part of this slice.
 
 ## Restore, build, and test
 
@@ -41,7 +41,7 @@ Unit tests only:
 dotnet test --configuration Release --filter "Category!=Integration"
 ```
 
-Integration tests only:
+Integration tests only (requires Docker):
 
 ```bash
 dotnet test --configuration Release --filter "Category=Integration"
@@ -61,4 +61,26 @@ Development URLs:
 - Tasks.Listener.Http: [http://localhost:5081/swagger](http://localhost:5081/swagger) and [http://localhost:5081/health](http://localhost:5081/health)
 - Tasks.Listener.Consumer: [http://localhost:5082/swagger](http://localhost:5082/swagger) and [http://localhost:5082/health](http://localhost:5082/health)
 
-Auth, tasks, persistence, and event delivery are not implemented yet.
+## Auth, admin, and avatars
+
+On startup `Tasks.Api` applies EF Core migrations to database `tasks` and seeds `SystemAdmin` when missing. Set these environment variables before local run (placeholders are in `.env.example`):
+
+- `Jwt__SigningKey` — at least 32 characters; startup fails if it is missing or shorter
+- `SystemAdmin__Email`, `SystemAdmin__Password`, `SystemAdmin__LastName`, `SystemAdmin__FirstName`
+
+JWT lifetime defaults are 15 minutes for access tokens and 7 days for refresh tokens (`Jwt__AccessTokenMinutes`, `Jwt__RefreshTokenDays`).
+
+There is no public registration. `SystemAdmin` creates users with `POST /api/v1/admin/users`. The API emails a 12-character temporary password through SMTP (Mailpit on `localhost:1025` by default) and does not return the password. If SMTP fails, the user is not created and the API returns `503`. New users must call `POST /api/v1/auth/change-password` after login; other endpoints return `403` with code `password_change_required`.
+
+Useful endpoints:
+
+- `POST /api/v1/auth/login`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`
+- `GET /api/v1/auth/me`, `POST /api/v1/auth/change-password`
+- `POST /api/v1/admin/users`, `GET /api/v1/admin/users`, `PATCH /api/v1/admin/users/{id}`, `POST /api/v1/admin/users/{id}/resend-invite`
+- `GET /api/v1/users?email=`, `GET /api/v1/users/suggest?q=`
+- `PUT /api/v1/auth/me/avatar`, `DELETE /api/v1/auth/me/avatar`
+- `GET /api/v1/users/{id}/avatar`, `PUT /api/v1/users/{id}/avatar`, `DELETE /api/v1/users/{id}/avatar`
+
+Avatars default to a generated identicon. Custom uploads accept JPEG, PNG, or WebP up to 2 MB. `AvatarStorage:Provider` is `Local` (default) or `S3`. Local files go to `data/avatars`. S3/MinIO uses `AvatarStorage:S3` and creates the bucket at startup if it is missing.
+
+Projects, tasks, comments, and event delivery are not implemented yet.

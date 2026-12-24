@@ -1,4 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
+using Tasks.Api.Application.Auth;
+using Tasks.Api.Application.Avatars;
+using Tasks.Api.Application.Users;
 
 namespace Tasks.Api.Application;
 
@@ -15,6 +18,12 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
+        services.AddScoped<AuthService>();
+        services.AddScoped<UserAccessService>();
+        services.AddScoped<UserAdminService>();
+        services.AddScoped<UserQueryService>();
+        services.AddScoped<AvatarService>();
+        services.AddSingleton<InviteEmailComposer>();
         return services;
     }
 }

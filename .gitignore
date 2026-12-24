@@ -27,7 +27,7 @@ logs/
 
 ## Avatars and compose data
 data/
-**/avatars/
+**/data/avatars/
 docker/data/
 
 ## OS
