@@ -308,8 +308,7 @@ public sealed class TaskRepository : ITaskRepository
                 .ToListAsync(cancellationToken);
             return rows
                 .Select(row => new TaskGroupCount(row.Key is null ? UnassignedGroupKey : row.Key.Value.ToString(), row.Count))
-                .OrderBy(row => row.Key, StringComparer.Ordinal)
-                .ToList();
+                .OrderBy(row => row.Key, StringComparer.Ordinal);
         }
 
         if (query.GroupBy == "status")
@@ -320,8 +319,7 @@ public sealed class TaskRepository : ITaskRepository
                 .ToListAsync(cancellationToken);
             return rows
                 .Select(row => new TaskGroupCount(row.Key.ToString(), row.Count))
-                .OrderBy(row => row.Key, StringComparer.Ordinal)
-                .ToList();
+                .OrderBy(row => row.Key, StringComparer.Ordinal);
         }
 
         if (query.GroupBy == "type")
@@ -332,8 +330,7 @@ public sealed class TaskRepository : ITaskRepository
                 .ToListAsync(cancellationToken);
             return rows
                 .Select(row => new TaskGroupCount(row.Key.ToString(), row.Count))
-                .OrderBy(row => row.Key, StringComparer.Ordinal)
-                .ToList();
+                .OrderBy(row => row.Key, StringComparer.Ordinal);
         }
 
         var projects = await query.Source
@@ -342,8 +339,7 @@ public sealed class TaskRepository : ITaskRepository
             .ToListAsync(cancellationToken);
         return projects
             .Select(row => new TaskGroupCount(row.Key.ToString(), row.Count))
-            .OrderBy(row => row.Key, StringComparer.Ordinal)
-            .ToList();
+            .OrderBy(row => row.Key, StringComparer.Ordinal);
     }
 
     private static IQueryable<TaskItem> ApplyGroupKey(TaskGroupFilter filter)
