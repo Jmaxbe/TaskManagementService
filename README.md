@@ -2,7 +2,7 @@
 
 Task Management Service on .NET 8. Full requirements: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
-This repository currently contains the solution foundation plus the auth, users, avatars, and projects/workflow slice for `Tasks.Api`.
+This repository currently contains the solution foundation plus the auth, users, avatars, projects/workflow, and tasks/comments slice for `Tasks.Api`.
 
 ## Prerequisites
 
@@ -61,7 +61,7 @@ Development URLs:
 - Tasks.Listener.Http: [http://localhost:5081/swagger](http://localhost:5081/swagger) and [http://localhost:5081/health](http://localhost:5081/health)
 - Tasks.Listener.Consumer: [http://localhost:5082/swagger](http://localhost:5082/swagger) and [http://localhost:5082/health](http://localhost:5082/health)
 
-## Auth, admin, avatars, and projects
+## Auth, admin, avatars, projects, and tasks
 
 On startup `Tasks.Api` applies EF Core migrations to database `tasks` and seeds `SystemAdmin` when missing. Set these environment variables before local run (placeholders are in `.env.example`):
 
@@ -94,4 +94,14 @@ Useful project endpoints:
 - `GET/POST /api/v1/projects/{id}/types/{typeId}/statuses`, `PUT/DELETE .../statuses/{statusId}`
 - `GET/PUT /api/v1/projects/{id}/types/{typeId}/transitions`
 
-Tasks, comments, and event delivery are not implemented yet.
+Tasks belong to a project and a type. `POST /api/v1/tasks` requires the `Idempotency-Key` header. The same user, key, and body replay the original task for 24 hours. New tasks start in the type's initial status. `PATCH /api/v1/tasks/{id}` updates fields and people; status changes go through `PATCH /api/v1/tasks/{id}/status` and return `409` when the transition is not allowed. Soft-deleted projects hide their tasks; restoring a project restores tasks that were not deleted separately.
+
+`Member` sees every task in the project. `Viewer` sees a task only when they are reporter, assignee, coauthor, or watcher. Missing tasks and tasks the caller cannot see return `404`.
+
+Useful task endpoints:
+
+- `GET/POST /api/v1/tasks`, `GET/PATCH/DELETE /api/v1/tasks/{id}`
+- `PATCH /api/v1/tasks/{id}/status`, `POST /api/v1/tasks/{id}/restore`, `POST /api/v1/tasks/{id}/assignee/me`
+- `GET/POST /api/v1/tasks/{id}/comments`, `PATCH/DELETE /api/v1/tasks/{id}/comments/{commentId}`
+
+Event delivery to the HTTP and RabbitMQ listeners is not implemented yet. Task changes currently invoke a no-op domain event hook that the events slice will replace with outbox writes.

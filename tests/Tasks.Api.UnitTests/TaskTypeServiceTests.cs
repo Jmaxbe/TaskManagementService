@@ -24,7 +24,7 @@ public sealed class TaskTypeServiceTests
             () => harness.TypesService.DeleteAsync(
                 new TaskTypeRoute(harness.ProjectId, type.Id),
                 CancellationToken.None));
-        Assert.Contains("live tasks", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("tasks", exception.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Single(harness.Types.Items);
     }
 
@@ -42,7 +42,7 @@ public sealed class TaskTypeServiceTests
             () => harness.TypesService.DeleteStatusAsync(
                 new TaskTypeStatusRoute(harness.ProjectId, type.Id, status.StatusId),
                 CancellationToken.None));
-        Assert.Contains("live tasks", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("tasks", exception.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Contains(type.Statuses, item => item.StatusId == status.StatusId);
     }
 }

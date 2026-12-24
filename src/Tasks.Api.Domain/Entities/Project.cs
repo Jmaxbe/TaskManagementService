@@ -31,7 +31,7 @@ public sealed class Project
     public DateTimeOffset UpdatedAt { get; set; }
 
     /// <summary>
-    /// Gets or sets the UTC soft-delete timestamp. Used later to cascade-hide tasks.
+    /// Gets or sets the UTC soft-delete timestamp. Soft-deleted projects hide their tasks.
     /// </summary>
     public DateTimeOffset? DeletedAt { get; set; }
 

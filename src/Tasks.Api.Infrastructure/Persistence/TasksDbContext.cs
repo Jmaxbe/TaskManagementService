@@ -52,6 +52,31 @@ public sealed class TasksDbContext : DbContext
     /// </summary>
     public DbSet<TaskTypeTransition> TaskTypeTransitions => Set<TaskTypeTransition>();
 
+    /// <summary>
+    /// Gets the tasks set.
+    /// </summary>
+    public DbSet<TaskItem> Tasks => Set<TaskItem>();
+
+    /// <summary>
+    /// Gets the task coauthors set.
+    /// </summary>
+    public DbSet<TaskCoAuthor> TaskCoAuthors => Set<TaskCoAuthor>();
+
+    /// <summary>
+    /// Gets the task watchers set.
+    /// </summary>
+    public DbSet<TaskWatcher> TaskWatchers => Set<TaskWatcher>();
+
+    /// <summary>
+    /// Gets the comments set.
+    /// </summary>
+    public DbSet<Comment> Comments => Set<Comment>();
+
+    /// <summary>
+    /// Gets the idempotency keys set.
+    /// </summary>
+    public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
+
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

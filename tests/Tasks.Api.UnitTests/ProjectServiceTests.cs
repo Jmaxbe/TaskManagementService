@@ -313,6 +313,12 @@ internal sealed class FakeTaskTypeRepository : ITaskTypeRepository
         return Task.FromResult(Items.FirstOrDefault(type => type.ProjectId == key.ProjectId && type.Id == key.TypeId));
     }
 
+    public Task<TaskType?> GetByTypeIdAsync(Guid typeId, CancellationToken cancellationToken)
+    {
+        _ = cancellationToken;
+        return Task.FromResult(Items.FirstOrDefault(type => type.Id == typeId));
+    }
+
     public Task<TaskType?> GetByNormalizedNameAsync(TaskTypeNameQuery query, CancellationToken cancellationToken)
     {
         _ = cancellationToken;

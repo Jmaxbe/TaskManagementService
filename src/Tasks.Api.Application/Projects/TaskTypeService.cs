@@ -145,7 +145,7 @@ public sealed class TaskTypeService
         var taskType = await RequireTypeAsync(key, cancellationToken).ConfigureAwait(false);
         if (await _tasks.HasLiveTasksForTypeAsync(taskType.Id, cancellationToken).ConfigureAwait(false))
         {
-            throw new ConflictAppException("Cannot delete a type that has live tasks. Deactivate the type instead.");
+            throw new ConflictAppException("Cannot delete a type that has tasks. Deactivate the type instead.");
         }
 
         _types.RemoveTransitions(taskType.Transitions.ToList());
@@ -305,7 +305,7 @@ public sealed class TaskTypeService
                 new TaskStatusUsageQuery(taskType.Id, status.StatusId),
                 cancellationToken).ConfigureAwait(false))
         {
-            throw new ConflictAppException("Cannot delete a status that has live tasks.");
+            throw new ConflictAppException("Cannot delete a status that has tasks.");
         }
 
         if (taskType.Statuses.Count <= 1)

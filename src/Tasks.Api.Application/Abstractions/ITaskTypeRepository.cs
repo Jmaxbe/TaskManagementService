@@ -16,6 +16,14 @@ public interface ITaskTypeRepository
     Task<TaskType?> GetByIdAsync(TaskTypeKey key, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Loads a type by identifier, including statuses and transitions.
+    /// </summary>
+    /// <param name="typeId">Type identifier.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The type, or <see langword="null"/>.</returns>
+    Task<TaskType?> GetByTypeIdAsync(Guid typeId, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Loads a type by case-insensitive name within a project.
     /// </summary>
     /// <param name="query">Project and normalized name.</param>

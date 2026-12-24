@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Tasks.Api.Application.Auth;
 using Tasks.Api.Application.Avatars;
 using Tasks.Api.Application.Projects;
+using Tasks.Api.Application.Tasks;
 using Tasks.Api.Application.Users;
 
 namespace Tasks.Api.Application;
@@ -28,6 +29,9 @@ public static class DependencyInjection
         services.AddScoped<ProjectService>();
         services.AddScoped<ProjectMemberService>();
         services.AddScoped<TaskTypeService>();
+        services.AddScoped<TaskAccessService>();
+        services.AddScoped<TaskService>();
+        services.AddScoped<CommentService>();
         services.AddSingleton<InviteEmailComposer>();
         return services;
     }
